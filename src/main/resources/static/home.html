@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FindUp | Pesquisa de imóveis</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            background: #080F1C;
+            color: #FFFFFF;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            height: 76px;
+            padding: 0 7%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #1E293B;
+            background: #0B1423;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 25px;
+            font-weight: bold;
+            letter-spacing: -1px;
+        }
+
+        .brand-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 9px;
+            background: #2563EB;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 21px;
+        }
+
+        .brand span {
+            color: #60A5FA;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-name {
+            color: #94A3B8;
+            font-size: 13px;
+        }
+
+        .logout-button {
+            background: transparent;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            padding: 9px 15px;
+            color: #CBD5E1;
+            cursor: pointer;
+        }
+
+        .logout-button:hover {
+            border-color: #60A5FA;
+            color: #FFFFFF;
+        }
+
+        main {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 55px 20px;
+        }
+
+        .content {
+            width: 100%;
+            max-width: 850px;
+        }
+
+        .eyebrow {
+            color: #60A5FA;
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 3px;
+            text-align: center;
+            margin-bottom: 22px;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 38px;
+            line-height: 1.2;
+            letter-spacing: -1px;
+            margin: 0 0 18px;
+        }
+
+        h1 span {
+            color: #60A5FA;
+        }
+
+        .description {
+            color: #94A3B8;
+            font-size: 15px;
+            line-height: 1.7;
+            text-align: center;
+            max-width: 590px;
+            margin: 0 auto 42px;
+        }
+
+        .search-card {
+            background: #111D30;
+            border: 1px solid #23334C;
+            border-radius: 14px;
+            padding: 38px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+        }
+
+        .card-title {
+            font-size: 19px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .card-description {
+            color: #94A3B8;
+            font-size: 13px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 23px;
+        }
+
+        label {
+            display: block;
+            color: #CBD5E1;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        select,
+        input {
+            width: 100%;
+            height: 49px;
+            padding: 0 14px;
+            background: #0B1423;
+            border: 1px solid #334155;
+            border-radius: 7px;
+            color: #FFFFFF;
+            font-size: 14px;
+            outline: none;
+        }
+
+        select:focus,
+        input:focus {
+            border-color: #60A5FA;
+        }
+
+        select:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        select option {
+            background: #111D30;
+            color: #FFFFFF;
+        }
+
+        .input-hint {
+            color: #64748B;
+            font-size: 11px;
+            margin-top: 8px;
+        }
+
+        .continue-button {
+            width: 100%;
+            height: 51px;
+            margin-top: 10px;
+            background: #2563EB;
+            border: none;
+            border-radius: 7px;
+            color: #FFFFFF;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .continue-button:hover {
+            background: #1D4ED8;
+        }
+
+        .continue-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .message {
+            display: none;
+            margin-top: 15px;
+            color: #F87171;
+            font-size: 13px;
+            text-align: center;
+        }
+
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 9px;
+            margin-bottom: 35px;
+        }
+
+        .step {
+            width: 30px;
+            height: 5px;
+            border-radius: 5px;
+            background: #334155;
+        }
+
+        .step.active {
+            background: #60A5FA;
+        }
+
+        .step-label {
+            color: #64748B;
+            font-size: 11px;
+            margin-left: 7px;
+        }
+
+        footer {
+            padding: 22px 7%;
+            border-top: 1px solid #1E293B;
+            display: flex;
+            justify-content: space-between;
+            color: #64748B;
+            font-size: 11px;
+            letter-spacing: 1px;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                padding: 0 5%;
+            }
+
+            .user-name {
+                display: none;
+            }
+
+            main {
+                padding: 40px 16px;
+            }
+
+            h1 {
+                font-size: 30px;
+            }
+
+            .search-card {
+                padding: 25px 20px;
+            }
+
+            footer {
+                padding: 20px 5%;
+                font-size: 9px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+
+    <div class="brand">
+        <div class="brand-icon">⌂</div>
+        Find<span>Up</span>
+    </div>
+
+    <div class="header-right">
+        <span class="user-name" id="user-name"></span>
+
+        <button class="logout-button" id="logout-button">
+            Sair
+        </button>
+    </div>
+
+</header>
+
+<main>
+
+    <div class="content">
+
+        <div class="eyebrow">
+            INTELIGÊNCIA IMOBILIÁRIA
+        </div>
+
+        <h1>
+            Onde você quer <span>investir?</span>
+        </h1>
+
+        <p class="description">
+            Comece definindo a região e o limite do seu investimento.
+            Depois refinaremos a pesquisa para identificar
+            as melhores oportunidades.
+        </p>
+
+        <div class="step-indicator">
+            <div class="step active"></div>
+            <div class="step"></div>
+            <div class="step"></div>
+            <span class="step-label">ETAPA 1 DE 3</span>
+        </div>
+
+        <section class="search-card">
+
+            <div class="card-title">
+                Defina sua pesquisa
+            </div>
+
+            <div class="card-description">
+                Informe os três critérios iniciais.
+            </div>
+
+            <form id="search-form">
+
+                <div class="form-group">
+
+                    <label for="estado">
+                        Estado
+                    </label>
+
+                    <select id="estado" name="estado" required>
+                        <option value="">Selecione o estado</option>
+                        <option value="AC">Acre</option>
+                        <option value="AL">Alagoas</option>
+                        <option value="AP">Amapá</option>
+                        <option value="AM">Amazonas</option>
+                        <option value="BA">Bahia</option>
+                        <option value="CE">Ceará</option>
+                        <option value="DF">Distrito Federal</option>
+                        <option value="ES">Espírito Santo</option>
+                        <option value="GO">Goiás</option>
+                        <option value="MA">Maranhão</option>
+                        <option value="MT">Mato Grosso</option>
+                        <option value="MS">Mato Grosso do Sul</option>
+                        <option value="MG">Minas Gerais</option>
+                        <option value="PA">Pará</option>
+                        <option value="PB">Paraíba</option>
+                        <option value="PR">Paraná</option>
+                        <option value="PE">Pernambuco</option>
+                        <option value="PI">Piauí</option>
+                        <option value="RJ">Rio de Janeiro</option>
+                        <option value="RN">Rio Grande do Norte</option>
+                        <option value="RS">Rio Grande do Sul</option>
+                        <option value="RO">Rondônia</option>
+                        <option value="RR">Roraima</option>
+                        <option value="SC">Santa Catarina</option>
+                        <option value="SP">São Paulo</option>
+                        <option value="SE">Sergipe</option>
+                        <option value="TO">Tocantins</option>
+                    </select>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="cidade">
+                        Cidade
+                    </label>
+
+                    <select id="cidade" name="cidade" disabled required>
+                        <option value="">Primeiro selecione o estado</option>
+                    </select>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="valorMaximo">
+                        Valor máximo do imóvel
+                    </label>
+
+                    <input
+                        type="number"
+                        id="valorMaximo"
+                        name="valorMaximo"
+                        min="1"
+                        step="1000"
+                        placeholder="Ex.: 300000"
+                        required
+                    >
+
+                    <div class="input-hint">
+                        Informe o valor máximo que pretende pagar pelo imóvel.
+                    </div>
+
+                </div>
+
+                <button
+                    type="submit"
+                    class="continue-button"
+                    id="continue-button"
+                    disabled
+                >
+                    Continuar
+                </button>
+
+                <div class="message" id="message"></div>
+
+            </form>
+
+        </section>
+
+    </div>
+
+</main>
+
+<footer>
+    <span>FINDUP © 2026</span>
+    <span>PLATAFORMA IMOBILIÁRIA</span>
+</footer>
+
+<script>
+
+    const estadoSelect = document.getElementById("estado");
+    const cidadeSelect = document.getElementById("cidade");
+    const valorMaximoInput = document.getElementById("valorMaximo");
+    const continueButton = document.getElementById("continue-button");
+    const message = document.getElementById("message");
+
+    async function carregarCidades(estado) {
+
+        cidadeSelect.disabled = true;
+        cidadeSelect.innerHTML =
+            '<option value="">Carregando cidades...</option>';
+
+        message.style.display = "none";
+
+        try {
+
+            const response = await fetch(
+                `/api/caixa/cidades?estado=${encodeURIComponent(estado)}`
+            );
+
+            if (!response.ok) {
+                throw new Error("Erro ao consultar cidades.");
+            }
+
+            const cidades = await response.json();
+
+            cidadeSelect.innerHTML =
+                '<option value="">Selecione a cidade</option>';
+
+            cidades.forEach(cidade => {
+
+                const option = document.createElement("option");
+
+                option.value = cidade;
+                option.textContent = cidade;
+
+                cidadeSelect.appendChild(option);
+
+            });
+
+            cidadeSelect.disabled = false;
+
+        } catch (error) {
+
+            cidadeSelect.innerHTML =
+                '<option value="">Erro ao carregar cidades</option>';
+
+            message.textContent =
+                "Não foi possível carregar as cidades. Tente novamente.";
+
+            message.style.display = "block";
+
+            console.error(error);
+
+        }
+
+        atualizarBotao();
+
+    }
+
+    estadoSelect.addEventListener("change", function () {
+
+        const estado = this.value;
+
+        cidadeSelect.innerHTML =
+            '<option value="">Selecione o estado primeiro</option>';
+
+        cidadeSelect.disabled = true;
+
+        if (estado) {
+            carregarCidades(estado);
+        }
+
+        atualizarBotao();
+
+    });
+
+    cidadeSelect.addEventListener("change", atualizarBotao);
+    valorMaximoInput.addEventListener("input", atualizarBotao);
+
+    function atualizarBotao() {
+
+        const estadoSelecionado = estadoSelect.value !== "";
+        const cidadeSelecionada = cidadeSelect.value !== "";
+        const valorValido = Number(valorMaximoInput.value) > 0;
+
+        continueButton.disabled = !(
+            estadoSelecionado &&
+            cidadeSelecionada &&
+            valorValido
+        );
+
+    }
+
+    document.getElementById("search-form")
+        .addEventListener("submit", function (event) {
+
+            event.preventDefault();
+
+            const estado = estadoSelect.value;
+            const cidade = cidadeSelect.value;
+            const valorMaximo = valorMaximoInput.value;
+
+            const parametros = new URLSearchParams({
+                estado: estado,
+                cidade: cidade,
+                valorMaximo: valorMaximo
+            });
+
+            window.location.href = `/pesquisa?${parametros.toString()}`;
+
+        });
+
+    async function verificarUsuario() {
+
+        try {
+
+            const response = await fetch("/api/usuario", {
+                credentials: "same-origin"
+            });
+
+            if (!response.ok) {
+                window.location.replace("/");
+                return;
+            }
+
+            const usuario = await response.json();
+
+            if (!usuario.autenticado) {
+                window.location.replace("/");
+                return;
+            }
+
+            document.getElementById("user-name").textContent =
+                usuario.nome || usuario.email;
+
+        } catch (error) {
+
+            console.error(error);
+            window.location.replace("/");
+
+        }
+
+    }
+
+    async function sair() {
+
+        const botao = document.getElementById("logout-button");
+
+        botao.disabled = true;
+        botao.textContent = "Saindo...";
+
+        try {
+
+            const csrfResponse = await fetch("/api/csrf", {
+                credentials: "same-origin",
+                cache: "no-store"
+            });
+
+            if (!csrfResponse.ok) {
+                throw new Error("Não foi possível obter o token CSRF.");
+            }
+
+            const csrfData = await csrfResponse.json();
+
+            const response = await fetch("/logout", {
+                method: "POST",
+                credentials: "same-origin",
+                headers: {
+                    "X-XSRF-TOKEN": csrfData.token
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error("Falha ao encerrar a sessão.");
+            }
+
+            window.location.replace("/");
+
+        } catch (error) {
+
+            botao.disabled = false;
+            botao.textContent = "Sair";
+
+            alert("Não foi possível encerrar a sessão.");
+
+            console.error(error);
+
+        }
+
+    }
+
+    document.getElementById("logout-button")
+        .addEventListener("click", sair);
+
+    verificarUsuario();
+
+</script>
+
+</body>
+</html>

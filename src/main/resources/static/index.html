@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FindUp | Entrar</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;font-family:Arial,sans-serif;color:#fff;background:#080F1C}
+header{height:76px;padding:0 7%;display:flex;align-items:center;border-bottom:1px solid #1E293B;background:#0B1423}
+.brand{display:flex;align-items:center;gap:12px;font-size:25px;font-weight:bold;letter-spacing:-1px}
+.brand-icon{width:38px;height:38px;display:flex;align-items:center;justify-content:center;border-radius:9px;background:#2563EB;font-size:21px}
+.brand-name span,h1 span{color:#60A5FA}
+main{flex:1;display:flex;align-items:center;justify-content:center;padding:48px 20px}
+.layout{width:100%;max-width:980px;display:grid;grid-template-columns:1fr 420px;gap:65px;align-items:center}
+.eyebrow{margin-bottom:20px;color:#60A5FA;font-size:12px;font-weight:bold;letter-spacing:3px}
+h1{margin:0 0 20px;font-size:43px;line-height:1.15;letter-spacing:-1.5px}
+.intro p{max-width:460px;color:#94A3B8;font-size:15px;line-height:1.8}
+.card{padding:34px;border:1px solid #23334C;border-radius:14px;background:#111D30;box-shadow:0 20px 60px #0004}
+h2{margin:0 0 8px;font-size:21px}
+.subtitle{margin:0 0 26px;color:#94A3B8;font-size:13px;line-height:1.5}
+.group{margin-bottom:19px}
+label{display:block;margin-bottom:9px;color:#CBD5E1;font-size:13px;font-weight:bold}
+input{width:100%;height:47px;padding:0 13px;border:1px solid #334155;border-radius:7px;outline:none;background:#0B1423;color:#fff;font-size:14px}
+input:focus{border-color:#60A5FA}
+button,.google{width:100%;min-height:47px;display:flex;align-items:center;justify-content:center;border-radius:7px;font-size:14px;font-weight:bold;text-decoration:none;cursor:pointer}
+.primary{margin-top:7px;border:0;background:#2563EB;color:#fff}
+.primary:hover{background:#1D4ED8}
+.google{gap:10px;margin-top:17px;border:1px solid #334155;background:transparent;color:#E2E8F0}
+.google:hover{border-color:#60A5FA;background:#17263D}
+.gmark{width:18px;height:18px;border-radius:50%;background:#fff;color:#4285F4;font-size:13px;line-height:18px;text-align:center}
+.divider{display:flex;align-items:center;gap:12px;margin:21px 0;color:#64748B;font-size:11px}
+.divider:before,.divider:after{flex:1;height:1px;background:#334155;content:""}
+.register{margin:22px 0 0;color:#94A3B8;font-size:13px;text-align:center}
+.register a{color:#60A5FA;font-weight:bold;text-decoration:none}
+.message{display:none;margin:0 0 17px;padding:11px 12px;border:1px solid #7F1D1D;border-radius:6px;background:#7F1D1D30;color:#FCA5A5;font-size:13px;line-height:1.5}
+footer{padding:22px 7%;border-top:1px solid #1E293B;color:#64748B;font-size:11px;letter-spacing:1px;text-align:center}
+@media(max-width:760px){header{padding:0 5%}.layout{max-width:440px;grid-template-columns:1fr;gap:30px}.intro{text-align:center}.intro p{margin-right:auto;margin-left:auto}h1{font-size:34px}.card{padding:27px 23px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="brand-icon">⌂</div><div class="brand-name">Find<span>Up</span></div></div></header>
+<main>
+<div class="layout">
+<section class="intro">
+<div class="eyebrow">INTELIGÊNCIA IMOBILIÁRIA</div>
+<h1>Encontre oportunidades.<br><span>Invista melhor.</span></h1>
+<p>Pesquise imóveis da Caixa, filtre oportunidades e encontre propriedades com potencial para o seu investimento.</p>
+</section>
+<section class="card">
+<h2>Acesse sua conta</h2>
+<p class="subtitle">Entre para continuar sua pesquisa de imóveis.</p>
+<div class="message" id="message" role="alert"></div>
+<form id="login-form" action="/login" method="post">
+<input type="hidden" id="csrf-token" name="_csrf">
+<div class="group"><label for="email">E-mail</label><input type="email" id="email" name="email" placeholder="seu@email.com" autocomplete="username" required></div>
+<div class="group"><label for="senha">Senha</label><input type="password" id="senha" name="senha" placeholder="Digite sua senha" autocomplete="current-password" required></div>
+<button class="primary" type="submit">Entrar</button>
+</form>
+<div class="divider">OU</div>
+<a class="google" href="/oauth2/authorization/google"><span class="gmark">G</span>Entrar com Google</a>
+<p class="register">Ainda não tem uma conta? <a href="/cadastro">Criar conta</a></p>
+</section>
+</div>
+</main>
+<footer>FINDUP © 2026 · PLATAFORMA IMOBILIÁRIA</footer>
+<script>
+async function prepararPagina(){
+    const message=document.getElementById("message");
+    const params=new URLSearchParams(window.location.search);
+    if(params.get("erro")==="login"){
+        message.textContent="E-mail ou senha incorretos.";
+        message.style.display="block";
+    }else if(params.get("cadastro")==="sucesso"){
+        message.textContent="Cadastro realizado. Entre com seu e-mail e senha.";
+        message.style.display="block";
+        message.style.borderColor="#166534";
+        message.style.background="rgba(22,101,52,.18)";
+        message.style.color="#86EFAC";
+    }
+    try{
+        const userResponse=await fetch("/api/usuario",{credentials:"same-origin",cache:"no-store"});
+        if(userResponse.ok){
+            const user=await userResponse.json();
+            if(user.autenticado){window.location.replace("/home");return;}
+        }
+        const csrfResponse=await fetch("/api/csrf",{credentials:"same-origin",cache:"no-store"});
+        if(!csrfResponse.ok)throw new Error("Falha ao obter token CSRF.");
+        const csrf=await csrfResponse.json();
+        document.getElementById("csrf-token").value=csrf.token;
+    }catch(error){
+        console.error("Erro ao preparar a página:",error);
+        message.textContent="Não foi possível preparar o acesso. Atualize a página e tente novamente.";
+        message.style.display="block";
+    }
+}
+prepararPagina();
+</script>
+</body>
+</html>
