@@ -11,6 +11,8 @@ public record ImovelCaixaDTO(
         Integer quartos,
         Integer vagas,
         BigDecimal areaPrivativa,
-        String linkAcesso
+        String linkAcesso,
+        String modalidade,
+        String tipoImovel
 ) {
 }
