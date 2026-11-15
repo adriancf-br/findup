@@ -50,7 +50,8 @@ public class SecurityConfig {
                                 "/api/imoveis",
                                 "/api/caixa/estados",
                                 "/api/caixa/cidades",
-                                "/api/caixa/indicadores"
+                                "/api/caixa/indicadores",
+                                "/api/caixa/imoveis"
                         ).permitAll()
                         .anyRequest().authenticated()
                 )
