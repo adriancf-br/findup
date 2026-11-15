@@ -1,6 +1,7 @@
 package br.com.findup.findup.controller;
 
 import br.com.findup.findup.dto.IndicadoresCaixa;
+import br.com.findup.findup.dto.ImovelCaixaDTO;
 import br.com.findup.findup.service.CaixaCsvService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -31,5 +32,12 @@ public class CaixaCidadeController {
     @GetMapping("/api/caixa/indicadores")
     public IndicadoresCaixa obterIndicadores() throws IOException {
         return csvService.obterIndicadores();
+    }
+
+    @GetMapping("/api/caixa/imoveis")
+    public List<ImovelCaixaDTO> listarImoveis(
+            @RequestParam String estado,
+            @RequestParam String cidade) throws IOException {
+        return csvService.listarImoveis(estado, cidade);
     }
 }
