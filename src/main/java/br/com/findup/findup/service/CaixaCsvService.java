@@ -3,6 +3,7 @@ package br.com.findup.findup.service;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import br.com.findup.findup.dto.IndicadoresCaixa;
+import br.com.findup.findup.dto.ImovelCaixaDTO;
 
 import java.io.IOException;
 import java.nio.charset.Charset;
@@ -40,6 +41,15 @@ public class CaixaCsvService {
     private static final String COLUNA_PRECO = "Preço";
     private static final String COLUNA_DESCONTO = "Desconto";
     private static final String COLUNA_MODALIDADE = "Modalidade de venda";
+    private static final String COLUNA_BAIRRO = "Bairro";
+    private static final String COLUNA_AVALIACAO = "Valor de avaliação";
+    private static final String COLUNA_FINANCIAMENTO = "Financiamento";
+    private static final String COLUNA_DESCRICAO = "Descrição";
+    private static final String COLUNA_LINK = "Link de acesso";
+
+    private static final Pattern QUARTOS = Pattern.compile("(\\d+)\\s*qto\\(s\\)", Pattern.CASE_INSENSITIVE);
+    private static final Pattern VAGAS = Pattern.compile("(\\d+)\\s*vaga\\(s\\)\\s+de\\s+garagem", Pattern.CASE_INSENSITIVE);
+    private static final Pattern AREA_PRIVATIVA = Pattern.compile("([\\d.,]+)\\s+de\\s+área\\s+privativa", Pattern.CASE_INSENSITIVE);
 
     @Value("${findup.caixa.historico-dir:../monitor-caixa/dados/historico}")
     private String diretorioHistorico;
@@ -82,6 +92,11 @@ public class CaixaCsvService {
         int colunaPreco = -1;
         int colunaDesconto = -1;
         int colunaModalidade = -1;
+        int colunaBairro = -1;
+        int colunaAvaliacao = -1;
+        int colunaFinanciamento = -1;
+        int colunaDescricao = -1;
+        int colunaLink = -1;
 
         for (int i = 0; i < registros.size(); i++) {
             List<String> registro = registros.get(i);
@@ -91,6 +106,11 @@ public class CaixaCsvService {
             int preco = indiceColuna(registro, COLUNA_PRECO);
             int desconto = indiceColuna(registro, COLUNA_DESCONTO);
             int modalidade = indiceColuna(registro, COLUNA_MODALIDADE);
+            int bairro = indiceColuna(registro, COLUNA_BAIRRO);
+            int avaliacao = indiceColuna(registro, COLUNA_AVALIACAO);
+            int financiamento = indiceColuna(registro, COLUNA_FINANCIAMENTO);
+            int descricao = indiceColuna(registro, COLUNA_DESCRICAO);
+            int link = indiceColuna(registro, COLUNA_LINK);
             if (uf >= 0 && cidade >= 0 && imovel >= 0 && preco >= 0
                     && desconto >= 0 && modalidade >= 0) {
                 indiceCabecalho = i;
@@ -100,6 +120,11 @@ public class CaixaCsvService {
                 colunaPreco = preco;
                 colunaDesconto = desconto;
                 colunaModalidade = modalidade;
+                colunaBairro = bairro;
+                colunaAvaliacao = avaliacao;
+                colunaFinanciamento = financiamento;
+                colunaDescricao = descricao;
+                colunaLink = link;
                 break;
             }
         }
@@ -111,7 +136,9 @@ public class CaixaCsvService {
                 .map(List::copyOf)
                 .toList();
         return new DadosCsv(registrosImutaveis, indiceCabecalho, colunaUf, colunaCidade,
-                colunaImovel, colunaPreco, colunaDesconto, colunaModalidade, dataPublicacao);
+                colunaImovel, colunaPreco, colunaDesconto, colunaModalidade,
+                colunaBairro, colunaAvaliacao, colunaFinanciamento, colunaDescricao, colunaLink,
+                dataPublicacao);
     }
 
     /**
@@ -191,6 +218,71 @@ public class CaixaCsvService {
 
         return new IndicadoresCaixa(totalImoveis, imoveisAte150Mil, percentual,
                 maiorDesconto, vendaDiretaOnline, cidades.size(), estados.size(), dados.dataPublicacao);
+    }
+
+
+    /**
+     * Lista os imóveis de uma UF e cidade, usando exclusivamente o CSV nacional da Caixa.
+     */
+    public List<ImovelCaixaDTO> listarImoveis(String estado, String cidade) throws IOException {
+        if (estado == null || !estado.trim().matches("(?i)[A-Z]{2}")) {
+            throw new IllegalArgumentException("Estado inválido. Informe uma UF com duas letras.");
+        }
+        if (cidade == null || cidade.isBlank()) {
+            throw new IllegalArgumentException("Cidade não informada.");
+        }
+
+        String ufSolicitada = estado.trim().toUpperCase(Locale.ROOT);
+        String cidadeSolicitada = cidade.trim();
+        DadosCsv dados = obterDadosCsv();
+        List<ImovelCaixaDTO> imoveis = new ArrayList<>();
+
+        int maiorIndiceObrigatorio = Math.max(
+                Math.max(dados.colunaUf, dados.colunaCidade),
+                Math.max(dados.colunaImovel, dados.colunaPreco));
+
+        for (int i = dados.indiceCabecalho + 1; i < dados.registros.size(); i++) {
+            List<String> colunas = dados.registros.get(i);
+            if (colunas.size() <= maiorIndiceObrigatorio) continue;
+
+            String uf = limpar(colunas.get(dados.colunaUf)).toUpperCase(Locale.ROOT);
+            String nomeCidade = limpar(colunas.get(dados.colunaCidade));
+            if (!ufSolicitada.equals(uf) || !cidadeSolicitada.equalsIgnoreCase(nomeCidade)) continue;
+
+            String descricao = obterColuna(colunas, dados.colunaDescricao);
+            imoveis.add(new ImovelCaixaDTO(
+                    obterColuna(colunas, dados.colunaBairro),
+                    parseValorBrasileiro(obterColuna(colunas, dados.colunaPreco)),
+                    parseValorBrasileiro(obterColuna(colunas, dados.colunaAvaliacao)),
+                    parseValorBrasileiro(obterColuna(colunas, dados.colunaDesconto)),
+                    obterColuna(colunas, dados.colunaFinanciamento),
+                    extrairInteiro(QUARTOS, descricao),
+                    extrairInteiro(VAGAS, descricao),
+                    extrairDecimal(AREA_PRIVATIVA, descricao),
+                    obterColuna(colunas, dados.colunaLink)
+            ));
+        }
+
+        return List.copyOf(imoveis);
+    }
+
+    private static String obterColuna(List<String> colunas, int indice) {
+        return indice >= 0 && indice < colunas.size() ? limpar(colunas.get(indice)) : "";
+    }
+
+    private static Integer extrairInteiro(Pattern padrao, String texto) {
+        Matcher matcher = padrao.matcher(texto == null ? "" : texto);
+        if (!matcher.find()) return null;
+        try {
+            return Integer.valueOf(matcher.group(1));
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private static BigDecimal extrairDecimal(Pattern padrao, String texto) {
+        Matcher matcher = padrao.matcher(texto == null ? "" : texto);
+        return matcher.find() ? parseValorBrasileiro(matcher.group(1)) : null;
     }
 
     private static BigDecimal parseValorBrasileiro(String valor) {
@@ -285,5 +377,7 @@ public class CaixaCsvService {
 
     private record DadosCsv(List<List<String>> registros, int indiceCabecalho,
                             int colunaUf, int colunaCidade, int colunaImovel,
-                            int colunaPreco, int colunaDesconto, int colunaModalidade, String dataPublicacao) {}
+                            int colunaPreco, int colunaDesconto, int colunaModalidade,
+                            int colunaBairro, int colunaAvaliacao, int colunaFinanciamento,
+                            int colunaDescricao, int colunaLink, String dataPublicacao) {}
 }
