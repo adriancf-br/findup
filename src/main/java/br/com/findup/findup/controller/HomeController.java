@@ -19,6 +19,11 @@ public class HomeController {
 
     @GetMapping("/home")
     public String dashboard() {
-        return "forward:/home.html";
+        return "forward:/pesquisa.html";
+    }
+
+    @GetMapping("/pesquisa")
+    public String pesquisa() {
+        return "forward:/pesquisa.html";
     }
 }
