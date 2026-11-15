@@ -259,7 +259,9 @@ public class CaixaCsvService {
                     extrairInteiro(QUARTOS, descricao),
                     extrairInteiro(VAGAS, descricao),
                     extrairDecimal(AREA_PRIVATIVA, descricao),
-                    obterColuna(colunas, dados.colunaLink)
+                    obterColuna(colunas, dados.colunaLink),
+                    obterColuna(colunas, dados.colunaModalidade),
+                    extrairTipoImovel(descricao)
             ));
         }
 
@@ -268,6 +270,12 @@ public class CaixaCsvService {
 
     private static String obterColuna(List<String> colunas, int indice) {
         return indice >= 0 && indice < colunas.size() ? limpar(colunas.get(indice)) : "";
+    }
+
+    private static String extrairTipoImovel(String descricao) {
+        if (descricao == null || descricao.isBlank()) return "";
+        int separador = descricao.indexOf(',');
+        return (separador >= 0 ? descricao.substring(0, separador) : descricao).trim();
     }
 
     private static Integer extrairInteiro(Pattern padrao, String texto) {
