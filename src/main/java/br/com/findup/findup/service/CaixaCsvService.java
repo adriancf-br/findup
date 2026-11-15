@@ -1,0 +1,289 @@
+package br.com.findup.findup.service;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import br.com.findup.findup.dto.IndicadoresCaixa;
+
+import java.io.IOException;
+import java.nio.charset.Charset;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+import java.util.TreeSet;
+import java.util.HashSet;
+import java.util.Set;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.regex.Pattern;
+import java.util.regex.Matcher;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+
+@Service
+public class CaixaCsvService {
+
+    private static final Pattern ARQUIVO_HISTORICO = Pattern.compile(
+            "Lista_imoveis_geral_\\d{8}_\\d{6}(?:_\\d+)?\\.csv",
+            Pattern.CASE_INSENSITIVE
+    );
+    private static final Charset CAIXA_CHARSET = Charset.forName("windows-1252");
+    private static final Pattern DATA_GERACAO = Pattern.compile(
+            "Data\\s+de\\s+gera[çc][ãa]o\\s*:\s*;?\s*(\\d{2}/\\d{2}/\\d{4})",
+            Pattern.CASE_INSENSITIVE
+    );
+    private static final DateTimeFormatter FORMATO_DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+    private static final String COLUNA_IMOVEL = "N° do imóvel";
+    private static final String COLUNA_PRECO = "Preço";
+    private static final String COLUNA_DESCONTO = "Desconto";
+    private static final String COLUNA_MODALIDADE = "Modalidade de venda";
+
+    @Value("${findup.caixa.historico-dir:../monitor-caixa/dados/historico}")
+    private String diretorioHistorico;
+
+    /** Dados carregados uma única vez e reutilizados pelas consultas. */
+    private volatile DadosCsv dadosCarregados;
+
+    private Path localizarArquivoMaisRecente() throws IOException {
+        Path diretorio = Path.of(diretorioHistorico).toAbsolutePath().normalize();
+        if (!Files.isDirectory(diretorio)) {
+            throw new IOException("Diretório do histórico da Caixa não encontrado: " + diretorio
+                    + ". Configure findup.caixa.historico-dir.");
+        }
+
+        try (var arquivos = Files.list(diretorio)) {
+            return arquivos
+                    .filter(Files::isRegularFile)
+                    .filter(p -> ARQUIVO_HISTORICO.matcher(p.getFileName().toString()).matches())
+                    .max(Comparator.comparing(p -> p.getFileName().toString()))
+                    .orElseThrow(() -> new IOException(
+                            "Nenhum CSV nacional no padrão Lista_imoveis_geral_YYYYMMDD_HHMMSS.csv foi encontrado em: " + diretorio));
+        }
+    }
+
+    private DadosCsv carregarCsv() throws IOException {
+        Path arquivo = localizarArquivoMaisRecente();
+        String conteudo = Files.readString(arquivo, CAIXA_CHARSET);
+        if (!conteudo.isEmpty() && conteudo.charAt(0) == '\uFEFF') {
+            conteudo = conteudo.substring(1);
+        }
+
+        Matcher matcherData = DATA_GERACAO.matcher(conteudo.substring(0, Math.min(conteudo.length(), 2000)));
+        String dataPublicacao = matcherData.find() ? matcherData.group(1) : "Não informada";
+
+        List<List<String>> registros = analisarCsv(conteudo);
+        int indiceCabecalho = -1;
+        int colunaUf = -1;
+        int colunaCidade = -1;
+        int colunaImovel = -1;
+        int colunaPreco = -1;
+        int colunaDesconto = -1;
+        int colunaModalidade = -1;
+
+        for (int i = 0; i < registros.size(); i++) {
+            List<String> registro = registros.get(i);
+            int uf = indiceColuna(registro, "UF");
+            int cidade = indiceColuna(registro, "Cidade");
+            int imovel = indiceColuna(registro, COLUNA_IMOVEL);
+            int preco = indiceColuna(registro, COLUNA_PRECO);
+            int desconto = indiceColuna(registro, COLUNA_DESCONTO);
+            int modalidade = indiceColuna(registro, COLUNA_MODALIDADE);
+            if (uf >= 0 && cidade >= 0 && imovel >= 0 && preco >= 0
+                    && desconto >= 0 && modalidade >= 0) {
+                indiceCabecalho = i;
+                colunaUf = uf;
+                colunaCidade = cidade;
+                colunaImovel = imovel;
+                colunaPreco = preco;
+                colunaDesconto = desconto;
+                colunaModalidade = modalidade;
+                break;
+            }
+        }
+
+        if (indiceCabecalho < 0) {
+            throw new IOException("Cabeçalho com as colunas UF e Cidade não encontrado no arquivo: " + arquivo);
+        }
+        List<List<String>> registrosImutaveis = registros.stream()
+                .map(List::copyOf)
+                .toList();
+        return new DadosCsv(registrosImutaveis, indiceCabecalho, colunaUf, colunaCidade,
+                colunaImovel, colunaPreco, colunaDesconto, colunaModalidade, dataPublicacao);
+    }
+
+    /**
+     * Carrega o CSV na primeira consulta. A inicialização tardia evita impedir
+     * a subida da aplicação quando o histórico ainda não estiver disponível.
+     */
+    private DadosCsv obterDadosCsv() throws IOException {
+        DadosCsv dados = dadosCarregados;
+        if (dados == null) {
+            synchronized (this) {
+                dados = dadosCarregados;
+                if (dados == null) {
+                    dados = carregarCsv();
+                    dadosCarregados = dados;
+                }
+            }
+        }
+        return dados;
+    }
+
+    /**
+     * Recarrega o CSV mais recente após a sincronização do histórico.
+     * Se a leitura falhar, os dados anteriormente carregados são preservados.
+     */
+    public synchronized void recarregarDados() throws IOException {
+        DadosCsv novosDados = carregarCsv();
+        dadosCarregados = novosDados;
+    }
+
+    public IndicadoresCaixa obterIndicadores() throws IOException {
+        DadosCsv dados = obterDadosCsv();
+        long totalImoveis = 0;
+        long imoveisAte150Mil = 0;
+        long vendaDiretaOnline = 0;
+        BigDecimal maiorDesconto = BigDecimal.ZERO;
+        Set<String> cidades = new HashSet<>();
+        Set<String> estados = new HashSet<>();
+
+        for (int i = dados.indiceCabecalho + 1; i < dados.registros.size(); i++) {
+            List<String> colunas = dados.registros.get(i);
+            int maiorIndice = Math.max(Math.max(dados.colunaImovel, dados.colunaPreco),
+                    Math.max(Math.max(dados.colunaDesconto, dados.colunaModalidade),
+                            Math.max(dados.colunaUf, dados.colunaCidade)));
+            if (colunas.size() <= maiorIndice) continue;
+
+            String numeroImovel = limpar(colunas.get(dados.colunaImovel));
+            if (numeroImovel.isBlank()) continue;
+            totalImoveis++;
+
+            BigDecimal preco = parseValorBrasileiro(colunas.get(dados.colunaPreco));
+            if (preco != null && preco.compareTo(new BigDecimal("150000")) <= 0) {
+                imoveisAte150Mil++;
+            }
+
+            BigDecimal desconto = parseValorBrasileiro(colunas.get(dados.colunaDesconto));
+            if (desconto != null && desconto.compareTo(maiorDesconto) > 0) {
+                maiorDesconto = desconto;
+            }
+
+            if (limpar(colunas.get(dados.colunaModalidade))
+                    .equalsIgnoreCase("Venda Direta Online")) {
+                vendaDiretaOnline++;
+            }
+
+            String uf = limpar(colunas.get(dados.colunaUf)).toUpperCase(Locale.ROOT);
+            String cidade = limpar(colunas.get(dados.colunaCidade));
+            if (uf.matches("[A-Z]{2}")) estados.add(uf);
+            if (uf.matches("[A-Z]{2}") && !cidade.isBlank()) {
+                cidades.add(uf + "|" + cidade.toUpperCase(Locale.ROOT));
+            }
+        }
+
+        BigDecimal percentual = totalImoveis == 0 ? BigDecimal.ZERO
+                : BigDecimal.valueOf(imoveisAte150Mil)
+                    .multiply(BigDecimal.valueOf(100))
+                    .divide(BigDecimal.valueOf(totalImoveis), 2, RoundingMode.HALF_UP);
+
+        return new IndicadoresCaixa(totalImoveis, imoveisAte150Mil, percentual,
+                maiorDesconto, vendaDiretaOnline, cidades.size(), estados.size(), dados.dataPublicacao);
+    }
+
+    private static BigDecimal parseValorBrasileiro(String valor) {
+        String texto = limpar(valor).replace("%", "").replace(" ", "");
+        if (texto.isBlank()) return null;
+        if (texto.contains(",")) {
+            texto = texto.replace(".", "").replace(",", ".");
+        }
+        try {
+            return new BigDecimal(texto);
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    public List<String> extrairEstados() throws IOException {
+        DadosCsv dados = obterDadosCsv();
+        TreeSet<String> estados = new TreeSet<>();
+        for (int i = dados.indiceCabecalho + 1; i < dados.registros.size(); i++) {
+            List<String> colunas = dados.registros.get(i);
+            if (colunas.size() <= dados.colunaUf) continue;
+            String uf = limpar(colunas.get(dados.colunaUf)).toUpperCase(Locale.ROOT);
+            if (uf.matches("[A-Z]{2}")) estados.add(uf);
+        }
+        return List.copyOf(estados);
+    }
+
+    public List<String> extrairCidades(String estado) throws IOException {
+        if (estado == null || !estado.trim().matches("(?i)[A-Z]{2}")) {
+            throw new IllegalArgumentException("Estado inválido. Informe uma UF com duas letras.");
+        }
+        String ufSolicitada = estado.trim().toUpperCase(Locale.ROOT);
+        DadosCsv dados = obterDadosCsv();
+        TreeSet<String> cidades = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        for (int i = dados.indiceCabecalho + 1; i < dados.registros.size(); i++) {
+            List<String> colunas = dados.registros.get(i);
+            if (colunas.size() <= Math.max(dados.colunaUf, dados.colunaCidade)) continue;
+            String uf = limpar(colunas.get(dados.colunaUf)).toUpperCase(Locale.ROOT);
+            String cidade = limpar(colunas.get(dados.colunaCidade));
+            if (ufSolicitada.equals(uf) && !cidade.isBlank()) cidades.add(cidade);
+        }
+        return List.copyOf(cidades);
+    }
+
+    private static int indiceColuna(List<String> cabecalho, String nome) {
+        for (int i = 0; i < cabecalho.size(); i++) {
+            if (limpar(cabecalho.get(i)).equalsIgnoreCase(nome)) return i;
+        }
+        return -1;
+    }
+
+    private static String limpar(String valor) {
+        return valor == null ? "" : valor.replace("\uFEFF", "").trim();
+    }
+
+    /** Parser compatível com CSV delimitado por ponto e vírgula, aspas escapadas e quebras de linha entre aspas. */
+    static List<List<String>> analisarCsv(String conteudo) throws IOException {
+        List<List<String>> registros = new ArrayList<>();
+        List<String> registro = new ArrayList<>();
+        StringBuilder campo = new StringBuilder();
+        boolean dentroAspas = false;
+
+        for (int i = 0; i < conteudo.length(); i++) {
+            char atual = conteudo.charAt(i);
+            if (atual == '"') {
+                if (dentroAspas && i + 1 < conteudo.length() && conteudo.charAt(i + 1) == '"') {
+                    campo.append('"');
+                    i++;
+                } else {
+                    dentroAspas = !dentroAspas;
+                }
+            } else if (atual == ';' && !dentroAspas) {
+                registro.add(campo.toString());
+                campo.setLength(0);
+            } else if ((atual == '\n' || atual == '\r') && !dentroAspas) {
+                if (atual == '\r' && i + 1 < conteudo.length() && conteudo.charAt(i + 1) == '\n') i++;
+                registro.add(campo.toString());
+                campo.setLength(0);
+                if (!(registro.size() == 1 && registro.get(0).isEmpty())) registros.add(registro);
+                registro = new ArrayList<>();
+            } else {
+                campo.append(atual);
+            }
+        }
+        if (dentroAspas) throw new IOException("CSV inválido: campo iniciado por aspas não foi fechado.");
+        if (campo.length() > 0 || !registro.isEmpty()) {
+            registro.add(campo.toString());
+            registros.add(registro);
+        }
+        return registros;
+    }
+
+    private record DadosCsv(List<List<String>> registros, int indiceCabecalho,
+                            int colunaUf, int colunaCidade, int colunaImovel,
+                            int colunaPreco, int colunaDesconto, int colunaModalidade, String dataPublicacao) {}
+}
