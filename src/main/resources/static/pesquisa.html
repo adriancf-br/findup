@@ -226,11 +226,18 @@ async function pesquisarImoveis() {
   }
 }
 estadoSelect.addEventListener("change", async () => {
+  todosImoveis = [];
+  estadoCarregado = "";
+  cidadeCarregada = "";
+  modalidadeSelect.disabled = true;
+  tipoSelect.disabled = true;
+  botaoPesquisar.disabled = true;
+  if (!estadoSelect.value) {
+    preencherOpcoes(cidadeSelect, [], "Selecione primeiro o estado");
+    cidadeSelect.disabled = true;
+    return;
+  }
   try {
-    preencherOpcoes(cidadeSelect, [], "Selecione a cidade");
-    todosImoveis = [];
-    estadoCarregado = "";
-    cidadeCarregada = "";
     await carregarCidades(estadoSelect.value);
   } catch (erro) {
     console.error(erro);
@@ -238,6 +245,11 @@ estadoSelect.addEventListener("change", async () => {
   }
 });
 cidadeSelect.addEventListener("change", () => {
+  todosImoveis = [];
+  estadoCarregado = "";
+  cidadeCarregada = "";
+  modalidadeSelect.disabled = true;
+  tipoSelect.disabled = true;
   botaoPesquisar.disabled = !cidadeSelect.value;
 });
 botaoPesquisar.addEventListener("click", pesquisarImoveis);
