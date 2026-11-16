@@ -386,8 +386,12 @@ function aplicarFiltros() {
   const minimoQuartos = quartosSelect.value === "" ? null : Number(quartosSelect.value);
   const minimoVagas = vagasSelect.value === "" ? null : Number(vagasSelect.value);
   const area = areaSelect.value;
-  const faixaAtende = (valor, controle) => valor != null &&
-    Number(valor) >= Number(controle.min.value) && Number(valor) <= Number(controle.max.value);
+  const faixaAtende = (valor, controle, chave) => {
+    const limites = limitesFiltros[chave];
+    const semRestricao = Number(controle.min.value) === limites.min && Number(controle.max.value) === limites.max;
+    if (semRestricao) return true;
+    return valor != null && Number(valor) >= Number(controle.min.value) && Number(valor) <= Number(controle.max.value);
+  };
   const filtrados = todosImoveis.filter(imovel => {
     if (modalidade && imovel.modalidade !== modalidade) return false;
     if (tipo && imovel.tipoImovel !== tipo) return false;
@@ -395,9 +399,9 @@ function aplicarFiltros() {
     if (financiamento && imovel.financiamento !== financiamento) return false;
     if (minimoQuartos != null && (imovel.quartos == null || Number(imovel.quartos) < minimoQuartos)) return false;
     if (minimoVagas != null && (imovel.vagas == null || Number(imovel.vagas) < minimoVagas)) return false;
-    if (!faixaAtende(imovel.preco, rangeFilters.preco)) return false;
-    if (!faixaAtende(imovel.valorAvaliacao, rangeFilters.avaliacao)) return false;
-    if (!faixaAtende(imovel.desconto, rangeFilters.desconto)) return false;
+    if (!faixaAtende(imovel.preco, rangeFilters.preco, "preco")) return false;
+    if (!faixaAtende(imovel.valorAvaliacao, rangeFilters.avaliacao, "avaliacao")) return false;
+    if (!faixaAtende(imovel.desconto, rangeFilters.desconto, "desconto")) return false;
     if (area) {
       const valorArea = Number(imovel.areaPrivativa);
       if (!Number.isFinite(valorArea) || valorArea <= 0) return false;
