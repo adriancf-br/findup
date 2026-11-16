@@ -43,7 +43,7 @@
   </section>
   <section class="table-card">
     <div class="table-wrap"><table>
-      <thead><tr><th>Bairro <span class="sort">↕</span></th><th>Preço <span class="sort">↕</span></th><th>Avaliação <span class="sort">↕</span></th><th>Desconto <span class="sort">↓</span></th><th>Financiamento <span class="sort">↕</span></th><th>Quartos <span class="sort">↕</span></th><th>Vagas <span class="sort">↕</span></th><th>Área (m²) <span class="sort">↕</span></th><th>Ações</th></tr></thead>
+      <thead><tr><th data-sort="bairro" tabindex="0" role="button" aria-sort="none">Bairro <span class="sort">↕</span></th><th data-sort="preco" tabindex="0" role="button" aria-sort="none">Preço <span class="sort">↕</span></th><th data-sort="valorAvaliacao" tabindex="0" role="button" aria-sort="none">Avaliação <span class="sort">↕</span></th><th data-sort="desconto" tabindex="0" role="button" aria-sort="descending">Desconto <span class="sort">↓</span></th><th data-sort="financiamento" tabindex="0" role="button" aria-sort="none">Financiamento <span class="sort">↕</span></th><th data-sort="quartos" tabindex="0" role="button" aria-sort="none">Quartos <span class="sort">↕</span></th><th data-sort="vagas" tabindex="0" role="button" aria-sort="none">Vagas <span class="sort">↕</span></th><th data-sort="areaPrivativa" tabindex="0" role="button" aria-sort="none">Área (m²) <span class="sort">↕</span></th><th>Ações</th></tr></thead>
       <tbody id="imoveis-body">
         <tr><td colspan="9">Carregando imóveis da Caixa...</td></tr>
       </tbody>
@@ -80,6 +80,23 @@ const camposNumericos = ["preco-min","preco-max","avaliacao-min","avaliacao-max"
 let todosImoveis = [];
 let estadoCarregado = "";
 let cidadeCarregada = "";
+const NOMES_ESTADOS = {AC:"Acre",AL:"Alagoas",AP:"Amapá",AM:"Amazonas",BA:"Bahia",CE:"Ceará",DF:"Distrito Federal",ES:"Espírito Santo",GO:"Goiás",MA:"Maranhão",MT:"Mato Grosso",MS:"Mato Grosso do Sul",MG:"Minas Gerais",PA:"Pará",PB:"Paraíba",PR:"Paraná",PE:"Pernambuco",PI:"Piauí",RJ:"Rio de Janeiro",RN:"Rio Grande do Norte",RS:"Rio Grande do Sul",RO:"Rondônia",RR:"Roraima",SC:"Santa Catarina",SP:"São Paulo",SE:"Sergipe",TO:"Tocantins"};
+function preencherEstados(estados, selecionado = "") {
+  estadoSelect.replaceChildren();
+  const inicial = document.createElement("option");
+  inicial.value = "";
+  inicial.textContent = "Selecione o estado";
+  estadoSelect.appendChild(inicial);
+  estados.forEach(uf => {
+    const opcao = document.createElement("option");
+    opcao.value = uf;
+    opcao.textContent = NOMES_ESTADOS[uf] || uf;
+    estadoSelect.appendChild(opcao);
+  });
+  estadoSelect.value = selecionado;
+}
+
+let ordenacao = { campo: "desconto", direcao: "desc" };
 
 const moeda = valor => valor == null ? "—" : Number(valor).toLocaleString("pt-BR", {
   style: "currency", currency: "BRL"
@@ -172,7 +189,7 @@ async function carregarEstados() {
   const resposta = await fetch("/api/caixa/estados", {credentials:"same-origin",cache:"no-store"});
   if (!resposta.ok) throw new Error(`Falha ao consultar estados (HTTP ${resposta.status}).`);
   const estados = await resposta.json();
-  preencherOpcoes(estadoSelect, estados, "Selecione o estado", estadoInicial);
+  preencherEstados(estados, estadoInicial);
   estadoSelect.disabled = estados.length === 0;
   if (estadoSelect.value) await carregarCidades(estadoSelect.value, cidadeInicial);
 }
@@ -205,6 +222,43 @@ function preencherFiltrosDeImoveis(imoveis) {
   modalidadeSelect.disabled = modalidades.length === 0;
   tipoSelect.disabled = tipos.length === 0;
 }
+function ordenarImoveis(imoveis) {
+  const {campo, direcao} = ordenacao;
+  return [...imoveis].sort((a,b) => {
+    const av = a[campo], bv = b[campo];
+    const aVazio = av == null || av === "";
+    const bVazio = bv == null || bv === "";
+    if (aVazio || bVazio) return aVazio === bVazio ? 0 : (aVazio ? 1 : -1);
+    const comparacao = typeof av === "number" && typeof bv === "number"
+      ? av - bv
+      : String(av).localeCompare(String(bv), "pt-BR", {numeric:true,sensitivity:"base"});
+    return direcao === "asc" ? comparacao : -comparacao;
+  });
+}
+function atualizarIndicadoresOrdenacao() {
+  document.querySelectorAll("th[data-sort]").forEach(th => {
+    const ativo = th.dataset.sort === ordenacao.campo;
+    th.querySelector(".sort").textContent = ativo ? (ordenacao.direcao === "asc" ? "↑" : "↓") : "↕";
+    th.setAttribute("aria-sort", ativo ? (ordenacao.direcao === "asc" ? "ascending" : "descending") : "none");
+  });
+}
+function configurarOrdenacao() {
+  document.querySelectorAll("th[data-sort]").forEach(th => {
+    const ordenar = () => {
+      const campo = th.dataset.sort;
+      if (ordenacao.campo === campo) ordenacao.direcao = ordenacao.direcao === "asc" ? "desc" : "asc";
+      else { ordenacao.campo = campo; ordenacao.direcao = "asc"; }
+      atualizarIndicadoresOrdenacao();
+      aplicarFiltros();
+    };
+    th.addEventListener("click", ordenar);
+    th.addEventListener("keydown", evento => {
+      if (evento.key === "Enter" || evento.key === " ") { evento.preventDefault(); ordenar(); }
+    });
+  });
+  atualizarIndicadoresOrdenacao();
+}
+
 function aplicarFiltros() {
   const modalidade = modalidadeSelect.value;
   const tipo = tipoSelect.value;
@@ -240,7 +294,7 @@ function aplicarFiltros() {
     dentroDaFaixa(imovel.vagas, ...faixas.vagas) &&
     dentroDaFaixa(imovel.areaPrivativa, ...faixas.area)
   );
-  renderizarImoveis(filtrados);
+  renderizarImoveis(ordenarImoveis(filtrados));
   totalImoveisPesquisa.textContent = filtrados.length === todosImoveis.length
     ? `${filtrados.length.toLocaleString("pt-BR")} imóveis encontrados`
     : `${filtrados.length.toLocaleString("pt-BR")} de ${todosImoveis.length.toLocaleString("pt-BR")} imóveis`;
@@ -337,6 +391,7 @@ async function iniciarPesquisa() {
     totalImoveisPesquisa.textContent = "Falha na consulta";
   }
 }
+configurarOrdenacao();
 iniciarPesquisa();
 </script>
 
