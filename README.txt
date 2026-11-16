@@ -50,23 +50,20 @@ No Windows CMD ou PowerShell, utilize:
 
 5. FUNCIONALIDADES E ESTADO ATUAL
 
-Autenticação: - Cadastro de usuários. - Login com e-mail e senha. -
-Autenticação com Google OAuth 2.0. - Proteção de rotas com Spring
-Security.
+Pesquisa de imóveis:
+- Consulta de imóveis a partir da lista nacional de imóveis da Caixa.
+- Seleção de estado e cidade.
+- Filtros por modalidade e tipo de imóvel.
+- Filtros adicionais por bairro, financiamento, quartos, vagas, preço,
+  avaliação, desconto e área.
+- Atualização automática da pesquisa ao selecionar a cidade.
+- Tabela com ordenação pelas colunas e paginação.
+- Gráficos dinâmicos atualizados conforme os filtros aplicados.
+- Indicadores resumidos da pesquisa.
 
-Pesquisa: - A página inicial está sendo reorganizada como área pública
-de pesquisa. - Filtros previstos: estado, cidade, modalidade e tipo de
-imóvel. - Filtros adicionais: preço mínimo e máximo, desconto mínimo,
-financiamento, quartos, vagas e área. - Resultados em tabela, com
-ordenação pelos cabeçalhos e paginação.
-
-Análises visuais previstas: - Preços: distribuição por faixa de preço. -
-Descontos: distribuição por faixa de desconto. - Número de quartos:
-gráfico de distribuição. - Localização: mapa de imóveis por bairro.
-
-IMPORTANTE: A interface está em desenvolvimento. Filtros, tabela,
-gráficos e mapa ainda precisam ser conectados aos dados reais. Não
-apresentar espaços reservados ou exemplos como se fossem dados efetivos.
+A interface e as funcionalidades devem continuar sendo validadas a cada
+etapa de desenvolvimento. Dados ausentes devem ser tratados como nulos,
+sem serem confundidos com valores iguais a zero.
 
 6. DADOS DA CAIXA
 
@@ -118,16 +115,35 @@ documentalmente antes de decisões definitivas.
 
 Repositório remoto: https://github.com/adriancf-br/findup
 
-Branch principal: master Branch de desenvolvimento: develop Versão
-inicial registrada: v0.1.0
+Branch principal: main.
 
-Novas funcionalidades devem ser desenvolvidas na branch develop. A
-branch master deve permanecer como referência das versões estáveis.
+O desenvolvimento é realizado diretamente na branch main. Não criar
+branches adicionais para as etapas atuais do projeto.
 
-Antes de cada commit: - Verificar os arquivos modificados. - Confirmar
-que .env e credenciais não serão incluídos. - Não versionar CSVs
-originais nem arquivos temporários. - Executar a compilação e os testes
-disponíveis.
+Versões registradas:
+
+-   v0.1.0 — marco inicial do projeto, registrado no commit
+    62b673e6b5e537753c4fd2108b7a4766a15866d1.
+-   v0.2.0 — conclusão da segunda tela, com filtros, tabela, paginação e
+    gráficos dinâmicos, registrada no commit
+    6d0cab91cac1659adde1da25609de342f4cb9b10.
+
+As tags são referências permanentes a commits específicos. Uma nova
+versão deve ser marcada somente após a conclusão e validação da etapa
+correspondente.
+
+Observação sobre a comparação entre versões: as tags v0.1.0 e v0.2.0
+apontam para históricos Git sem ancestral comum. Por esse motivo, o
+GitHub não consegue apresentar uma comparação cronológica completa
+entre elas. A comparação visual pode exibir diferenças pontuais de
+arquivos, mas não deve ser interpretada como o conjunto de todas as
+alterações realizadas entre as versões.
+
+Antes de cada commit:
+-   Verificar os arquivos modificados.
+-   Confirmar que .env e credenciais não serão incluídos.
+-   Não versionar CSVs originais nem arquivos temporários.
+-   Executar a compilação e os testes disponíveis.
 
 9. SEGURANÇA
 
@@ -141,25 +157,13 @@ disponíveis.
 
 10. PRÓXIMAS ETAPAS
 
-1.  Concluir e validar a interface pública de pesquisa.
-
-2.  Implementar a leitura e importação confiável dos CSVs da Caixa.
-
-3.  Persistir os imóveis no PostgreSQL.
-
-4.  Implementar filtros e consultas.
-
-5.  Implementar ordenação e paginação reais.
-
-6.  Construir gráficos com os dados efetivamente consultados.
-
-7.  Implementar o mapa por bairro.
-
-8.  Implementar ampliação dos gráficos e interação com a tabela.
-
-9.  Revisar segurança, autenticação e autorização.
-
-10. Preparar testes e uma versão estável.
+1.  Implementar a leitura e importação confiável dos CSVs da Caixa.
+2.  Persistir os imóveis no PostgreSQL.
+3.  Implementar filtros e consultas com dados persistidos.
+4.  Implementar o mapa por bairro.
+5.  Ampliar a interação entre gráficos e tabela.
+6.  Revisar segurança, autenticação e autorização.
+7.  Preparar testes e novas versões estáveis.
 
 11. PRINCÍPIO DE DESENVOLVIMENTO
 
