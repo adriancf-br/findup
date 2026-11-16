@@ -166,6 +166,7 @@ const estadoSelect=document.getElementById("estado");
 const cidadeSelect=document.getElementById("cidade");
 const searchButton=document.getElementById("search-button");
 const statusMessage=document.getElementById("search-status");
+const NOMES_ESTADOS = {AC:"Acre",AL:"Alagoas",AP:"Amapá",AM:"Amazonas",BA:"Bahia",CE:"Ceará",DF:"Distrito Federal",ES:"Espírito Santo",GO:"Goiás",MA:"Maranhão",MT:"Mato Grosso",MS:"Mato Grosso do Sul",MG:"Minas Gerais",PA:"Pará",PB:"Paraíba",PR:"Paraná",PE:"Pernambuco",PI:"Piauí",RJ:"Rio de Janeiro",RN:"Rio Grande do Norte",RS:"Rio Grande do Sul",RO:"Rondônia",RR:"Roraima",SC:"Santa Catarina",SP:"São Paulo",SE:"Sergipe",TO:"Tocantins"};
 function resetCidades(label){cidadeSelect.innerHTML="";const option=document.createElement("option");option.value="";option.textContent=label;cidadeSelect.appendChild(option);cidadeSelect.disabled=true;searchButton.disabled=true;}
 async function carregarEstados(){
   estadoSelect.disabled=true;
@@ -181,7 +182,7 @@ async function carregarEstados(){
     estados.forEach(uf=>{
       const option=document.createElement("option");
       option.value=uf;
-      option.textContent=uf;
+      option.textContent=NOMES_ESTADOS[uf] || uf;
       estadoSelect.appendChild(option);
     });
 
