@@ -1,27 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 250" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 600" role="img" aria-labelledby="title desc">
 <title id="title">FindUp — Inteligência Imobiliária</title>
-<desc id="desc">Símbolo de uma casa com gráfico de valorização e seta ascendente, acompanhado do nome FindUp.</desc>
+<desc id="desc">Casa branca com gráfico crescente e seta azul-ciano, acompanhada do nome FindUp.</desc>
 <defs>
-  <linearGradient id="cyan" x1="0" y1="1" x2="1" y2="0">
-    <stop offset="0" stop-color="#0879df"/>
-    <stop offset="1" stop-color="#08d5e8"/>
-  </linearGradient>
-  <linearGradient id="white" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#ffffff"/>
-    <stop offset="1" stop-color="#d9e8fb"/>
-  </linearGradient>
+ <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#020b20"/><stop offset="1" stop-color="#061a3b"/></linearGradient>
+ <linearGradient id="cyan" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#0784e9"/><stop offset="1" stop-color="#00d8e9"/></linearGradient>
+ <linearGradient id="white" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#cbdcf2"/></linearGradient>
 </defs>
-<g transform="translate(14 15)">
-  <path d="M18 112 139 7l121 105h-42L139 44 57 116v101H18z" fill="url(#white)"/>
-  <path d="M91 183v-52l39-17v69z" fill="url(#cyan)"/>
-  <path d="M143 183V98l39-17v102z" fill="url(#cyan)"/>
-  <path d="M195 183V75l39-17v125z" fill="url(#cyan)"/>
-  <path d="M29 220c88 3 178-35 232-113" fill="none" stroke="url(#cyan)" stroke-width="15" stroke-linecap="round"/>
-  <path d="m239 104 33-13-3 37" fill="none" stroke="#08d5e8" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M112 75h22v22h-22zM148 75h22v22h-22zM112 111h22v22h-22zM148 111h22v22h-22z" fill="#fff"/>
+<rect width="1500" height="600" fill="url(#bg)"/>
+<g transform="translate(85 110)">
+ <path d="M10 240 205 55 395 240H300L205 145 100 245v145H10z" fill="url(#white)"/>
+ <path d="M125 385V300l47-20v105z" fill="url(#cyan)"/>
+ <path d="M190 385V250l48-20v155z" fill="url(#cyan)"/>
+ <path d="M257 385V208l48-21v198z" fill="url(#cyan)"/>
+ <path d="M180 150h26v26h-26zM222 150h26v26h-26zM180 190h26v26h-26zM222 190h26v26h-26z" fill="#fff"/>
+ <path d="M18 390C155 455 335 360 423 195" fill="none" stroke="url(#cyan)" stroke-width="25" stroke-linecap="round"/>
+ <path d="m374 213 66-45-3 80" fill="none" stroke="#00d8e9" stroke-width="25" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<path d="M310 26v198" stroke="#08c4df" stroke-width="2" opacity=".85"/>
-<text x="360" y="151" font-family="Arial,Helvetica,sans-serif" font-size="132" font-weight="800" letter-spacing="-7" fill="#fff">Find<tspan fill="#08c4df">Up</tspan></text>
-<text x="366" y="194" font-family="Arial,Helvetica,sans-serif" font-size="25" font-weight="500" letter-spacing="7.2" fill="#fff">INTELIGÊNCIA IMOBILIÁRIA</text>
-<path d="M365 218h525" stroke="url(#cyan)" stroke-width="3"/>
+<path d="M565 90V510" stroke="#00cce5" stroke-width="3"/>
+<text x="620" y="335" font-family="Arial,Helvetica,sans-serif" font-size="230" font-weight="800" letter-spacing="-12" fill="#fff">Find<tspan fill="url(#cyan)">Up</tspan></text>
+<text x="633" y="415" font-family="Arial,Helvetica,sans-serif" font-size="42" font-weight="500" letter-spacing="12" fill="#fff">INTELIGÊNCIA IMOBILIÁRIA</text>
+<path d="M632 450H1400" stroke="url(#cyan)" stroke-width="4"/>
 </svg>
