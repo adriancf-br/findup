@@ -13,6 +13,7 @@ public record ImovelCaixaDTO(
         BigDecimal areaPrivativa,
         String linkAcesso,
         String modalidade,
-        String tipoImovel
+        String tipoImovel,
+        String endereco
 ) {
 }

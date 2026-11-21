@@ -42,6 +42,7 @@ public class CaixaCsvService {
     private static final String COLUNA_DESCONTO = "Desconto";
     private static final String COLUNA_MODALIDADE = "Modalidade de venda";
     private static final String COLUNA_BAIRRO = "Bairro";
+    private static final String COLUNA_ENDERECO = "Endereço";
     private static final String COLUNA_AVALIACAO = "Valor de avaliação";
     private static final String COLUNA_FINANCIAMENTO = "Financiamento";
     private static final String COLUNA_DESCRICAO = "Descrição";
@@ -93,6 +94,7 @@ public class CaixaCsvService {
         int colunaDesconto = -1;
         int colunaModalidade = -1;
         int colunaBairro = -1;
+        int colunaEndereco = -1;
         int colunaAvaliacao = -1;
         int colunaFinanciamento = -1;
         int colunaDescricao = -1;
@@ -107,6 +109,8 @@ public class CaixaCsvService {
             int desconto = indiceColuna(registro, COLUNA_DESCONTO);
             int modalidade = indiceColuna(registro, COLUNA_MODALIDADE);
             int bairro = indiceColuna(registro, COLUNA_BAIRRO);
+            int endereco = indiceColuna(registro, COLUNA_ENDERECO);
+            if (endereco < 0) endereco = indiceColuna(registro, "Endereco");
             int avaliacao = indiceColuna(registro, COLUNA_AVALIACAO);
             int financiamento = indiceColuna(registro, COLUNA_FINANCIAMENTO);
             int descricao = indiceColuna(registro, COLUNA_DESCRICAO);
@@ -121,6 +125,7 @@ public class CaixaCsvService {
                 colunaDesconto = desconto;
                 colunaModalidade = modalidade;
                 colunaBairro = bairro;
+                colunaEndereco = endereco;
                 colunaAvaliacao = avaliacao;
                 colunaFinanciamento = financiamento;
                 colunaDescricao = descricao;
@@ -137,7 +142,7 @@ public class CaixaCsvService {
                 .toList();
         return new DadosCsv(registrosImutaveis, indiceCabecalho, colunaUf, colunaCidade,
                 colunaImovel, colunaPreco, colunaDesconto, colunaModalidade,
-                colunaBairro, colunaAvaliacao, colunaFinanciamento, colunaDescricao, colunaLink,
+                colunaBairro, colunaEndereco, colunaAvaliacao, colunaFinanciamento, colunaDescricao, colunaLink,
                 dataPublicacao);
     }
 
@@ -261,7 +266,8 @@ public class CaixaCsvService {
                     extrairDecimal(AREA_PRIVATIVA, descricao),
                     obterColuna(colunas, dados.colunaLink),
                     obterColuna(colunas, dados.colunaModalidade),
-                    extrairTipoImovel(descricao)
+                    extrairTipoImovel(descricao),
+                    obterColuna(colunas, dados.colunaEndereco)
             ));
         }
 
@@ -386,6 +392,6 @@ public class CaixaCsvService {
     private record DadosCsv(List<List<String>> registros, int indiceCabecalho,
                             int colunaUf, int colunaCidade, int colunaImovel,
                             int colunaPreco, int colunaDesconto, int colunaModalidade,
-                            int colunaBairro, int colunaAvaliacao, int colunaFinanciamento,
+                            int colunaBairro, int colunaEndereco, int colunaAvaliacao, int colunaFinanciamento,
                             int colunaDescricao, int colunaLink, String dataPublicacao) {}
 }
