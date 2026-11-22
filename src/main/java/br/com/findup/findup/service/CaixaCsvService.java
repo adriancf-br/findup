@@ -30,7 +30,7 @@ import java.time.format.DateTimeFormatter;
 public class CaixaCsvService {
 
     private static final Pattern ARQUIVO_HISTORICO = Pattern.compile(
-            "Lista_imoveis_geral_\\d{8}_\\d{6}(?:_\\d+)?\\.csv",
+            "Lista_imoveis_geral_(\\d{8})_(\\d{6})(?:_\\d+)?\\.csv",
             Pattern.CASE_INSENSITIVE
     );
     private static final Charset CAIXA_CHARSET = Charset.forName("windows-1252");
@@ -85,8 +85,10 @@ public class CaixaCsvService {
             conteudo = conteudo.substring(1);
         }
 
-        Matcher matcherData = DATA_GERACAO.matcher(conteudo.substring(0, Math.min(conteudo.length(), 2000)));
-        String dataPublicacao = matcherData.find() ? matcherData.group(1) : "Não informada";
+        Matcher matcherArquivo = ARQUIVO_HISTORICO.matcher(arquivo.getFileName().toString());
+        String dataPublicacao = matcherArquivo.matches()
+                ? LocalDate.parse(matcherArquivo.group(1), DateTimeFormatter.BASIC_ISO_DATE).format(FORMATO_DATA)
+                : "Não informada";
 
         List<List<String>> registros = analisarCsv(conteudo);
         int indiceCabecalho = -1;
