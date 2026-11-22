@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: findup
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /
+    autoDeployTrigger: commit
+    envVars:
+      # PostgreSQL: preencher com os dados do banco criado no Render.
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        sync: false
+      - key: DB_NAME
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: FINDUP_DB_PASSWORD
+        sync: false
+
+      # Credenciais OAuth do Google.
+      - key: FINDUP_GOOGLE_CLIENT_ID
+        sync: false
+      - key: FINDUP_GOOGLE_CLIENT_SECRET
+        sync: false
+
+      # Token GitHub com leitura do repositório adriancf-br/monitor-caixa.
+      - key: GITHUB_TOKEN
+        sync: false
