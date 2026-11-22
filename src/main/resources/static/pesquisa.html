@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2212%22 fill=%22%23062b55%22/%3E%3Cpath d=%22M7 29 32 7l25 22H46L32 17 18 30v25H7z%22 fill=%22white%22/%3E%3Cpath d=%22M23 51V39l6-3v15zm9 0V32l6-3v22zm9 0V25l6-3v29z%22 fill=%22%2300d8e9%22/%3E%3Cpath d=%22M8 55Q38 66 57 25l-9 5 1-12%22 fill=%22none%22 stroke=%22%2300d8e9%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
 <title>FindUp | Pesquisa e Análise</title>
 <style>
 :root{--navy:#071b3b;--blue:#0865f5;--blue2:#2f8df5;--ink:#101d3e;--muted:#52627e;--line:#d9e7fb;--pale:#edf5ff;--green:#b9f28c;--red:#ffc5c5}
@@ -45,7 +45,7 @@ body{background:linear-gradient(145deg,#eaf4ff,#f7faff 58%,#e8f2ff);color:var(--
   box-shadow:0 4px 16px #062b5530
 }
 .brand{height:auto;min-width:0;display:flex;align-items:center}
-.brand-logo{display:block;width:auto;height:56px;max-width:min(290px,34vw);object-fit:contain}
+.brand-logo{display:block;width:290px;height:64px;max-width:min(290px,34vw);object-fit:contain;overflow:visible}
 .hamb{color:#fff}
 .login-link{border-color:#8cc9ee;border-radius:9px;background:#ffffff0a}
 .login-link:hover{background:#ffffff20}
@@ -61,14 +61,24 @@ th{color:#12385f}
 .search,.search-btn,.apply-column-filter{background:linear-gradient(90deg,#08cce3,#0879df);color:#fff}
 .filter .symbol,.panel h2 i,.metric .ico,.notice b{color:#0879df}
 .district-fill,.bar{background:linear-gradient(90deg,#0879df,#16b8e8)}
-@media(max-width:650px){.topbar{min-height:64px;padding:8px 12px}.brand-logo{height:46px;max-width:55vw}}
+@media(max-width:650px){.topbar{min-height:64px;padding:8px 12px}.brand-logo{height:52px;width:245px;max-width:55vw}}
 
 </style>
 </head>
 <body>
 <header class="topbar">
   <button class="hamb" id="botao-menu" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu-lateral">☰</button>
-  <div class="brand"><img class="brand-logo" src="/logo-findup.svg" alt="FindUp — Inteligência Imobiliária"></div>
+  <div class="brand"><svg class="brand-logo" viewBox="0 0 620 150" role="img" aria-label="FindUp — Inteligência Imobiliária" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="fu-cyan" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#0784e9"/><stop offset="1" stop-color="#00d8e9"/></linearGradient></defs>
+<g transform="translate(5 8)">
+<path d="M4 65 65 9l61 56H98L65 35 31 66v55H4z" fill="#fff"/>
+<path d="M40 119V88l15-7v38zm22 0V72l15-7v54zm22 0V55l15-7v71z" fill="url(#fu-cyan)"/>
+<path d="M7 125Q83 151 132 49l-22 13 2-28" fill="none" stroke="url(#fu-cyan)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<path d="M158 18V132" stroke="#00cce5" stroke-width="2"/>
+<text x="184" y="91" font-family="Arial,Helvetica,sans-serif" font-size="76" font-weight="800" letter-spacing="-4" fill="#fff">Find<tspan fill="#00d8e9">Up</tspan></text>
+<text x="188" y="122" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="600" letter-spacing="3.1" fill="#fff">INTELIGÊNCIA IMOBILIÁRIA</text>
+</svg></div>
   <a class="login-link" href="/oauth2/authorization/google">Entrar / Fazer login</a>
 </header>
 <div class="menu-overlay" id="menu-overlay" hidden></div>
