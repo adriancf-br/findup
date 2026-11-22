@@ -73,12 +73,15 @@ th{color:#12385f}
 #filtros-avancados .filter{height:54px}
 @media(max-width:650px){#filtros-avancados .filters{grid-template-columns:1fr}}
 
+
+.brand-home{display:inline-flex;align-items:center;text-decoration:none;cursor:pointer}
+.brand-home:focus-visible{outline:2px solid #00d8e9;outline-offset:4px;border-radius:4px}
 </style>
 </head>
 <body>
 <header class="topbar">
   <button class="hamb" id="botao-menu" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu-lateral">☰</button>
-  <div class="brand"><svg class="brand-logo" viewBox="0 0 620 150" role="img" aria-label="FindUp — Inteligência Imobiliária" xmlns="http://www.w3.org/2000/svg">
+  <div class="brand"><a class="brand-home" href="/" aria-label="Ir para a página inicial FindUp"><svg class="brand-logo" viewBox="0 0 620 150" role="img" aria-label="FindUp — Inteligência Imobiliária" xmlns="http://www.w3.org/2000/svg">
 <defs><linearGradient id="fu-cyan" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#0784e9"/><stop offset="1" stop-color="#00d8e9"/></linearGradient></defs>
 <g transform="translate(5 8)">
 <path d="M4 65 65 9l61 56H98L65 35 31 66v55H4z" fill="#fff"/>
@@ -88,7 +91,7 @@ th{color:#12385f}
 <path d="M158 18V132" stroke="#00cce5" stroke-width="2"/>
 <text x="184" y="91" font-family="Arial,Helvetica,sans-serif" font-size="76" font-weight="800" letter-spacing="-4" fill="#fff">Find<tspan fill="#00d8e9">Up</tspan></text>
 <text x="188" y="122" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="600" letter-spacing="3.1" fill="#fff">INTELIGÊNCIA IMOBILIÁRIA</text>
-</svg></div>
+</svg></a></div>
   <a class="login-link" href="/oauth2/authorization/google">Entrar / Fazer login</a>
 </header>
 <div class="menu-overlay" id="menu-overlay" hidden></div>
