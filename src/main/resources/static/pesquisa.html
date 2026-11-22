@@ -464,12 +464,15 @@ function abrirFiltroColuna(campo, botao) {
     });pop.appendChild(lista);
   } else if (campo === "quartos") {
     const lista=document.createElement("div");lista.className="column-filter-options";
-    const valores=[...new Set(todosImoveis.map(i=>i.quartos).filter(v=>v!=null&&String(v).trim()!=="").map(Number))].sort((a,b)=>a-b);
-    [["Todos",""],...valores.map(v=>[String(v),v])].forEach(([rotulo,valor])=>{
+    const opcoes=[["Todos",null,null],["1 quarto",1,1],["2 quartos",2,2],["3 ou mais",3,null]];
+    opcoes.forEach(([rotulo,min,max])=>{
       const opcao=document.createElement("button");opcao.type="button";opcao.className="column-filter-option";
-      if(String(atual.valor??"")===String(valor))opcao.classList.add("selected");
-      opcao.textContent=rotulo;opcao.addEventListener("click",()=>{if(valor==="")delete filtrosColunas[campo];else filtrosColunas[campo]={valor:String(valor)};fecharFiltroColuna();aplicarFiltros();});lista.appendChild(opcao);
-    });pop.appendChild(lista);
+      if((min==null&&max==null&&!atual.min&&!atual.max)||(atual.min===min&&atual.max===max))opcao.classList.add("selected");
+      opcao.textContent=rotulo;
+      opcao.addEventListener("click",()=>aplicarFaixa({min,max}));
+      lista.appendChild(opcao);
+    });
+    pop.appendChild(lista);
   } else if (textoLivre) {
     const input=document.createElement("input");input.type="search";input.placeholder="Digite o endereço...";input.value=atual.texto||"";input.setAttribute("aria-label","Filtrar endereço");
     pop.appendChild(input);controles.texto=input;
