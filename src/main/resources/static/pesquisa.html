@@ -463,7 +463,7 @@ function abrirFiltroColuna(campo, botao) {
     });pop.appendChild(lista);
   } else if (campo === "quartos") {
     const lista=document.createElement("div");lista.className="column-filter-options";
-    const opcoes=[["Todos",null,null],["1 quarto",1,1],["2 quartos",2,2],["3 ou mais",3,null]];
+    const opcoes=[["Todos",null,null],["1",1,1],["2",2,2],["3 ou mais",3,null]];
     opcoes.forEach(([rotulo,min,max])=>{
       const opcao=document.createElement("button");opcao.type="button";opcao.className="column-filter-option";
       if((min==null&&max==null&&!atual.min&&!atual.max)||(atual.min===min&&atual.max===max))opcao.classList.add("selected");
