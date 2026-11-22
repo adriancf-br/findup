@@ -426,52 +426,82 @@ function abrirFiltroColuna(campo, botao) {
   const pop = document.createElement("div"); pop.className = "column-filter-popover"; pop.dataset.campo = campo;
   const heading = document.createElement("strong"); heading.textContent = "Filtrar: " + titulo; pop.appendChild(heading);
   const controles = {};
-  if (numerico) {
-    ["min","max"].forEach(limite => {
-      const label=document.createElement("label"); label.textContent=limite==="min"?"Mínimo":"Máximo";
-      const input=document.createElement("input"); input.type="number"; input.min="0"; input.step=campo==="desconto"?"0.1":"1"; input.placeholder="Sem limite"; input.value=atual[limite]??"";
-      label.appendChild(input); pop.appendChild(label); controles[limite]=input;
-    });
-  } else if (textoLivre) {
-    const input=document.createElement("input"); input.type="search"; input.placeholder="Digite o endereço..."; input.value=atual.texto||""; input.setAttribute("aria-label","Filtrar endereço");
-    pop.appendChild(input); controles.texto=input;
-  } else {
-    const lista=document.createElement("div"); lista.className="column-filter-options";
-    const valores=[...new Set(todosImoveis.map(i=>i[campo]).filter(v=>v!=null&&String(v).trim()!=="").map(v=>String(v).trim()))].sort((a,b)=>a.localeCompare(b,"pt-BR",{numeric:true,sensitivity:"base"}));
-    const opcoes=["",...valores];
-    opcoes.forEach(valor=>{
-      const opcao=document.createElement("button"); opcao.type="button"; opcao.className="column-filter-option";
-      if((atual.valor||"")===valor) opcao.classList.add("selected");
-      opcao.textContent=valor||"Todas";
-      opcao.addEventListener("click",()=>{
-        if(valor) filtrosColunas[campo]={valor}; else delete filtrosColunas[campo];
-        fecharFiltroColuna(); aplicarFiltros();
-      });
+  const aplicarFaixa = filtro => {
+    if (filtro.min == null && filtro.max == null) delete filtrosColunas[campo];
+    else filtrosColunas[campo] = filtro;
+    fecharFiltroColuna(); aplicarFiltros();
+  };
+  if (campo === "preco" || campo === "valorAvaliacao") {
+    const faixas = campo === "preco" ? [
+      ["Até R$ 100 mil",null,100000],["R$ 100–150 mil",100000,150000],["R$ 150–200 mil",150000,200000],
+      ["R$ 200–250 mil",200000,250000],["R$ 250–300 mil",250000,300000],["Acima de R$ 300 mil",300000,null]
+    ] : [
+      ["Até R$ 100 mil",null,100000],["R$ 100–200 mil",100000,200000],["R$ 200–300 mil",200000,300000],
+      ["R$ 300–400 mil",300000,400000],["R$ 400–500 mil",400000,500000],["Acima de R$ 500 mil",500000,null]
+    ];
+    const lista=document.createElement("div");lista.className="column-filter-options";
+    const opcoes=[["Todas",null,null],...faixas];
+    opcoes.forEach(([rotulo,min,max])=>{
+      const opcao=document.createElement("button");opcao.type="button";opcao.className="column-filter-option";
+      const selecionada=rotulo==="Todas"?!atual.min&&!atual.max:atual.min===min&&atual.max===max;
+      if(selecionada)opcao.classList.add("selected");
+      opcao.textContent=rotulo;
+      opcao.addEventListener("click",()=>aplicarFaixa({min,max}));
       lista.appendChild(opcao);
     });
     pop.appendChild(lista);
-  }
-  if(numerico||textoLivre){
+    const personalizar=document.createElement("button");personalizar.type="button";personalizar.className="column-filter-option";personalizar.textContent="Personalizar faixa";
+    personalizar.addEventListener("click",()=>{
+      lista.hidden=true;personalizar.hidden=true;
+      ["min","max"].forEach(limite=>{const label=document.createElement("label");label.textContent=limite==="min"?"Preço mínimo":"Preço máximo";const input=document.createElement("input");input.type="number";input.min="0";input.step="1000";input.placeholder="Sem limite";input.value=atual[limite]??"";label.appendChild(input);pop.appendChild(label);controles[limite]=input;});
+      const aplicar=document.createElement("button");aplicar.type="button";aplicar.className="apply-column-filter";aplicar.textContent="Aplicar faixa personalizada";
+      aplicar.addEventListener("click",()=>aplicarFaixa({min:controles.min.value===""?null:Number(controles.min.value),max:controles.max.value===""?null:Number(controles.max.value)}));pop.appendChild(aplicar);
+    });pop.appendChild(personalizar);
+  } else if (campo === "desconto" || campo === "areaPrivativa") {
+    const faixas=campo==="desconto"?[
+      ["Abaixo de 30%",null,30],["30% a 39,9%",30,40],["40% a 49,9%",40,50],["50% ou mais",50,null]
+    ]:[
+      ["Até 50 m²",null,50],["51 a 100 m²",50,100],["101 a 150 m²",100,150],["151 a 200 m²",150,200],["201 a 300 m²",200,300],["Acima de 300 m²",300,null]
+    ];
+    const lista=document.createElement("div");lista.className="column-filter-options";
+    [["Todas",null,null],...faixas].forEach(([rotulo,min,max])=>{
+      const opcao=document.createElement("button");opcao.type="button";opcao.className="column-filter-option";
+      if((rotulo==="Todas"?!atual.min&&!atual.max:atual.min===min&&atual.max===max))opcao.classList.add("selected");
+      opcao.textContent=rotulo;opcao.addEventListener("click",()=>aplicarFaixa({min,max}));lista.appendChild(opcao);
+    });pop.appendChild(lista);
+  } else if (campo === "quartos") {
+    const lista=document.createElement("div");lista.className="column-filter-options";
+    const valores=[...new Set(todosImoveis.map(i=>i.quartos).filter(v=>v!=null&&String(v).trim()!=="").map(Number))].sort((a,b)=>a-b);
+    [["Todos",""],...valores.map(v=>[String(v),v])].forEach(([rotulo,valor])=>{
+      const opcao=document.createElement("button");opcao.type="button";opcao.className="column-filter-option";
+      if(String(atual.valor??"")===String(valor))opcao.classList.add("selected");
+      opcao.textContent=rotulo;opcao.addEventListener("click",()=>{if(valor==="")delete filtrosColunas[campo];else filtrosColunas[campo]={valor:String(valor)};fecharFiltroColuna();aplicarFiltros();});lista.appendChild(opcao);
+    });pop.appendChild(lista);
+  } else if (textoLivre) {
+    const input=document.createElement("input");input.type="search";input.placeholder="Digite o endereço...";input.value=atual.texto||"";input.setAttribute("aria-label","Filtrar endereço");
+    pop.appendChild(input);controles.texto=input;
     const actions=document.createElement("div");actions.className="column-filter-actions";
-    const todas=document.createElement("button");todas.type="button";todas.textContent="Todas";
-    todas.addEventListener("click",()=>{delete filtrosColunas[campo];fecharFiltroColuna();aplicarFiltros();});
-    const aplicar=document.createElement("button");aplicar.type="button";aplicar.textContent="Aplicar";aplicar.className="apply-column-filter";
-    aplicar.addEventListener("click",()=>{
-      if(numerico){const filtro={min:controles.min.value===""?null:Number(controles.min.value),max:controles.max.value===""?null:Number(controles.max.value)};if(filtro.min==null&&filtro.max==null)delete filtrosColunas[campo];else filtrosColunas[campo]=filtro;}
-      else{const texto=controles.texto.value.trim();if(texto)filtrosColunas[campo]={texto};else delete filtrosColunas[campo];}
-      fecharFiltroColuna();aplicarFiltros();
-    });
+    const todas=document.createElement("button");todas.type="button";todas.textContent="Todas";todas.addEventListener("click",()=>{delete filtrosColunas[campo];fecharFiltroColuna();aplicarFiltros();});
+    const aplicar=document.createElement("button");aplicar.type="button";aplicar.textContent="Aplicar";aplicar.className="apply-column-filter";aplicar.addEventListener("click",()=>{const texto=input.value.trim();if(texto)filtrosColunas[campo]={texto};else delete filtrosColunas[campo];fecharFiltroColuna();aplicarFiltros();});
     actions.append(todas,aplicar);pop.appendChild(actions);
+  } else {
+    const lista=document.createElement("div");lista.className="column-filter-options";
+    const valores=[...new Set(todosImoveis.map(i=>i[campo]).filter(v=>v!=null&&String(v).trim()!=="").map(v=>String(v).trim()))].sort((a,b)=>a.localeCompare(b,"pt-BR",{numeric:true,sensitivity:"base"}));
+    ["",...valores].forEach(valor=>{
+      const opcao=document.createElement("button");opcao.type="button";opcao.className="column-filter-option";
+      if((atual.valor||"")===valor)opcao.classList.add("selected");
+      opcao.textContent=valor||"Todas";
+      opcao.addEventListener("click",()=>{if(valor)filtrosColunas[campo]={valor};else delete filtrosColunas[campo];fecharFiltroColuna();aplicarFiltros();});
+      lista.appendChild(opcao);
+    });pop.appendChild(lista);
   }
   pop.addEventListener("click",evento=>evento.stopPropagation());
   document.body.appendChild(pop);botao.classList.add("active");
-  const rect=botao.getBoundingClientRect();
-  const maxHeight=Math.min(window.innerHeight*0.7,420);
-  pop.style.maxHeight=maxHeight+"px";
+  const rect=botao.getBoundingClientRect();pop.style.maxHeight=Math.min(window.innerHeight*0.7,420)+"px";
   const top=Math.min(rect.bottom+window.scrollY+6,window.scrollY+window.innerHeight-pop.offsetHeight-12);
   const left=Math.max(8,Math.min(rect.left+window.scrollX-70,window.scrollX+window.innerWidth-pop.offsetWidth-8));
   pop.style.top=Math.max(window.scrollY+8,top)+"px";pop.style.left=left+"px";popoverColunaAberto=pop;
-  (controles.texto||(numerico?controles.min:null))?.focus();
+  (controles.texto||(controles.min||null))?.focus();
 }
 function configurarOrdenacao() {
   document.querySelectorAll("button[data-sort-button]").forEach(botao=>{
