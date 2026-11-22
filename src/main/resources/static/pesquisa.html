@@ -63,6 +63,16 @@ th{color:#12385f}
 .district-fill,.bar{background:linear-gradient(90deg,#0879df,#16b8e8)}
 @media(max-width:650px){.topbar{min-height:64px;padding:8px 12px}.brand-logo{height:52px;width:245px;max-width:55vw}}
 
+
+/* Pesquisa simplificada: somente Estado e Cidade permanecem visíveis */
+#filtros-avancados{display:block!important;margin:0 0 14px;padding:12px 14px}
+#filtros-avancados .filters{display:grid;grid-template-columns:repeat(2,minmax(220px,1fr));gap:12px;margin:0}
+#filtros-avancados .filters>.filter:nth-child(n+3),
+#filtros-avancados .advanced-grid,
+#filtros-avancados .advanced-actions{display:none!important}
+#filtros-avancados .filter{height:54px}
+@media(max-width:650px){#filtros-avancados .filters{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -94,8 +104,7 @@ th{color:#12385f}
   <a class="side-login" href="/oauth2/authorization/google">Entrar / Fazer login</a>
 </aside>
 <main class="main">
-  <div class="advanced-toggle-row"><button class="more" id="botao-mais-filtros" type="button" aria-expanded="false" aria-controls="filtros-avancados">▽ &nbsp; Filtrar resultados⌄</button></div>
-  <section class="advanced-filters" id="filtros-avancados" aria-label="Filtros da pesquisa" hidden>
+  <section class="advanced-filters" id="filtros-avancados" aria-label="Localização da pesquisa">
     <section class="filters" aria-label="Localização e características principais">
       <div class="filter"><span class="symbol">◎</span><div class="filter-field"><label for="filtro-estado">Estado</label><select id="filtro-estado"><option value="">Carregando...</option></select></div></div>
       <div class="filter"><span class="symbol">◎</span><div class="filter-field"><label for="filtro-cidade">Cidade</label><select id="filtro-cidade" disabled><option value="">Selecione o estado</option></select></div></div>
@@ -159,7 +168,6 @@ const modalidadeSelect = document.getElementById("filtro-modalidade");
 const tipoSelect = document.getElementById("filtro-tipo");
 const corpoImoveis = document.getElementById("imoveis-body");
 const filtrosAvancados = document.getElementById("filtros-avancados");
-const botaoMaisFiltros = document.getElementById("botao-mais-filtros");
 const bairroSelect = document.getElementById("filtro-bairro");
 const quartosSelect = document.getElementById("filtro-quartos");
 const vagasSelect = document.getElementById("filtro-vagas");
@@ -674,12 +682,7 @@ cidadeSelect.addEventListener("change", async () => {
 });
 modalidadeSelect.addEventListener("change", aplicarFiltros);
 tipoSelect.addEventListener("change", aplicarFiltros);
-botaoMaisFiltros.addEventListener("click", () => {
-  const aberto = filtrosAvancados.hidden;
-  filtrosAvancados.hidden = !aberto;
-  botaoMaisFiltros.setAttribute("aria-expanded", String(aberto));
-  botaoMaisFiltros.textContent = aberto ? "▽  Ocultar filtros⌃" : "▽  Filtrar resultados⌄";
-});
+
 bairroSelect.addEventListener("change", aplicarFiltros);
 quartosSelect.addEventListener("change", aplicarFiltros);
 vagasSelect.addEventListener("change", aplicarFiltros);
