@@ -4,6 +4,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import br.com.findup.findup.dto.IndicadoresCaixa;
 import br.com.findup.findup.dto.ImovelCaixaDTO;
+import br.com.findup.findup.dto.ResumoDashboard;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 import java.io.IOException;
 import java.nio.charset.Charset;
@@ -225,6 +228,109 @@ public class CaixaCsvService {
                 maiorDesconto, vendaDiretaOnline, cidades.size(), estados.size(), dados.dataPublicacao);
     }
 
+
+
+    /** Calcula todas as distribuições a partir da mesma versão validada do CSV. */
+    public ResumoDashboard obterResumoDashboard() throws IOException {
+        DadosCsv dados = obterDadosCsv();
+        Map<String, Long> precos = new LinkedHashMap<>();
+        Map<String, Long> descontos = new LinkedHashMap<>();
+        Map<String, Long> modalidades = new LinkedHashMap<>();
+        Map<String, Long> regioes = new LinkedHashMap<>();
+        Map<String, Long> tipos = new LinkedHashMap<>();
+
+        String[] faixasPreco = {"Até R$ 50 mil", "R$ 50–100 mil", "R$ 100–150 mil",
+                "R$ 150–200 mil", "R$ 200–300 mil", "R$ 300–500 mil",
+                "R$ 500 mil–1 milhão", "Acima de R$ 1 milhão", "Não informado"};
+        String[] faixasDesconto = {"Sem desconto", "Até 30%", "30–40%", "40–50%",
+                "50–60%", "60–70%", "70–80%", "Acima de 80%", "Não informado"};
+        for (String faixa : faixasPreco) precos.put(faixa, 0L);
+        for (String faixa : faixasDesconto) descontos.put(faixa, 0L);
+
+        long total = 0;
+        int maiorIndice = Math.max(Math.max(dados.colunaImovel, dados.colunaPreco),
+                Math.max(Math.max(dados.colunaDesconto, dados.colunaModalidade),
+                        Math.max(Math.max(dados.colunaUf, dados.colunaCidade), dados.colunaDescricao)));
+
+        for (int i = dados.indiceCabecalho + 1; i < dados.registros.size(); i++) {
+            List<String> colunas = dados.registros.get(i);
+            if (colunas.size() <= maiorIndice) continue;
+            if (limpar(colunas.get(dados.colunaImovel)).isBlank()) continue;
+            total++;
+
+            BigDecimal preco = parseValorBrasileiro(colunas.get(dados.colunaPreco));
+            incrementar(precos, classificarPreco(preco));
+
+            BigDecimal desconto = parseValorBrasileiro(colunas.get(dados.colunaDesconto));
+            incrementar(descontos, classificarDesconto(desconto));
+
+            incrementar(modalidades, valorOuNaoInformado(colunas.get(dados.colunaModalidade)));
+            String uf = limpar(colunas.get(dados.colunaUf)).toUpperCase(Locale.ROOT);
+            incrementar(regioes, regiaoPorUf(uf));
+
+            String descricao = obterColuna(colunas, dados.colunaDescricao);
+            incrementar(tipos, valorOuNaoInformado(extrairTipoImovel(descricao)));
+        }
+
+        return new ResumoDashboard(dados.dataPublicacao, total,
+                converterDistribuicao(precos, total), converterDistribuicao(descontos, total),
+                converterDistribuicao(modalidades, total), converterDistribuicao(regioes, total),
+                converterDistribuicao(tipos, total));
+    }
+
+    private static void incrementar(Map<String, Long> mapa, String chave) {
+        mapa.merge(chave, 1L, Long::sum);
+    }
+
+    private static String valorOuNaoInformado(String valor) {
+        String texto = limpar(valor);
+        return texto.isBlank() ? "Não informado" : texto;
+    }
+
+    private static String classificarPreco(BigDecimal valor) {
+        if (valor == null) return "Não informado";
+        if (valor.compareTo(new BigDecimal("50000")) <= 0) return "Até R$ 50 mil";
+        if (valor.compareTo(new BigDecimal("100000")) <= 0) return "R$ 50–100 mil";
+        if (valor.compareTo(new BigDecimal("150000")) <= 0) return "R$ 100–150 mil";
+        if (valor.compareTo(new BigDecimal("200000")) <= 0) return "R$ 150–200 mil";
+        if (valor.compareTo(new BigDecimal("300000")) <= 0) return "R$ 200–300 mil";
+        if (valor.compareTo(new BigDecimal("500000")) <= 0) return "R$ 300–500 mil";
+        if (valor.compareTo(new BigDecimal("1000000")) <= 0) return "R$ 500 mil–1 milhão";
+        return "Acima de R$ 1 milhão";
+    }
+
+    private static String classificarDesconto(BigDecimal valor) {
+        if (valor == null) return "Não informado";
+        if (valor.compareTo(BigDecimal.ZERO) <= 0) return "Sem desconto";
+        if (valor.compareTo(new BigDecimal("30")) <= 0) return "Até 30%";
+        if (valor.compareTo(new BigDecimal("40")) <= 0) return "30–40%";
+        if (valor.compareTo(new BigDecimal("50")) <= 0) return "40–50%";
+        if (valor.compareTo(new BigDecimal("60")) <= 0) return "50–60%";
+        if (valor.compareTo(new BigDecimal("70")) <= 0) return "60–70%";
+        if (valor.compareTo(new BigDecimal("80")) <= 0) return "70–80%";
+        return "Acima de 80%";
+    }
+
+    private static String regiaoPorUf(String uf) {
+        return switch (uf) {
+            case "AC", "AP", "AM", "PA", "RO", "RR", "TO" -> "Norte";
+            case "AL", "BA", "CE", "MA", "PB", "PE", "PI", "RN", "SE" -> "Nordeste";
+            case "DF", "GO", "MT", "MS" -> "Centro-Oeste";
+            case "ES", "MG", "RJ", "SP" -> "Sudeste";
+            case "PR", "RS", "SC" -> "Sul";
+            default -> "Não informado";
+        };
+    }
+
+    private static List<ResumoDashboard.DistribuicaoIndicador> converterDistribuicao(
+            Map<String, Long> contagens, long total) {
+        return contagens.entrySet().stream()
+                .map(e -> new ResumoDashboard.DistribuicaoIndicador(e.getKey(), e.getValue(),
+                        total == 0 ? BigDecimal.ZERO : BigDecimal.valueOf(e.getValue())
+                                .multiply(BigDecimal.valueOf(100))
+                                .divide(BigDecimal.valueOf(total), 2, RoundingMode.HALF_UP)))
+                .toList();
+    }
 
     /**
      * Lista os imóveis de uma UF e cidade, usando exclusivamente o CSV nacional da Caixa.
