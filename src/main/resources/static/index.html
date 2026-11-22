@@ -252,15 +252,35 @@ function renderizarDashboard(dados){
   renderizarListaDonut("chart-descontos",dados.faixasDesconto||[],total,"donut","legend");
   renderizarListaDonut("chart-modalidades",dados.modalidades||[],total,"modality-donut","modality-legend");
   const regioes=document.getElementById("chart-regioes");regioes.replaceChildren();
+  const NS_SVG="http://www.w3.org/2000/svg";
+  const mapa=document.createElementNS(NS_SVG,"svg");
+  mapa.setAttribute("class","brazil-map");
+  mapa.setAttribute("viewBox","0 0 180 210");
+  mapa.setAttribute("role","img");
+  mapa.setAttribute("aria-label","Mapa esquemático do Brasil dividido por regiões");
+  const CORES_REGIOES={"Norte":"#18b96b","Nordeste":"#ffbf22","Centro-Oeste":"#08a8e8","Sudeste":"#0879df","Sul":"#8552e8"};
+  const formasMapa=[
+    ["M58 8 L83 15 L103 9 L122 22 L112 54 L91 64 L69 55 L43 62 L28 37 L43 24 Z","Norte"],
+    ["M122 22 L142 26 L154 48 L169 58 L160 82 L141 88 L127 72 L112 54 Z","Nordeste"],
+    ["M43 62 L69 55 L91 64 L92 91 L77 111 L51 107 L34 120 L22 99 L12 80 L28 62 Z","Centro-Oeste"],
+    ["M91 64 L112 54 L127 72 L141 88 L129 111 L111 125 L90 116 L77 111 L92 91 Z","Sudeste"],
+    ["M51 107 L77 111 L90 116 L111 125 L104 149 L93 171 L84 183 L63 151 L51 130 L34 120 Z","Sul"]
+  ];
+  const contorno=document.createElementNS(NS_SVG,"path");
+  contorno.setAttribute("d","M58 8 L83 15 L103 9 L122 22 L142 26 L154 48 L169 58 L160 82 L169 99 L151 116 L143 137 L126 150 L117 173 L99 195 L84 183 L80 160 L63 151 L51 130 L34 120 L22 99 L12 80 L25 58 L28 37 L43 24 Z");
+  contorno.setAttribute("fill","#eef4fb");contorno.setAttribute("stroke","#fff");contorno.setAttribute("stroke-width","3");mapa.appendChild(contorno);
+  formasMapa.forEach(([d,regiao])=>{const forma=document.createElementNS(NS_SVG,"path");forma.setAttribute("d",d);forma.setAttribute("fill",CORES_REGIOES[regiao]);forma.setAttribute("stroke","#fff");forma.setAttribute("stroke-width","2");mapa.appendChild(forma);});
+  regioes.appendChild(mapa);
   const listaRegioes=criarElemento("div","region-list");
-  (dados.regioes||[]).forEach((item,i)=>{
-    const linha=criarElemento("div","region-item");const ponto=criarElemento("i","dot");ponto.style.background=PALETA[i%PALETA.length];
+  (dados.regioes||[]).filter(item=>item.nome!=="Não informado").sort((a,b)=>Number(b.quantidade||0)-Number(a.quantidade||0)).forEach(item=>{
+    const linha=criarElemento("div","region-item");const ponto=criarElemento("i","dot");ponto.style.background=CORES_REGIOES[item.nome]||"#94a3b8";
     linha.appendChild(ponto);linha.appendChild(criarElemento("b","",item.nome));
     linha.appendChild(criarElemento("strong","",fmtNumero(item.quantidade)));
     linha.appendChild(criarElemento("span","",fmtPercentual(item.percentual)));listaRegioes.appendChild(linha);
   });
   regioes.appendChild(listaRegioes);
-  renderizarListaDonut("chart-tipos",dados.tipos||[],total,"type-donut","type-legend");
+  const tiposOrdenados=[...(dados.tipos||[])].sort((a,b)=>Number(b.quantidade||0)-Number(a.quantidade||0));
+  renderizarListaDonut("chart-tipos",tiposOrdenados,total,"type-donut","type-legend");
   document.getElementById("dashboard-footnote").textContent="Fonte: última publicação nacional de imóveis da Caixa · "+(dados.dataPublicacao||"data não informada")+". Dados sujeitos a atualização pela CEF.";
 }
 async function carregarDashboard(){
