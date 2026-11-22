@@ -424,7 +424,6 @@ function abrirFiltroColuna(campo, botao) {
   const titulo = {bairro:"Bairro",modalidade:"Modalidade",tipoImovel:"Tipo de imóvel",preco:"Preço",valorAvaliacao:"Avaliação",desconto:"Desconto",financiamento:"Financiamento",quartos:"Quartos",areaPrivativa:"Área (m²)",endereco:"Endereço"}[campo];
   const atual = filtrosColunas[campo] || {};
   const pop = document.createElement("div"); pop.className = "column-filter-popover"; pop.dataset.campo = campo;
-  const heading = document.createElement("strong"); heading.textContent = "Filtrar: " + titulo; pop.appendChild(heading);
   const controles = {};
   const aplicarFaixa = filtro => {
     if (filtro.min == null && filtro.max == null) delete filtrosColunas[campo];
