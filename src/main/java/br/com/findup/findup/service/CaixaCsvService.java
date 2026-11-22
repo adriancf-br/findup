@@ -34,10 +34,6 @@ public class CaixaCsvService {
             Pattern.CASE_INSENSITIVE
     );
     private static final Charset CAIXA_CHARSET = Charset.forName("windows-1252");
-    private static final Pattern DATA_GERACAO = Pattern.compile(
-            "Data\\s+de\\s+gera[çc][ãa]o\\s*:\s*;?\s*(\\d{2}/\\d{2}/\\d{4})",
-            Pattern.CASE_INSENSITIVE
-    );
     private static final DateTimeFormatter FORMATO_DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private static final String COLUNA_IMOVEL = "N° do imóvel";
