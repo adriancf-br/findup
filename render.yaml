@@ -8,7 +8,7 @@ services:
     healthCheckPath: /
     autoDeployTrigger: commit
     envVars:
-      # PostgreSQL: preencher com os dados do banco criado no Render.
+      # PostgreSQL no Neon.
       - key: DB_HOST
         sync: false
       - key: DB_PORT
@@ -18,6 +18,8 @@ services:
       - key: DB_USER
         sync: false
       - key: FINDUP_DB_PASSWORD
+        sync: false
+      - key: DB_SSL_MODE
         sync: false
 
       # Credenciais OAuth do Google.
