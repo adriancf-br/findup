@@ -520,17 +520,19 @@ function atualizarResumoFiltrosColunas() {
   document.querySelectorAll("[data-filter-current]").forEach(rotulo => {
     const campo=rotulo.dataset.filterCurrent;
     const filtro=filtrosColunas[campo];
-    let texto="Todas";
+    const ativo=Boolean(filtro && (filtro.valor!=null || filtro.texto || filtro.min!=null || filtro.max!=null));
+    let texto="";
     if(filtro?.valor!=null) texto=filtro.valor;
     else if(filtro?.texto) texto=filtro.texto;
-    else if(filtro && (filtro.min!=null || filtro.max!=null)) {
+    else if(ativo && (filtro.min!=null || filtro.max!=null)) {
       const minimo=filtro.min==null?"—":(campo==="desconto"?numero(filtro.min,1)+"%":campo==="preco"||campo==="valorAvaliacao"?moeda(filtro.min):String(filtro.min));
       const maximo=filtro.max==null?"—":(campo==="desconto"?numero(filtro.max,1)+"%":campo==="preco"||campo==="valorAvaliacao"?moeda(filtro.max):String(filtro.max));
       texto=minimo+" a "+maximo;
     }
     rotulo.textContent=texto;
-    rotulo.classList.toggle("active",Boolean(filtro && (filtro.valor!=null || filtro.texto || filtro.min!=null || filtro.max!=null)));
-    rotulo.title=texto;
+    rotulo.hidden=!ativo;
+    rotulo.classList.toggle("active",ativo);
+    rotulo.title=ativo?texto:"";
   });
 }
 function aplicarFiltros() {
