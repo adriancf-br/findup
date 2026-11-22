@@ -16,6 +16,11 @@
 .sort-button:hover{background:#c9e0ff}
 .sort-button .sort{margin:0;font-size:16px}
 .column-filter-popover{position:absolute;z-index:30;width:250px;max-height:70vh;overflow:auto;padding:14px;background:#fff;border:1px solid #bcd8ff;border-radius:12px;box-shadow:0 8px 24px #10294b30;display:flex;flex-direction:column;gap:10px}
+.column-filter-options{display:flex;flex-direction:column;gap:3px;max-height:320px;overflow-y:auto;margin:0 -5px;padding:0 5px}
+.column-filter-option{display:block;width:100%;border:0;border-radius:7px;background:transparent;color:#10294b;text-align:left;padding:8px 10px;font:14px Arial,sans-serif;cursor:pointer}
+.column-filter-option:hover{background:#edf5ff}
+.column-filter-option.selected{background:#dcecff;color:#075cf4;font-weight:700}
+
 .column-filter-popover strong{color:#10294b;font-size:14px}
 .column-filter-popover label{display:flex;flex-direction:column;gap:4px;color:#52627e;font-size:12px}
 .column-filter-popover input{width:100%;height:36px;padding:7px 9px;border:1px solid #cbdcf2;border-radius:8px;font:14px Arial,sans-serif}
@@ -429,14 +434,20 @@ function abrirFiltroColuna(campo, botao) {
     const input=document.createElement("input"); input.type="search"; input.placeholder="Digite o endereço..."; input.value=atual.texto||""; input.setAttribute("aria-label","Filtrar endereço");
     pop.appendChild(input); controles.texto=input;
   } else {
-    const select=document.createElement("select");
-    select.style.cssText="width:100%;height:36px;padding:6px;border:1px solid #cbdcf2;border-radius:8px;background:#fff;font:14px Arial,sans-serif";
-    const todas=document.createElement("option"); todas.value=""; todas.textContent="Todas"; select.appendChild(todas);
+    const lista=document.createElement("div"); lista.className="column-filter-options";
     const valores=[...new Set(todosImoveis.map(i=>i[campo]).filter(v=>v!=null&&String(v).trim()!=="").map(v=>String(v).trim()))].sort((a,b)=>a.localeCompare(b,"pt-BR",{numeric:true,sensitivity:"base"}));
-    valores.forEach(valor=>{const option=document.createElement("option");option.value=valor;option.textContent=valor;select.appendChild(option);});
-    select.value=atual.valor||"";
-    select.addEventListener("change",()=>{if(select.value)filtrosColunas[campo]={valor:select.value};else delete filtrosColunas[campo];fecharFiltroColuna();aplicarFiltros();});
-    pop.appendChild(select);
+    const opcoes=["",...valores];
+    opcoes.forEach(valor=>{
+      const opcao=document.createElement("button"); opcao.type="button"; opcao.className="column-filter-option";
+      if((atual.valor||"")===valor) opcao.classList.add("selected");
+      opcao.textContent=valor||"Todas";
+      opcao.addEventListener("click",()=>{
+        if(valor) filtrosColunas[campo]={valor}; else delete filtrosColunas[campo];
+        fecharFiltroColuna(); aplicarFiltros();
+      });
+      lista.appendChild(opcao);
+    });
+    pop.appendChild(lista);
   }
   if(numerico||textoLivre){
     const actions=document.createElement("div");actions.className="column-filter-actions";
@@ -453,6 +464,8 @@ function abrirFiltroColuna(campo, botao) {
   pop.addEventListener("click",evento=>evento.stopPropagation());
   document.body.appendChild(pop);botao.classList.add("active");
   const rect=botao.getBoundingClientRect();
+  const maxHeight=Math.min(window.innerHeight*0.7,420);
+  pop.style.maxHeight=maxHeight+"px";
   const top=Math.min(rect.bottom+window.scrollY+6,window.scrollY+window.innerHeight-pop.offsetHeight-12);
   const left=Math.max(8,Math.min(rect.left+window.scrollX-70,window.scrollX+window.innerWidth-pop.offsetWidth-8));
   pop.style.top=Math.max(window.scrollY+8,top)+"px";pop.style.left=left+"px";popoverColunaAberto=pop;
