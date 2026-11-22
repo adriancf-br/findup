@@ -123,18 +123,19 @@ public class GitHubCsvSyncService {
                     cache
             );
 
-            if (baixados > 0) {
-                try {
-                    caixaCsvService.recarregarDados();
-                    log.info(
-                            "Dados do CaixaCsvService atualizados com o CSV mais recente."
-                    );
-                } catch (IOException e) {
-                    log.error(
-                            "Falha ao atualizar os dados em memória. Dados anteriores preservados.",
-                            e
-                    );
-                }
+            // Recarrega sempre após concluir a leitura do histórico. Assim,
+            // a aplicação passa a usar o CSV mais recente mesmo quando os arquivos
+            // já estavam no cache e nenhum download novo foi necessário.
+            try {
+                caixaCsvService.recarregarDados();
+                log.info(
+                        "Dados do CaixaCsvService atualizados com o CSV mais recente."
+                );
+            } catch (IOException e) {
+                log.error(
+                        "Falha ao atualizar os dados em memória. Dados anteriores preservados.",
+                        e
+                );
             }
 
         } catch (Exception e) {
