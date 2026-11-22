@@ -53,24 +53,9 @@ public class SecurityConfig {
                                 "/api/caixa/indicadores",
                                 "/api/caixa/imoveis"
                         ).permitAll()
-                        .anyRequest().authenticated()
+                        .anyRequest().permitAll()
                 )
-                .formLogin(form -> form
-                        .loginPage("/login")
-                        .loginProcessingUrl("/login")
-                        .usernameParameter("email")
-                        .passwordParameter("senha")
-                        .defaultSuccessUrl("/home", true)
-                        .failureUrl("/login?erro=login")
-                        .permitAll()
-                )
-                .oauth2Login(oauth -> oauth
-                        .loginPage("/login")
-                        .defaultSuccessUrl("/home", true)
-                )
-                .logout(logout -> logout
-                        .logoutSuccessUrl("/")
-                );
+                ;
 
         return http.build();
     }
