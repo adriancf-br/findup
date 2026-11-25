@@ -5,11 +5,17 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 @Service
 public class BairroGeocodingService {
+
+    private static final Pattern NUMERO_ENDERECO =
+            Pattern.compile("(?i)(?:\\b(?:n[ºo.]?\\s*)|,\\s*)(\\d+[a-z]?)\\b");
 
     private final RestClient restClient = RestClient.builder()
             .defaultHeader("User-Agent", "FindUp/1.0")
@@ -18,7 +24,7 @@ public class BairroGeocodingService {
     private long ultimaConsulta;
 
     public Coordenada localizarEndereco(String endereco, String bairro, String cidade, String estado) {
-        String chave = (endereco + "|" + bairro + "|" + cidade + "|" + estado).toLowerCase();
+        String chave = (endereco + "|" + bairro + "|" + cidade + "|" + estado).toLowerCase(Locale.ROOT);
         Coordenada existente = cache.get(chave);
         if (existente != null) return existente;
 
@@ -32,14 +38,19 @@ public class BairroGeocodingService {
                                 .scheme("https").host("nominatim.openstreetmap.org")
                                 .path("/search")
                                 .queryParam("format", "jsonv2")
+                                .queryParam("addressdetails", 1)
                                 .queryParam("limit", 1)
                                 .queryParam("q", endereco + (bairro == null || bairro.isBlank() ? "" : ", " + bairro) + ", " + cidade + ", " + estado + ", Brasil")
                                 .build())
                         .retrieve()
                         .body(new ParameterizedTypeReference<>() {});
                 if (resultados == null || resultados.isEmpty()) return null;
-                double latitude = Double.parseDouble(String.valueOf(resultados.get(0).get("lat")));
-                double longitude = Double.parseDouble(String.valueOf(resultados.get(0).get("lon")));
+
+                Map<String, Object> resultado = resultados.get(0);
+                if (!validarPrecisao(endereco, resultado)) return null;
+
+                double latitude = Double.parseDouble(String.valueOf(resultado.get("lat")));
+                double longitude = Double.parseDouble(String.valueOf(resultado.get("lon")));
                 Coordenada coordenada = new Coordenada(latitude, longitude);
                 cache.put(chave, coordenada);
                 return coordenada;
@@ -47,6 +58,32 @@ public class BairroGeocodingService {
                 return null;
             }
         }
+    }
+
+    private boolean validarPrecisao(String enderecoInformado, Map<String, Object> resultado) {
+        Object addressObject = resultado.get("address");
+        if (!(addressObject instanceof Map<?, ?> address)) return false;
+
+        boolean possuiVia = address.containsKey("road")
+                || address.containsKey("pedestrian")
+                || address.containsKey("residential")
+                || address.containsKey("street")
+                || address.containsKey("living_street")
+                || address.containsKey("highway");
+        if (!possuiVia) return false;
+
+        Matcher matcher = NUMERO_ENDERECO.matcher(enderecoInformado == null ? "" : enderecoInformado);
+        if (!matcher.find()) return true;
+
+        String numeroInformado = normalizarNumero(matcher.group(1));
+        Object numeroRetornado = address.get("house_number");
+        if (numeroRetornado == null) return false;
+
+        return numeroInformado.equals(normalizarNumero(String.valueOf(numeroRetornado)));
+    }
+
+    private String normalizarNumero(String numero) {
+        return numero.trim().replaceAll("\\s+", "").toLowerCase(Locale.ROOT);
     }
 
     private void aguardarIntervalo() {
