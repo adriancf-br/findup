@@ -432,7 +432,7 @@ function atualizarMarcadoresMapa(mapa,colecao,dados){
     const imoveis=item.imoveis||[];
     const listaImoveis=imoveis.map((imovel,index)=>{
       const detalhes=[imovel.tipoImovel||'Tipo não informado',imovel.bairro||'Bairro não informado',moeda(imovel.preco)].join(' · ');
-      const link=imovel.linkAcesso&&/^https?:\\/\\//i.test(imovel.linkAcesso)
+      const link=imovel.linkAcesso&&/^https?:\/\//i.test(imovel.linkAcesso)
         ? ' · <a href="'+escaparHtml(imovel.linkAcesso)+'" target="_blank" rel="noopener noreferrer">Ver na Caixa</a>'
         : '';
       return '<li><strong>Imóvel '+(index+1)+'</strong><br>'+escaparHtml(detalhes)+link+'</li>';
