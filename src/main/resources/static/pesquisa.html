@@ -431,7 +431,7 @@ function atualizarMarcadoresMapa(mapa,colecao,dados){
     const quantidade=item.quantidade||1;
     const imoveis=item.imoveis||[];
     const listaImoveis=imoveis.map((imovel,index)=>{
-      const detalhes=[imovel.tipoImovel||'Tipo não informado',imovel.bairro||'Bairro não informado',moeda(imovel.preco)].join(' · ');
+      const detalhes=[imovel.endereco||'',imovel.tipoImovel||'Tipo não informado',imovel.bairro||'Bairro não informado',moeda(imovel.preco)].filter(Boolean).join(' · ');
       const link=imovel.linkAcesso&&/^https?:\/\//i.test(imovel.linkAcesso)
         ? ' · <a href="'+escaparHtml(imovel.linkAcesso)+'" target="_blank" rel="noopener noreferrer">Ver na Caixa</a>'
         : '';
@@ -461,9 +461,11 @@ async function atualizarMapaImoveisPesquisa(imoveis){
   const comEndereco=imoveis.filter(i=>(i.endereco||'').trim());
   const gruposPorEndereco=new Map();
   comEndereco.forEach(imovel=>{
-    const endereco=imovel.endereco.trim();
-    const chave=endereco.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/\\s+/g,' ').toLocaleUpperCase('pt-BR');
-    if(!gruposPorEndereco.has(chave))gruposPorEndereco.set(chave,{...imovel,endereco:endereco,quantidade:0,imoveis:[]});
+    const enderecoCompleto=imovel.endereco.trim();
+    const partes=enderecoCompleto.match(/^(.*?),\\s*(?:N[ºo.]?\\s*)?(\\d+[a-z]?)(?=\\s*(?:,|$))/i);
+    const enderecoBase=partes?(partes[1].trim()+', '+partes[2]):enderecoCompleto;
+    const chave=enderecoBase.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/\\s+/g,' ').toLocaleUpperCase('pt-BR');
+    if(!gruposPorEndereco.has(chave))gruposPorEndereco.set(chave,{...imovel,endereco:enderecoBase,quantidade:0,imoveis:[]});
     const grupo=gruposPorEndereco.get(chave);
     grupo.quantidade++;
     grupo.imoveis.push(imovel);
