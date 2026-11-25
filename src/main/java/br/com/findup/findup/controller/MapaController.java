@@ -17,16 +17,17 @@ public class MapaController {
         this.geocodingService = geocodingService;
     }
 
-    @GetMapping("/api/mapa/bairro")
-    public ResponseEntity<?> localizarBairro(
-            @RequestParam String bairro,
+    @GetMapping("/api/mapa/endereco")
+    public ResponseEntity<?> localizarEndereco(
+            @RequestParam String endereco,
+            @RequestParam(required = false, defaultValue = "") String bairro,
             @RequestParam String cidade,
             @RequestParam String estado) {
-        if (bairro.isBlank() || cidade.isBlank() || estado.isBlank()) {
-            return ResponseEntity.badRequest().body(Map.of("erro", "Bairro, cidade e estado são obrigatórios."));
+        if (endereco.isBlank() || cidade.isBlank() || estado.isBlank()) {
+            return ResponseEntity.badRequest().body(Map.of("erro", "Endereço, cidade e estado são obrigatórios."));
         }
         BairroGeocodingService.Coordenada coordenada =
-                geocodingService.localizar(bairro, cidade, estado);
+                geocodingService.localizarEndereco(endereco, bairro, cidade, estado);
         if (coordenada == null) return ResponseEntity.notFound().build();
         return ResponseEntity.ok(coordenada);
     }
