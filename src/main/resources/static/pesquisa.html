@@ -448,19 +448,22 @@ async function atualizarMapaImoveisPesquisa(imoveis){
   hint.textContent='Localizando '+comEndereco.length+' imóvel(is) da pesquisa…';
   hint.title='';
   const localizados=[];
-  let semCoordenada=0;
+  const enderecosNaoLocalizados=[];
   for(const imovel of comEndereco){
     const coordenada=await obterCoordenadaEndereco(imovel);
     if(id!==atualizacaoMapaId)return;
     if(coordenada)localizados.push({endereco:imovel.endereco,bairro:imovel.bairro,preco:imovel.preco,...coordenada});
-    else semCoordenada++;
+    else enderecosNaoLocalizados.push(imovel.endereco);
   }
   if(id!==atualizacaoMapaId)return;
   dadosMapaAtuais=localizados;
   if(!mapaBairros){area.innerHTML='<div class="chart-empty">Mapa indisponível</div>';return;}
   atualizarMarcadoresMapa(mapaBairros,marcadoresMapa,localizados);
   hint.textContent=localizados.length+' de '+comEndereco.length+' imóveis da pesquisa localizados';
-  if(semCoordenada)hint.title=semCoordenada+' endereço(s) não puderam ser localizados com precisão.';
+  if(enderecosNaoLocalizados.length){
+    hint.title='Endereços não localizados com precisão:\n'+enderecosNaoLocalizados.join('\n');
+    console.warn('FindUp — endereços não localizados com precisão:', enderecosNaoLocalizados);
+  }
   if(mapaBairrosAmpliado&&document.getElementById('modal-mapa-bairros').classList.contains('open')){
     mapaBairrosAmpliado.invalidateSize();
     atualizarMarcadoresMapa(mapaBairrosAmpliado,marcadoresMapaAmpliado,localizados);
