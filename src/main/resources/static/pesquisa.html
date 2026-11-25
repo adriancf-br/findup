@@ -429,20 +429,42 @@ async function atualizarMapaBairros(imoveis){
   imoveis.forEach(i=>{const bairro=(i.bairro||'').trim();if(bairro)contagem.set(bairro,(contagem.get(bairro)||0)+1);});
   const bairros=[...contagem.entries()].sort((a,b)=>b[1]-a[1]).slice(0,12);
   const area=document.getElementById('mapa-bairros');
-  if(!bairros.length){marcadoresMapa.forEach(m=>m.remove());marcadoresMapa.length=0;marcadoresMapaAmpliado.forEach(m=>m.remove());marcadoresMapaAmpliado.length=0;document.querySelector('#painel-mapa-bairros .map-hint').textContent='Sem bairros identificados nos imóveis filtrados';return;}
-  document.querySelector('#painel-mapa-bairros .map-hint').textContent='Localizando bairros…';
+  const hint=document.querySelector('#painel-mapa-bairros .map-hint');
+  const limparMarcadores=()=>{
+    marcadoresMapa.forEach(m=>m.remove());marcadoresMapa.length=0;
+    marcadoresMapaAmpliado.forEach(m=>m.remove());marcadoresMapaAmpliado.length=0;
+    dadosMapaAtuais=[];
+  };
+  if(!bairros.length){
+    limparMarcadores();
+    hint.textContent='Sem bairros identificados nos imóveis filtrados';
+    hint.title='';
+    return;
+  }
+  hint.textContent='Localizando bairros…';
+  hint.title='';
   const localizados=[];
+  const naoLocalizados=[];
   for(const [bairro,quantidade] of bairros){
     const coordenada=await obterCoordenadaBairro(bairro);
     if(id!==atualizacaoMapaId)return;
     if(coordenada)localizados.push({bairro,quantidade,...coordenada});
+    else naoLocalizados.push(bairro);
   }
   if(id!==atualizacaoMapaId)return;
-  if(!localizados.length){document.querySelector('#painel-mapa-bairros .map-hint').textContent='Não foi possível localizar os bairros desta cidade';return;}
+  if(!localizados.length){
+    limparMarcadores();
+    hint.textContent='Nenhum dos '+bairros.length+' bairros consultados foi localizado';
+    hint.title='Bairros não localizados: '+naoLocalizados.join('; ');
+    console.warn('FindUp — bairros não localizados:',naoLocalizados);
+    return;
+  }
   dadosMapaAtuais=localizados;
   if(!mapaBairros){area.innerHTML='<div class="chart-empty">Mapa indisponível</div>';return;}
   atualizarMarcadoresMapa(mapaBairros,marcadoresMapa,localizados);
-  document.querySelector('#painel-mapa-bairros .map-hint').textContent=localizados.length+' bairros localizados · clique para ampliar';
+  hint.textContent=localizados.length+' de '+bairros.length+' bairros localizados (top 12 de '+contagem.size+') · clique para ampliar';
+  hint.title=naoLocalizados.length?'Não localizados: '+naoLocalizados.join('; '):'Todos os bairros consultados foram localizados';
+  if(naoLocalizados.length)console.warn('FindUp — bairros não localizados:',naoLocalizados);
   if(mapaBairrosAmpliado&&document.getElementById('modal-mapa-bairros').classList.contains('open')){
     mapaBairrosAmpliado.invalidateSize();atualizarMarcadoresMapa(mapaBairrosAmpliado,marcadoresMapaAmpliado,localizados);
   }
