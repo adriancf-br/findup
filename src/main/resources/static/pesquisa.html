@@ -91,6 +91,11 @@ th{color:#12385f}
 .map-modal-card{width:min(1500px,96vw);height:min(900px,94vh);background:#fff;border-radius:16px;padding:16px;display:flex;flex-direction:column;box-shadow:0 20px 60px #06173366}
 .map-modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
 .map-modal-head h2{margin:0;color:#10294b;font-size:20px}
+.map-modal-status{flex:0 0 auto;margin-top:10px;padding:9px 12px;border:1px solid #d8e4f2;border-radius:8px;background:#f3f7fc;color:#294563;font-size:13px;line-height:1.4;white-space:normal;overflow-wrap:anywhere}
+.map-popup-content{max-height:300px;overflow-y:auto;min-width:220px}
+.map-popup-list{margin:8px 0 0;padding-left:22px;max-height:210px;overflow-y:auto}
+.map-popup-list li{padding:6px 0;border-top:1px solid #e4ebf3;line-height:1.4}
+.map-popup-list a{color:#075b8c;font-weight:600}
 .map-modal-close{border:0;border-radius:9px;background:#edf5ff;color:#075b8c;font-size:25px;width:40px;height:40px;cursor:pointer}
 #mapa-bairros-ampliado{flex:1;min-height:0;border-radius:11px;z-index:1}
 @media(max-width:650px){.map-modal{padding:8px}.map-modal-card{width:100%;height:96vh;padding:10px}.map-modal-head h2{font-size:16px}}
@@ -178,7 +183,7 @@ th{color:#12385f}
   <div class="notice"><b>ⓘ</b><span><strong>Aviso:</strong> As informações são obtidas das planilhas oficiais da Caixa Econômica Federal (CEF) e podem sofrer alterações sem aviso prévio. Confirme sempre os dados, condições e a disponibilidade do imóvel no site da Caixa.</span></div>
 </main>
 <div class="map-modal" id="modal-mapa-bairros" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-mapa">
-  <div class="map-modal-card"><div class="map-modal-head"><h2 id="titulo-modal-mapa">Imóveis por bairro</h2><button class="map-modal-close" id="fechar-modal-mapa" type="button" aria-label="Fechar mapa">×</button></div><div id="mapa-bairros-ampliado" aria-label="Mapa ampliado de imóveis por bairro"></div></div>
+  <div class="map-modal-card"><div class="map-modal-head"><h2 id="titulo-modal-mapa">Imóveis da pesquisa</h2><button class="map-modal-close" id="fechar-modal-mapa" type="button" aria-label="Fechar mapa">×</button></div><div id="mapa-bairros-ampliado" aria-label="Mapa ampliado de imóveis por endereço"></div><div id="mapa-status-ampliado" class="map-modal-status" role="status">Aguardando localização dos endereços...</div></div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
@@ -424,7 +429,15 @@ function atualizarMarcadoresMapa(mapa,colecao,dados){
   dados.forEach(item=>{
     const marcador=L.circleMarker([item.latitude,item.longitude],{radius:8,color:'#075b8c',weight:2,fillColor:'#08a9d5',fillOpacity:.82});
     const quantidade=item.quantidade||1;
-    marcador.bindPopup('<strong>'+escaparHtml(item.endereco)+'</strong><br>'+escaparHtml(item.bairro||'Bairro não informado')+'<br><strong>'+quantidade+' imóvel(is) neste endereço</strong>');
+    const imoveis=item.imoveis||[];
+    const listaImoveis=imoveis.map((imovel,index)=>{
+      const detalhes=[imovel.tipoImovel||'Tipo não informado',imovel.bairro||'Bairro não informado',moeda(imovel.preco)].join(' · ');
+      const link=imovel.linkAcesso&&/^https?:\\/\\//i.test(imovel.linkAcesso)
+        ? ' · <a href="'+escaparHtml(imovel.linkAcesso)+'" target="_blank" rel="noopener noreferrer">Ver na Caixa</a>'
+        : '';
+      return '<li><strong>Imóvel '+(index+1)+'</strong><br>'+escaparHtml(detalhes)+link+'</li>';
+    }).join('');
+    marcador.bindPopup('<div class="map-popup-content"><strong>'+escaparHtml(item.endereco)+'</strong><br><strong>'+quantidade+' imóvel(is) neste endereço</strong><ol class="map-popup-list">'+listaImoveis+'</ol></div>',{maxWidth:360});
     marcador.addTo(mapa);colecao.push(marcador);
   });
   if(dados.length){
@@ -450,23 +463,27 @@ async function atualizarMapaImoveisPesquisa(imoveis){
   comEndereco.forEach(imovel=>{
     const endereco=imovel.endereco.trim();
     const chave=endereco.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/\\s+/g,' ').toLocaleUpperCase('pt-BR');
-    if(!gruposPorEndereco.has(chave))gruposPorEndereco.set(chave,{...imovel,endereco:endereco,quantidade:0});
-    gruposPorEndereco.get(chave).quantidade++;
+    if(!gruposPorEndereco.has(chave))gruposPorEndereco.set(chave,{...imovel,endereco:endereco,quantidade:0,imoveis:[]});
+    const grupo=gruposPorEndereco.get(chave);
+    grupo.quantidade++;
+    grupo.imoveis.push(imovel);
   });
   const enderecosUnicos=[...gruposPorEndereco.values()].sort((a,b)=>a.endereco.localeCompare(b.endereco,'pt-BR',{sensitivity:'base'}));
   if(!enderecosUnicos.length){
     hint.textContent='Nenhum imóvel da pesquisa possui endereço para localizar';
+    document.getElementById('mapa-status-ampliado').textContent='Nenhum imóvel da pesquisa possui endereço para localizar.';
     hint.title='';
     return;
   }
   hint.textContent='Localizando '+enderecosUnicos.length+' endereços únicos da pesquisa…';
+  document.getElementById('mapa-status-ampliado').textContent='Localizando '+enderecosUnicos.length+' endereços únicos da pesquisa…';
   hint.title='';
   const localizados=[];
   const enderecosNaoLocalizados=[];
   for(const imovel of enderecosUnicos){
     const coordenada=await obterCoordenadaEndereco(imovel);
     if(id!==atualizacaoMapaId)return;
-    if(coordenada)localizados.push({endereco:imovel.endereco,bairro:imovel.bairro,quantidade:imovel.quantidade,...coordenada});
+    if(coordenada)localizados.push({endereco:imovel.endereco,bairro:imovel.bairro,quantidade:imovel.quantidade,imoveis:imovel.imoveis,...coordenada});
     else enderecosNaoLocalizados.push(imovel.endereco);
   }
   if(id!==atualizacaoMapaId)return;
@@ -475,6 +492,8 @@ async function atualizarMapaImoveisPesquisa(imoveis){
   atualizarMarcadoresMapa(mapaBairros,marcadoresMapa,localizados);
   const totalImoveisLocalizados=localizados.reduce((total,item)=>total+item.quantidade,0);
   hint.textContent=localizados.length+' de '+enderecosUnicos.length+' endereços únicos localizados ('+totalImoveisLocalizados+' imóveis)';
+  const statusAmpliado=document.getElementById('mapa-status-ampliado');
+  statusAmpliado.textContent=localizados.length+' de '+enderecosUnicos.length+' endereços únicos localizados · '+totalImoveisLocalizados+' imóveis representados no mapa de '+imoveis.length+' imóveis da pesquisa.';
   const painelEnderecos=document.getElementById('mapa-enderecos-nao-localizados');
   const listaEnderecos=painelEnderecos.querySelector('.map-errors-list');
   if(enderecosNaoLocalizados.length){
