@@ -71,7 +71,9 @@ public class BairroGeocodingService {
         String numero = matcher.group(1);
         String nomeRua = texto.substring(0, matcher.start()).trim()
                 .replaceAll("[,;\\s]+$", "");
-        return numero + " " + nomeRua;
+        // O Nominatim espera o logradouro e o número juntos no campo street.
+        // Os complementos (apartamento, bloco, vaga, quadra e lote) são descartados.
+        return nomeRua + ", " + numero;
     }
 
     private boolean validarPrecisao(String enderecoInformado, Map<String, Object> resultado) {
