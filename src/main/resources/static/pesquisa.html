@@ -462,9 +462,10 @@ async function atualizarMapaImoveisPesquisa(imoveis){
   const gruposPorEndereco=new Map();
   comEndereco.forEach(imovel=>{
     const enderecoCompleto=imovel.endereco.trim();
-    const partes=enderecoCompleto.match(/^(.*?),\\s*(?:N[ºo.]?\\s*)?(\\d+[a-z]?)(?=\\s*(?:,|$))/i);
+    // Extrai logradouro e número, descartando complementos após o número.
+    const partes=enderecoCompleto.match(/^(.*?),\s*(?:N[ºo.]?\s*)?(\d+[a-z]?)(?=\s*(?:,|$))/i);
     const enderecoBase=partes?(partes[1].trim()+', '+partes[2]):enderecoCompleto;
-    const chave=enderecoBase.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/\\s+/g,' ').toLocaleUpperCase('pt-BR');
+    const chave=enderecoBase.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').toLocaleUpperCase('pt-BR');
     if(!gruposPorEndereco.has(chave))gruposPorEndereco.set(chave,{...imovel,endereco:enderecoBase,quantidade:0,imoveis:[]});
     const grupo=gruposPorEndereco.get(chave);
     grupo.quantidade++;
