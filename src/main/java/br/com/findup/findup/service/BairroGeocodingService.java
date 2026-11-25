@@ -17,8 +17,8 @@ public class BairroGeocodingService {
     private final Map<String, Coordenada> cache = new ConcurrentHashMap<>();
     private long ultimaConsulta;
 
-    public Coordenada localizar(String bairro, String cidade, String estado) {
-        String chave = (bairro + "|" + cidade + "|" + estado).toLowerCase();
+    public Coordenada localizarEndereco(String endereco, String bairro, String cidade, String estado) {
+        String chave = (endereco + "|" + bairro + "|" + cidade + "|" + estado).toLowerCase();
         Coordenada existente = cache.get(chave);
         if (existente != null) return existente;
 
@@ -33,7 +33,7 @@ public class BairroGeocodingService {
                                 .path("/search")
                                 .queryParam("format", "jsonv2")
                                 .queryParam("limit", 1)
-                                .queryParam("q", bairro + ", " + cidade + ", " + estado + ", Brasil")
+                                .queryParam("q", endereco + (bairro == null || bairro.isBlank() ? "" : ", " + bairro) + ", " + cidade + ", " + estado + ", Brasil")
                                 .build())
                         .retrieve()
                         .body(new ParameterizedTypeReference<>() {});
