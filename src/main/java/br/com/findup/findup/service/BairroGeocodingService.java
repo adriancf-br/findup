@@ -37,10 +37,13 @@ public class BairroGeocodingService {
                         .uri(uriBuilder -> uriBuilder
                                 .scheme("https").host("nominatim.openstreetmap.org")
                                 .path("/search")
+                                .queryParam("street", montarRuaBusca(endereco))
+                                .queryParam("city", cidade)
+                                .queryParam("state", estado)
+                                .queryParam("country", "Brazil")
                                 .queryParam("format", "jsonv2")
                                 .queryParam("addressdetails", 1)
                                 .queryParam("limit", 1)
-                                .queryParam("q", endereco + (bairro == null || bairro.isBlank() ? "" : ", " + bairro) + ", " + cidade + ", " + estado + ", Brasil")
                                 .build())
                         .retrieve()
                         .body(new ParameterizedTypeReference<>() {});
@@ -58,6 +61,17 @@ public class BairroGeocodingService {
                 return null;
             }
         }
+    }
+
+    private String montarRuaBusca(String endereco) {
+        String texto = endereco == null ? "" : endereco.trim();
+        Matcher matcher = NUMERO_ENDERECO.matcher(texto);
+        if (!matcher.find()) return texto;
+
+        String numero = matcher.group(1);
+        String nomeRua = texto.substring(0, matcher.start()).trim()
+                .replaceAll("[,;\\s]+$", "");
+        return numero + " " + nomeRua;
     }
 
     private boolean validarPrecisao(String enderecoInformado, Map<String, Object> resultado) {
