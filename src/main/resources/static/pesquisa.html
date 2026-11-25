@@ -82,6 +82,10 @@ th{color:#12385f}
 #mapa-bairros{height:250px;width:100%;border-radius:11px;z-index:1;cursor:zoom-in}
 .map-panel{cursor:pointer}
 .map-panel .map-hint{font-size:11px;color:#60758f;margin-top:5px;text-align:right}
+.map-panel .map-errors{margin-top:6px;font-size:11px;color:#425873;cursor:default}
+.map-panel .map-errors summary{cursor:pointer;color:#075b8c;font-weight:600;text-align:left;outline-offset:3px}
+.map-panel .map-errors-list{max-height:130px;overflow:auto;margin:6px 0 0;padding:8px 10px 8px 26px;background:#f3f7fc;border:1px solid #d8e4f2;border-radius:7px;line-height:1.45;overflow-wrap:anywhere}
+.map-panel .map-errors-list li{padding:2px 0}
 .map-modal{position:fixed;inset:0;z-index:1000;background:#061733b8;display:none;align-items:center;justify-content:center;padding:3vh 3vw}
 .map-modal.open{display:flex}
 .map-modal-card{width:min(1500px,96vw);height:min(900px,94vh);background:#fff;border-radius:16px;padding:16px;display:flex;flex-direction:column;box-shadow:0 20px 60px #06173366}
@@ -166,7 +170,7 @@ th{color:#12385f}
     <div class="table-footer"><div class="pagination"><label for="itens-por-pagina">Mostrar</label><select id="itens-por-pagina"><option value="10">10</option><option value="20">20</option><option value="50">50</option></select><span>por página</span><button id="pagina-anterior" type="button" aria-label="Página anterior">‹</button><span id="pagina-atual">1 / 1</span><button id="proxima-pagina" type="button" aria-label="Próxima página">›</button></div></div>
   </section>
   <section class="analytics">
-    <article class="panel map-panel" id="painel-mapa-bairros" title="Clique para ampliar o mapa"><h2><i>◎</i> Imóveis da pesquisa no mapa</h2><div id="mapa-bairros" aria-label="Mapa de todos os imóveis da pesquisa atual"></div><div class="map-hint">Clique para ampliar o mapa</div></article>
+    <article class="panel map-panel" id="painel-mapa-bairros" title="Clique para ampliar o mapa"><h2><i>◎</i> Imóveis da pesquisa no mapa</h2><div id="mapa-bairros" aria-label="Mapa de todos os imóveis da pesquisa atual"></div><div class="map-hint">Clique para ampliar o mapa</div><details id="mapa-enderecos-nao-localizados" class="map-errors" hidden><summary></summary><ol class="map-errors-list"></ol></details></article>
     <article class="panel"><h2><i>▥</i> Imóveis por faixa de preço</h2><div class="chart" id="grafico-precos"></div></article>
     <article class="panel"><h2><i>◔</i> Distribuição do desconto</h2><div class="donut-area"><div class="donut" id="grafico-donut"><span id="donut-total"></span></div><div class="legend-list" id="legenda-descontos"></div></div></article>
     <article class="panel summary"><h2><i>▥</i> Resumo da pesquisa</h2><div class="metric"><span class="ico">⌂</span><label>Preço médio</label><strong id="resumo-preco-medio">—</strong></div><div class="metric"><span class="ico">％</span><label>Desconto médio</label><strong id="resumo-desconto-medio">—</strong></div><div class="metric"><span class="ico">▤</span><label>Menor preço</label><strong id="resumo-menor-preco">—</strong></div><div class="metric"><span class="ico">▥</span><label>Maior desconto</label><strong id="resumo-maior-desconto">—</strong></div></article>
@@ -389,6 +393,7 @@ function criarMapa(elemento, ampliado=false){
 function inicializarMapas(){
   mapaBairros=criarMapa(document.getElementById('mapa-bairros'));
   document.getElementById('painel-mapa-bairros').addEventListener('click',abrirModalMapa);
+  document.getElementById('mapa-enderecos-nao-localizados').addEventListener('click',e=>e.stopPropagation());
   document.getElementById('fechar-modal-mapa').addEventListener('click',fecharModalMapa);
   document.getElementById('modal-mapa-bairros').addEventListener('click',e=>{if(e.target.id==='modal-mapa-bairros')fecharModalMapa();});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')fecharModalMapa();});
@@ -470,9 +475,20 @@ async function atualizarMapaImoveisPesquisa(imoveis){
   atualizarMarcadoresMapa(mapaBairros,marcadoresMapa,localizados);
   const totalImoveisLocalizados=localizados.reduce((total,item)=>total+item.quantidade,0);
   hint.textContent=localizados.length+' de '+enderecosUnicos.length+' endereços únicos localizados ('+totalImoveisLocalizados+' imóveis)';
+  const painelEnderecos=document.getElementById('mapa-enderecos-nao-localizados');
+  const listaEnderecos=painelEnderecos.querySelector('.map-errors-list');
   if(enderecosNaoLocalizados.length){
-    hint.title='Endereços únicos não localizados com precisão:\n'+enderecosNaoLocalizados.join('\n');
+    painelEnderecos.hidden=false;
+    painelEnderecos.querySelector('summary').textContent='Ver '+enderecosNaoLocalizados.length+' endereços únicos não localizados';
+    listaEnderecos.replaceChildren(...enderecosNaoLocalizados.map(endereco=>{
+      const item=document.createElement('li');
+      item.textContent=endereco;
+      return item;
+    }));
     console.warn('FindUp — endereços únicos não localizados com precisão:', enderecosNaoLocalizados);
+  }else{
+    painelEnderecos.hidden=true;
+    listaEnderecos.replaceChildren();
   }
   if(mapaBairrosAmpliado&&document.getElementById('modal-mapa-bairros').classList.contains('open')){
     mapaBairrosAmpliado.invalidateSize();
