@@ -1,5 +1,6 @@
 package br.com.findup.findup.service;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
@@ -18,46 +19,59 @@ public class BairroGeocodingService {
             Pattern.compile("(?i)(?:\\b(?:n[ºo.]?\\s*)|,\\s*)(\\d+[a-z]?)\\b");
 
     private final RestClient restClient = RestClient.builder()
-            .defaultHeader("User-Agent", "FindUp/1.0")
+            .baseUrl("https://geocode.googleapis.com")
             .build();
+    private final String apiKey;
     private final Map<String, Coordenada> cache = new ConcurrentHashMap<>();
-    private long ultimaConsulta;
+
+    public BairroGeocodingService(@Value("${google.maps.api-key:}") String apiKey) {
+        this.apiKey = apiKey == null ? "" : apiKey.trim();
+    }
 
     public Coordenada localizarEndereco(String endereco, String bairro, String cidade, String estado) {
         String chave = (endereco + "|" + bairro + "|" + cidade + "|" + estado).toLowerCase(Locale.ROOT);
         Coordenada existente = cache.get(chave);
         if (existente != null) return existente;
 
+        if (apiKey.isBlank()) {
+            throw new IllegalStateException("A variável GOOGLE_MAPS_API_KEY não está configurada.");
+        }
+
         synchronized (this) {
             existente = cache.get(chave);
             if (existente != null) return existente;
-            aguardarIntervalo();
             try {
-                List<Map<String, Object>> resultados = restClient.get()
+                String ruaNumero = montarRuaBusca(endereco);
+                Map<String, Object> resposta = restClient.get()
                         .uri(uriBuilder -> uriBuilder
-                                .scheme("https").host("nominatim.openstreetmap.org")
-                                .path("/search")
-                                .queryParam("street", montarRuaBusca(endereco))
-                                .queryParam("city", cidade)
-                                .queryParam("state", estado)
-                                .queryParam("country", "Brazil")
-                                .queryParam("format", "jsonv2")
-                                .queryParam("addressdetails", 1)
-                                .queryParam("limit", 1)
+                                .path("/v4/geocode/address")
+                                .queryParam("address.addressLines", ruaNumero)
+                                .queryParam("address.locality", cidade)
+                                .queryParam("address.administrativeArea", estado)
+                                .queryParam("regionCode", "BR")
+                                .queryParam("languageCode", "pt-BR")
                                 .build())
+                        .header("X-Goog-Api-Key", apiKey)
+                        .header("X-Goog-FieldMask",
+                                "results.location,results.granularity,results.addressComponents,results.types")
                         .retrieve()
                         .body(new ParameterizedTypeReference<>() {});
-                if (resultados == null || resultados.isEmpty()) return null;
 
-                Map<String, Object> resultado = resultados.get(0);
+                if (resposta == null) return null;
+                Object resultadosObject = resposta.get("results");
+                if (!(resultadosObject instanceof List<?> resultados) || resultados.isEmpty()) return null;
+                if (!(resultados.get(0) instanceof Map<?, ?> resultado)) return null;
                 if (!validarPrecisao(endereco, resultado)) return null;
 
-                double latitude = Double.parseDouble(String.valueOf(resultado.get("lat")));
-                double longitude = Double.parseDouble(String.valueOf(resultado.get("lon")));
+                Object locationObject = resultado.get("location");
+                if (!(locationObject instanceof Map<?, ?> location)) return null;
+                double latitude = Double.parseDouble(String.valueOf(location.get("latitude")));
+                double longitude = Double.parseDouble(String.valueOf(location.get("longitude")));
                 Coordenada coordenada = new Coordenada(latitude, longitude);
                 cache.put(chave, coordenada);
                 return coordenada;
             } catch (Exception e) {
+                System.err.println("FindUp - erro na geocodificação Google: " + e.getMessage());
                 return null;
             }
         }
@@ -67,51 +81,42 @@ public class BairroGeocodingService {
         String texto = endereco == null ? "" : endereco.trim();
         Matcher matcher = NUMERO_ENDERECO.matcher(texto);
         if (!matcher.find()) return texto;
-
         String numero = matcher.group(1);
         String nomeRua = texto.substring(0, matcher.start()).trim()
                 .replaceAll("[,;\\s]+$", "");
-        // O Nominatim espera o logradouro e o número juntos no campo street.
-        // Os complementos (apartamento, bloco, vaga, quadra e lote) são descartados.
         return nomeRua + ", " + numero;
     }
 
-    private boolean validarPrecisao(String enderecoInformado, Map<String, Object> resultado) {
-        Object addressObject = resultado.get("address");
-        if (!(addressObject instanceof Map<?, ?> address)) return false;
+    private boolean validarPrecisao(String enderecoInformado, Map<?, ?> resultado) {
+        Object tiposObject = resultado.get("types");
+        if (!(tiposObject instanceof List<?> tipos) || !tipos.contains("street_address")) return false;
 
-        boolean possuiVia = address.containsKey("road")
-                || address.containsKey("pedestrian")
-                || address.containsKey("residential")
-                || address.containsKey("street")
-                || address.containsKey("living_street")
-                || address.containsKey("highway");
+        Object componentesObject = resultado.get("addressComponents");
+        if (!(componentesObject instanceof List<?> componentes)) return false;
+
+        boolean possuiVia = false;
+        String numeroRetornado = null;
+        for (Object componenteObject : componentes) {
+            if (!(componenteObject instanceof Map<?, ?> componente)) continue;
+            Object tiposComponenteObject = componente.get("types");
+            if (!(tiposComponenteObject instanceof List<?> tiposComponente)) continue;
+            if (tiposComponente.contains("route")) possuiVia = true;
+            if (tiposComponente.contains("street_number")) {
+                Object texto = componente.get("longText");
+                if (texto == null) texto = componente.get("shortText");
+                if (texto != null) numeroRetornado = String.valueOf(texto);
+            }
+        }
         if (!possuiVia) return false;
 
         Matcher matcher = NUMERO_ENDERECO.matcher(enderecoInformado == null ? "" : enderecoInformado);
         if (!matcher.find()) return true;
-
-        String numeroInformado = normalizarNumero(matcher.group(1));
-        Object numeroRetornado = address.get("house_number");
-        if (numeroRetornado == null) return false;
-
-        return numeroInformado.equals(normalizarNumero(String.valueOf(numeroRetornado)));
+        return numeroRetornado != null
+                && normalizarNumero(matcher.group(1)).equals(normalizarNumero(numeroRetornado));
     }
 
     private String normalizarNumero(String numero) {
         return numero.trim().replaceAll("\\s+", "").toLowerCase(Locale.ROOT);
-    }
-
-    private void aguardarIntervalo() {
-        long espera = 1100 - (System.currentTimeMillis() - ultimaConsulta);
-        if (espera > 0) {
-            try {
-                Thread.sleep(espera);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-            }
-        }
-        ultimaConsulta = System.currentTimeMillis();
     }
 
     public record Coordenada(double latitude, double longitude) {}
