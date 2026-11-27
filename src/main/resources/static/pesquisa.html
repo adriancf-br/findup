@@ -388,7 +388,6 @@ function limparFaixas() {
 
 let mapaBairros=null, mapaBairrosAmpliado=null, marcadoresMapa=[], marcadoresMapaAmpliado=[];
 let dadosMapaAtuais=[];
-const cacheCoordenadasEnderecos=new Map();
 function criarMapa(elemento, ampliado=false){
   if(!window.L || !elemento) return null;
   const mapa=L.map(elemento,{scrollWheelZoom:ampliado}).setView([-15.78,-47.93],5);
@@ -409,20 +408,6 @@ function abrirModalMapa(){
   setTimeout(()=>{mapaBairrosAmpliado?.invalidateSize();atualizarMarcadoresMapa(mapaBairrosAmpliado,marcadoresMapaAmpliado,dadosMapaAtuais);},80);
 }
 function fecharModalMapa(){document.getElementById('modal-mapa-bairros').classList.remove('open');}
-async function obterCoordenadaEndereco(imovel){
-  const endereco=(imovel.endereco||'').trim();
-  if(!endereco)return null;
-  const chave=[endereco,imovel.bairro||'',cidadeSelect.value,estadoSelect.value].join('|').toLocaleLowerCase('pt-BR');
-  if(cacheCoordenadasEnderecos.has(chave))return cacheCoordenadasEnderecos.get(chave);
-  try{
-    const params=new URLSearchParams({endereco,bairro:imovel.bairro||'',cidade:cidadeSelect.value,estado:estadoSelect.value});
-    const resposta=await fetch('/api/mapa/endereco?'+params.toString(),{credentials:'same-origin'});
-    if(!resposta.ok)return null;
-    const dado=await resposta.json();
-    if(Number.isFinite(dado.latitude)&&Number.isFinite(dado.longitude)){cacheCoordenadasEnderecos.set(chave,dado);return dado;}
-  }catch(erro){console.warn('Não foi possível localizar o endereço no mapa:',endereco,erro);}
-  cacheCoordenadasEnderecos.set(chave,null);return null;
-}
 function atualizarMarcadoresMapa(mapa,colecao,dados){
   if(!mapa)return;
   colecao.forEach(m=>m.remove());colecao.length=0;
@@ -448,8 +433,7 @@ function atualizarMarcadoresMapa(mapa,colecao,dados){
 }
 function escaparHtml(valor){return String(valor??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 let atualizacaoMapaId=0;
-async function atualizarMapaImoveisPesquisa(imoveis){
-  const id=++atualizacaoMapaId;
+function atualizarMapaImoveisPesquisa(imoveis){
   const area=document.getElementById('mapa-bairros');
   const hint=document.querySelector('#painel-mapa-bairros .map-hint');
   const limparMarcadores=()=>{
@@ -458,66 +442,55 @@ async function atualizarMapaImoveisPesquisa(imoveis){
     dadosMapaAtuais=[];
   };
   limparMarcadores();
-  const comEndereco=imoveis.filter(i=>(i.endereco||'').trim());
-  const gruposPorEndereco=new Map();
-  comEndereco.forEach(imovel=>{
-    const enderecoCompleto=imovel.endereco.trim();
-    // Extrai logradouro e número, descartando complementos após o número.
-    const partes=enderecoCompleto.match(/^(.*?),\s*(?:N[ºo.]?\s*)?(\d+[a-z]?)(?=\s*(?:,|$))/i);
-    const enderecoBase=partes?(partes[1].trim()+', '+partes[2]):enderecoCompleto;
-    const chave=enderecoBase.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').toLocaleUpperCase('pt-BR');
-    if(!gruposPorEndereco.has(chave))gruposPorEndereco.set(chave,{...imovel,endereco:enderecoBase,quantidade:0,imoveis:[]});
-    const grupo=gruposPorEndereco.get(chave);
+  const comCoordenadas=imoveis.filter(i=>
+    i.latitude!=null && i.longitude!=null &&
+    Number.isFinite(Number(i.latitude)) && Number.isFinite(Number(i.longitude)) &&
+    String(i.geoStatus||'').toUpperCase()==='LOCALIZADO'
+  );
+  const gruposPorCoordenada=new Map();
+  comCoordenadas.forEach(imovel=>{
+    const latitude=Number(imovel.latitude),longitude=Number(imovel.longitude);
+    const chave=latitude.toFixed(6)+'|'+longitude.toFixed(6);
+    if(!gruposPorCoordenada.has(chave)){
+      gruposPorCoordenada.set(chave,{...imovel,latitude,longitude,quantidade:0,imoveis:[]});
+    }
+    const grupo=gruposPorCoordenada.get(chave);
     grupo.quantidade++;
     grupo.imoveis.push(imovel);
   });
-  const enderecosUnicos=[...gruposPorEndereco.values()].sort((a,b)=>a.endereco.localeCompare(b.endereco,'pt-BR',{sensitivity:'base'}));
-  if(!enderecosUnicos.length){
-    hint.textContent='Nenhum imóvel da pesquisa possui endereço para localizar';
-    document.getElementById('mapa-status-ampliado').textContent='Nenhum imóvel da pesquisa possui endereço para localizar.';
-    hint.title='';
-    return;
-  }
-  hint.textContent='Localizando '+enderecosUnicos.length+' endereços únicos da pesquisa…';
-  document.getElementById('mapa-status-ampliado').textContent='Localizando '+enderecosUnicos.length+' endereços únicos da pesquisa…';
-  hint.title='';
-  const localizados=[];
-  const enderecosNaoLocalizados=[];
-  for(const imovel of enderecosUnicos){
-    const coordenada=await obterCoordenadaEndereco(imovel);
-    if(id!==atualizacaoMapaId)return;
-    if(coordenada)localizados.push({endereco:imovel.endereco,bairro:imovel.bairro,quantidade:imovel.quantidade,imoveis:imovel.imoveis,...coordenada});
-    else enderecosNaoLocalizados.push(imovel.endereco);
-  }
-  if(id!==atualizacaoMapaId)return;
-  dadosMapaAtuais=localizados;
+  const localizados=[...gruposPorCoordenada.values()];
+  const semCoordenadas=imoveis.filter(i=>!(
+    i.latitude!=null && i.longitude!=null &&
+    Number.isFinite(Number(i.latitude)) && Number.isFinite(Number(i.longitude)) &&
+    String(i.geoStatus||'').toUpperCase()==='LOCALIZADO'
+  ));
+  const enderecosNaoLocalizados=[...new Set(semCoordenadas.map(i=>(i.endereco||'').trim()).filter(Boolean))]
+    .sort((a,b)=>a.localeCompare(b,'pt-BR',{sensitivity:'base'}));
   if(!mapaBairros){area.innerHTML='<div class="chart-empty">Mapa indisponível</div>';return;}
   atualizarMarcadoresMapa(mapaBairros,marcadoresMapa,localizados);
-  const totalImoveisLocalizados=localizados.reduce((total,item)=>total+item.quantidade,0);
-  hint.textContent=localizados.length+' de '+enderecosUnicos.length+' endereços únicos localizados ('+totalImoveisLocalizados+' imóveis)';
+  dadosMapaAtuais=localizados;
+  const totalLocalizados=comCoordenadas.length;
+  const percentual=imoveis.length?((totalLocalizados/imoveis.length)*100).toFixed(1).replace('.',','):'0,0';
+  hint.textContent=totalLocalizados+' de '+imoveis.length+' imóveis com coordenadas ('+percentual+'%) · '+localizados.length+' pontos no mapa';
+  hint.title='Coordenadas fornecidas pelo CSV enriquecido do monitor-caixa. Nenhuma consulta ao Google Maps é realizada pelo FindUp.';
   const statusAmpliado=document.getElementById('mapa-status-ampliado');
-  statusAmpliado.textContent=localizados.length+' de '+enderecosUnicos.length+' endereços únicos localizados · '+totalImoveisLocalizados+' imóveis representados no mapa de '+imoveis.length+' imóveis da pesquisa.';
+  statusAmpliado.textContent=totalLocalizados+' de '+imoveis.length+' imóveis representados no mapa ('+percentual+'%) em '+localizados.length+' pontos geográficos. Coordenadas provenientes do monitor-caixa.';
   const painelEnderecos=document.getElementById('mapa-enderecos-nao-localizados');
   const listaEnderecos=painelEnderecos.querySelector('.map-errors-list');
   if(enderecosNaoLocalizados.length){
     painelEnderecos.hidden=false;
-    painelEnderecos.querySelector('summary').textContent='Ver '+enderecosNaoLocalizados.length+' endereços únicos não localizados';
+    painelEnderecos.querySelector('summary').textContent='Ver '+enderecosNaoLocalizados.length+' endereços sem coordenadas';
     listaEnderecos.replaceChildren(...enderecosNaoLocalizados.map(endereco=>{
-      const item=document.createElement('li');
-      item.textContent=endereco;
-      return item;
+      const item=document.createElement('li');item.textContent=endereco;return item;
     }));
-    console.warn('FindUp — endereços únicos não localizados com precisão:', enderecosNaoLocalizados);
   }else{
-    painelEnderecos.hidden=true;
-    listaEnderecos.replaceChildren();
+    painelEnderecos.hidden=true;listaEnderecos.replaceChildren();
   }
   if(mapaBairrosAmpliado&&document.getElementById('modal-mapa-bairros').classList.contains('open')){
     mapaBairrosAmpliado.invalidateSize();
     atualizarMarcadoresMapa(mapaBairrosAmpliado,marcadoresMapaAmpliado,localizados);
   }
 }
-
 function atualizarGraficos(imoveis) {
   const total = imoveis.length;
   const fmtMoeda = v => moeda(v);
