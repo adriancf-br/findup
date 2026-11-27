@@ -14,6 +14,9 @@ public record ImovelCaixaDTO(
         String linkAcesso,
         String modalidade,
         String tipoImovel,
-        String endereco
+        String endereco,
+        Double latitude,
+        Double longitude,
+        String geoStatus
 ) {
 }
