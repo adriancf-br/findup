@@ -396,6 +396,10 @@ function criarMapa(elemento, ampliado=false){
   if(!window.L || !elemento) return null;
   const mapa=L.map(elemento,{scrollWheelZoom:ampliado}).setView([-15.78,-47.93],5);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(mapa);
+  mapa.on('zoomend moveend',()=>{
+    if(mapa===mapaBairros)atualizarMarcadoresMapa(mapa,marcadoresMapa,dadosMapaAtuais);
+    else if(mapa===mapaBairrosAmpliado)atualizarMarcadoresMapa(mapa,marcadoresMapaAmpliado,dadosMapaAtuais);
+  });
   return mapa;
 }
 function inicializarMapas(){
