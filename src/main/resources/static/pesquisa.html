@@ -530,7 +530,7 @@ async function atualizarMapaImoveisPesquisa(imoveis){
   const estado=estadoSelect.value,cidade=cidadeSelect.value;
   for(const imovel of semCoordenadas){
     const bairro=(imovel.bairro||'').trim();
-    const chaveBairro=bairro.toLocaleLowerCase('pt-BR')||'__sem_bairro__';
+    const chaveBairro=[estado,cidade,bairro.toLocaleLowerCase('pt-BR')||'__sem_bairro__'].join('|');
     let referencia=cacheReferencias.get(chaveBairro);
     if(referencia===undefined){
       try{
