@@ -100,6 +100,10 @@ th{color:#12385f}
 #mapa-bairros-ampliado{flex:1;min-height:0;border-radius:11px;z-index:1}
 @media(max-width:650px){.map-modal{padding:8px}.map-modal-card{width:100%;height:96vh;padding:10px}.map-modal-head h2{font-size:16px}}
 
+
+/* Agrupamentos geográficos do mapa FindUp: área do círculo cresce com a quantidade */
+.findup-cluster-icon{background:transparent;border:0;display:flex;align-items:center;justify-content:center}
+.findup-cluster-icon span{width:100%;height:100%;display:flex;align-items:center;justify-content:center;border-radius:50%;box-sizing:border-box;border:3px solid #fff;background:radial-gradient(circle at 32% 28%,#25c5e8,#0879df 72%);color:#fff;font:800 15px Inter,Arial,sans-serif;text-shadow:0 1px 2px #064477;box-shadow:0 2px 9px #062b5570;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -405,30 +409,81 @@ function inicializarMapas(){
 function abrirModalMapa(){
   const modal=document.getElementById('modal-mapa-bairros');modal.classList.add('open');
   if(!mapaBairrosAmpliado) mapaBairrosAmpliado=criarMapa(document.getElementById('mapa-bairros-ampliado'),true);
-  setTimeout(()=>{mapaBairrosAmpliado?.invalidateSize();atualizarMarcadoresMapa(mapaBairrosAmpliado,marcadoresMapaAmpliado,dadosMapaAtuais);},80);
+  setTimeout(()=>{mapaBairrosAmpliado?.invalidateSize();atualizarMarcadoresMapa(mapaBairrosAmpliado,marcadoresMapaAmpliado,dadosMapaAtuais,true);},80);
 }
 function fecharModalMapa(){document.getElementById('modal-mapa-bairros').classList.remove('open');}
-function atualizarMarcadoresMapa(mapa,colecao,dados){
+function agruparPontosPorProximidade(mapa,dados){
+  if(!dados.length)return [];
+  const zoom=mapa.getZoom();
+  const pontos=dados.map(item=>({
+    item,
+    pixel:mapa.project([item.latitude,item.longitude],zoom)
+  }));
+  const pais=pontos.map((_,i)=>i);
+  const raiz=i=>{while(pais[i]!==i){pais[i]=pais[pais[i]];i=pais[i];}return i;};
+  const unir=(a,b)=>{const ra=raiz(a),rb=raiz(b);if(ra!==rb)pais[rb]=ra;};
+  const distanciaMaxima=58;
+  for(let i=0;i<pontos.length;i++){
+    for(let j=i+1;j<pontos.length;j++){
+      const dx=pontos[i].pixel.x-pontos[j].pixel.x;
+      const dy=pontos[i].pixel.y-pontos[j].pixel.y;
+      if(dx*dx+dy*dy<=distanciaMaxima*distanciaMaxima)unir(i,j);
+    }
+  }
+  const grupos=new Map();
+  pontos.forEach((ponto,index)=>{
+    const id=raiz(index);
+    if(!grupos.has(id))grupos.set(id,{latitudePonderada:0,longitudePonderada:0,quantidade:0,imoveis:[],pontos:[]});
+    const grupo=grupos.get(id),item=ponto.item,peso=item.quantidade||1;
+    grupo.latitudePonderada+=item.latitude*peso;
+    grupo.longitudePonderada+=item.longitude*peso;
+    grupo.quantidade+=peso;
+    grupo.imoveis.push(...(item.imoveis||[]));
+    grupo.pontos.push(item);
+  });
+  return [...grupos.values()].map(grupo=>({
+    latitude:grupo.latitudePonderada/grupo.quantidade,
+    longitude:grupo.longitudePonderada/grupo.quantidade,
+    quantidade:grupo.quantidade,
+    imoveis:grupo.imoveis,
+    pontos:grupo.pontos
+  }));
+}
+function atualizarMarcadoresMapa(mapa,colecao,dados,ajustarVisao=false){
   if(!mapa)return;
   colecao.forEach(m=>m.remove());colecao.length=0;
-  dados.forEach(item=>{
-    const marcador=L.circleMarker([item.latitude,item.longitude],{radius:8,color:'#075b8c',weight:2,fillColor:'#08a9d5',fillOpacity:.82});
-    const quantidade=item.quantidade||1;
-    const imoveis=item.imoveis||[];
-    const listaImoveis=imoveis.map((imovel,index)=>{
+  const grupos=agruparPontosPorProximidade(mapa,dados);
+  grupos.forEach(grupo=>{
+    const quantidade=grupo.quantidade||1;
+    const diametro=Math.max(34,Math.min(88,Math.round(24+10*Math.sqrt(quantidade))));
+    const conteudo='<span>'+quantidade+'</span>';
+    const marcador=L.marker([grupo.latitude,grupo.longitude],{
+      icon:L.divIcon({
+        className:'findup-cluster-icon',
+        html:conteudo,
+        iconSize:[diametro,diametro],
+        iconAnchor:[diametro/2,diametro/2]
+      }),
+      keyboard:true,
+      title:quantidade+' imóvel(is) nesta região'
+    });
+    const listaImoveis=grupo.imoveis.map((imovel,index)=>{
       const detalhes=[imovel.endereco||'',imovel.tipoImovel||'Tipo não informado',imovel.bairro||'Bairro não informado',moeda(imovel.preco)].filter(Boolean).join(' · ');
       const link=imovel.linkAcesso&&/^https?:\/\//i.test(imovel.linkAcesso)
-        ? ' · <a href="'+escaparHtml(imovel.linkAcesso)+'" target="_blank" rel="noopener noreferrer">Ver na Caixa</a>'
-        : '';
+        ?' · <a href="'+escaparHtml(imovel.linkAcesso)+'" target="_blank" rel="noopener noreferrer">Ver na Caixa</a>'
+        :'';
       return '<li><strong>Imóvel '+(index+1)+'</strong><br>'+escaparHtml(detalhes)+link+'</li>';
     }).join('');
-    marcador.bindPopup('<div class="map-popup-content"><strong>'+escaparHtml(item.endereco)+'</strong><br><strong>'+quantidade+' imóvel(is) neste endereço</strong><ol class="map-popup-list">'+listaImoveis+'</ol></div>',{maxWidth:360});
+    const titulo=grupo.pontos.length>1?'Agrupamento nesta região':(grupo.imoveis[0]?.endereco||'Imóveis nesta localização');
+    marcador.bindPopup('<div class="map-popup-content"><strong>'+escaparHtml(titulo)+'</strong><br><strong>'+quantidade+' imóvel(is) representado(s)</strong><ol class="map-popup-list">'+listaImoveis+'</ol></div>',{maxWidth:360});
     marcador.addTo(mapa);colecao.push(marcador);
   });
-  if(dados.length){
-    const grupo=L.featureGroup(colecao);
-    if(dados.length===1)mapa.setView(grupo.getBounds().getCenter(),16);
-    else mapa.fitBounds(grupo.getBounds().pad(.18),{maxZoom:16});
+  if(ajustarVisao&&dados.length){
+    const bounds=L.featureGroup(colecao).getBounds();
+    if(bounds.isValid()){
+      if(grupos.length===1)mapa.setView(bounds.getCenter(),Math.max(mapa.getZoom(),14));
+      else mapa.fitBounds(bounds.pad(.18),{maxZoom:15});
+    }
   }
 }
 function escaparHtml(valor){return String(valor??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -467,7 +522,7 @@ function atualizarMapaImoveisPesquisa(imoveis){
   const enderecosNaoLocalizados=[...new Set(semCoordenadas.map(i=>(i.endereco||'').trim()).filter(Boolean))]
     .sort((a,b)=>a.localeCompare(b,'pt-BR',{sensitivity:'base'}));
   if(!mapaBairros){area.innerHTML='<div class="chart-empty">Mapa indisponível</div>';return;}
-  atualizarMarcadoresMapa(mapaBairros,marcadoresMapa,localizados);
+  atualizarMarcadoresMapa(mapaBairros,marcadoresMapa,localizados,true);
   dadosMapaAtuais=localizados;
   const totalLocalizados=comCoordenadas.length;
   const percentual=imoveis.length?((totalLocalizados/imoveis.length)*100).toFixed(1).replace('.',','):'0,0';
@@ -488,7 +543,7 @@ function atualizarMapaImoveisPesquisa(imoveis){
   }
   if(mapaBairrosAmpliado&&document.getElementById('modal-mapa-bairros').classList.contains('open')){
     mapaBairrosAmpliado.invalidateSize();
-    atualizarMarcadoresMapa(mapaBairrosAmpliado,marcadoresMapaAmpliado,localizados);
+    atualizarMarcadoresMapa(mapaBairrosAmpliado,marcadoresMapaAmpliado,localizados,true);
   }
 }
 function atualizarGraficos(imoveis) {
