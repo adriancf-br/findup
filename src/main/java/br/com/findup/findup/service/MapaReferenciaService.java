@@ -56,6 +56,7 @@ public class MapaReferenciaService {
                                 .path("/search")
                                 .queryParam("format", "jsonv2")
                                 .queryParam("limit", 1)
+                                .queryParam("addressdetails", 1)
                                 .queryParam("q", consulta)
                                 .build())
                         .retrieve()
@@ -63,6 +64,10 @@ public class MapaReferenciaService {
 
                 if (resultados == null || resultados.isEmpty()) return null;
                 Map<String, Object> resultado = resultados.get(0);
+                if ("BAIRRO".equals(nivel)) {
+                    String tipoEndereco = String.valueOf(resultado.getOrDefault("addresstype", ""));
+                    if (!List.of("neighbourhood", "suburb", "quarter", "city_district", "borough").contains(tipoEndereco)) return null;
+                }
                 double latitude = Double.parseDouble(String.valueOf(resultado.get("lat")));
                 double longitude = Double.parseDouble(String.valueOf(resultado.get("lon")));
                 Referencia referencia = new Referencia(latitude, longitude, nivel, nomeReferencia);
