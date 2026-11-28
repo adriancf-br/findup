@@ -497,6 +497,7 @@ function atualizarMarcadoresMapa(mapa,colecao,dados,ajustarVisao=false){
 }
 function escaparHtml(valor){return String(valor??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 let atualizacaoMapaId=0;
+const cacheReferenciasMapa=new Map();
 async function atualizarMapaImoveisPesquisa(imoveis){
   const area=document.getElementById('mapa-bairros');
   const hint=document.querySelector('#painel-mapa-bairros .map-hint');
@@ -524,7 +525,7 @@ async function atualizarMapaImoveisPesquisa(imoveis){
   });
   const localizados=[...gruposPorCoordenada.values()];
   const semCoordenadas=imoveis.filter(i=>!comCoordenadas.includes(i));
-  const cacheReferencias=new Map();
+  const cacheReferencias=cacheReferenciasMapa;
   const aproximadosPorReferencia=new Map();
   const estado=estadoSelect.value,cidade=cidadeSelect.value;
   for(const imovel of semCoordenadas){
