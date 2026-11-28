@@ -4,10 +4,10 @@
 
 - [ ] Manter o mapa restrito aos imóveis de Londrina/PR.
 - [ ] Confirmar que a pesquisa de Londrina apresenta os imóveis esperados.
-- [ ] Exibir círculos de agrupamento em regiões com múltiplos imóveis, com tamanho proporcional à quantidade de imóveis representados.
-- [ ] Ao aumentar o zoom, verificar o desagrupamento progressivo dos círculos em agrupamentos menores e, no nível mais próximo, em marcadores individuais.
-- [ ] Conferir se a contagem exibida em cada círculo corresponde à quantidade real de imóveis agrupados.
-- [ ] Validar o comportamento em diferentes níveis de zoom e nas regiões com maior concentração de imóveis.
+- [x] Exibir círculos de agrupamento em regiões com múltiplos imóveis, com tamanho proporcional à quantidade de imóveis representados.
+- [x] Ao aumentar o zoom, verificar o desagrupamento progressivo dos círculos em agrupamentos menores e, no nível mais próximo, em marcadores individuais.
+- [x] Conferir se a contagem exibida em cada círculo corresponde à quantidade real de imóveis agrupados.
+- [x] Validar o comportamento em diferentes níveis de zoom e nas regiões com maior concentração de imóveis.
 - [ ] Validar os marcadores individuais, os agrupamentos e os detalhes dos imóveis.
 - [ ] Conferir a contagem de imóveis geolocalizados e daqueles sem coordenadas.
 - [ ] Confirmar que o mapa utiliza `Latitude`, `Longitude` e `GEO_STATUS` do CSV enriquecido do `monitor-caixa`, sem chamadas de geocodificação pelo FindUp.
