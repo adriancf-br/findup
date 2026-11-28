@@ -46,6 +46,30 @@ Este documento reúne funcionalidades planejadas, decisões de produto e melhori
 - [ ] Continuar usando as coordenadas geradas pelo monitor-caixa; o FindUp não deve chamar a API de geocodificação.
 - [ ] Melhorar a cobertura dos imóveis sem coordenadas, avaliando causas e estratégias antes de novas chamadas pagas à API.
 - [ ] Usar latitude, longitude e status de geolocalização do CSV enriquecido.
+- [ ] Ampliar o cache para reaproveitar coordenadas por endereço físico validado (cidade, UF, logradouro e número predial), além do cache atual por ID do imóvel.
+- [ ] Manter apartamento, bloco, torre e vaga como complementos do imóvel, sem tratá-los como endereços físicos distintos quando compartilham o mesmo acesso/localização.
+- [ ] Registrar a origem e o critério de validação das coordenadas reaproveitadas; não reutilizar quando houver ambiguidade ou divergência de endereço.
+
+### 2.3 Identificação de condomínios e empreendimentos
+- [ ] Pesquisar e cruzar fontes disponíveis para identificar o nome do condomínio/empreendimento associado ao endereço.
+- [ ] Avaliar fontes como Google Places, OpenStreetMap e cadastros públicos municipais, considerando cobertura, termos de uso e custos.
+- [ ] Criar base própria de empreendimentos, associada a endereços físicos e aos imóveis da Caixa.
+- [ ] Acrescentar ao CSV enriquecido campos como `NOME_CONDOMINIO`, `CONDOMINIO_STATUS`, `CONDOMINIO_FONTE` e identificador do endereço/empreendimento.
+- [ ] Distinguir nomes confirmados, sugeridos e não identificados; não preencher automaticamente nomes sem evidência suficiente.
+- [ ] Permitir correção e manutenção dos nomes de condomínios ao longo do tempo.
+- [ ] Integrar o nome do condomínio à tabela e à página de detalhes do imóvel.
+- [ ] Futuramente permitir pesquisa, filtros e análises por condomínio/empreendimento.
+
+### 2.4 Contribuições dos usuários para qualidade dos dados
+- [ ] Disponibilizar em cada imóvel uma ação para informar dados incorretos ou incompletos.
+- [ ] Permitir reportar localização incorreta, posição do marcador, endereço incorreto, nome de condomínio errado/ausente e outras informações.
+- [ ] Permitir sugerir o nome correto do condomínio e, quando útil, incluir comentário ou evidência/link.
+- [ ] Associar cada contribuição ao ID do imóvel e ao valor atualmente exibido, preservando o contexto do relato.
+- [ ] Criar fluxo de revisão/moderação antes de alterar a base oficial; relatos não devem sobrescrever automaticamente os dados.
+- [ ] Registrar status do relato (recebido, em análise, confirmado, rejeitado ou aplicado) e histórico das decisões.
+- [ ] Prevenir spam e abuso; avaliar autenticação, limites de envio e mecanismo de contato conforme o risco.
+- [ ] Dar retorno ao usuário sobre o andamento da contribuição, quando houver identificação ou conta.
+- [ ] Aproveitar contribuições confirmadas para corrigir a base geográfica e de condomínios, beneficiando todas as pesquisas.
 
 ## 3. Pesquisa, filtros e painel
 - [ ] Painel analítico abaixo dos filtros Estado e Cidade.
