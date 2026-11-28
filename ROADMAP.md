@@ -51,13 +51,14 @@ Este documento reúne funcionalidades planejadas, decisões de produto e melhori
 - [ ] Registrar a origem e o critério de validação das coordenadas reaproveitadas; não reutilizar quando houver ambiguidade ou divergência de endereço.
 
 ### 2.3 Identificação de condomínios e empreendimentos
-- [ ] Pesquisar e cruzar fontes disponíveis para identificar o nome do condomínio/empreendimento associado ao endereço.
-- [ ] Avaliar fontes como Google Places, OpenStreetMap e cadastros públicos municipais, considerando cobertura, termos de uso e custos.
-- [ ] Criar base própria de empreendimentos, associada a endereços físicos e aos imóveis da Caixa.
-- [ ] Acrescentar ao CSV enriquecido campos como `NOME_CONDOMINIO`, `CONDOMINIO_STATUS`, `CONDOMINIO_FONTE` e identificador do endereço/empreendimento.
-- [ ] Distinguir nomes confirmados, sugeridos e não identificados; não preencher automaticamente nomes sem evidência suficiente.
-- [ ] Permitir correção e manutenção dos nomes de condomínios ao longo do tempo.
-- [ ] Integrar o nome do condomínio à tabela e à página de detalhes do imóvel.
+**Estratégia inicial: aproveitar os nomes que já aparecem na cartografia OpenStreetMap usada no mapa do FindUp, antes de recorrer a novas fontes ou solicitar correções aos usuários.**
+- [ ] Investigar se os nomes de condomínios/empreendimentos visíveis no mapa correspondem a objetos nomeados no OpenStreetMap e podem ser obtidos de forma estruturada por coordenadas (por exemplo, consulta aos dados OSM/Overpass).
+- [ ] Associar o nome encontrado ao endereço físico e aos imóveis correspondentes, validando proximidade e compatibilidade; não extrair nomes diretamente das imagens dos tiles nem assumir que todo rótulo do mapa é um condomínio.
+- [ ] Gravar no CSV enriquecido campos como `NOME_CONDOMINIO`, `CONDOMINIO_STATUS` e `CONDOMINIO_FONTE`, preservando a fonte e o critério de associação.
+- [ ] Priorizar nomes encontrados e suficientemente associados; deixar em branco os casos sem evidência ou ambíguos.
+- [ ] Exibir o nome do condomínio na tabela e na página de detalhes do imóvel quando disponível.
+- [ ] Avaliar a cobertura e a precisão dos resultados em Londrina antes de ampliar a solução.
+- [ ] Somente se houver lacunas relevantes ou associações incorretas, avaliar outras fontes (Google Places, cadastros públicos municipais) e, posteriormente, solicitar ajuda dos usuários para correções.
 - [ ] Futuramente permitir pesquisa, filtros e análises por condomínio/empreendimento.
 
 ### 2.4 Contribuições dos usuários para qualidade dos dados
