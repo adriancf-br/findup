@@ -491,7 +491,7 @@ function atualizarMarcadoresMapa(mapa,colecao,dados,ajustarVisao=false){
     const bounds=L.featureGroup(colecao).getBounds();
     if(bounds.isValid()){
       if(grupos.length===1)mapa.setView(bounds.getCenter(),Math.max(mapa.getZoom(),14));
-      else mapa.fitBounds(bounds.pad(.12),{maxZoom:16});
+      else mapa.fitBounds(bounds.pad(.12),{maxZoom:mapa===mapaBairros?12:15});
     }
   }
 }
