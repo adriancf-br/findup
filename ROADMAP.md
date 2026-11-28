@@ -32,7 +32,16 @@ Este documento reúne funcionalidades planejadas, decisões de produto e melhori
 - [ ] Enviar relatórios/alertas de mudanças relevantes.
 
 ## 2. Geolocalização e mapa
+
+### 2.1 Mapa e agrupamento visual por quantidade
 - [ ] Manter o mapa da versão atual restrito a Londrina/PR.
+- [ ] Exibir círculos de agrupamento em regiões com múltiplos imóveis, com tamanho proporcional à quantidade de imóveis representados.
+- [ ] Ao aumentar o zoom, desagrupar progressivamente os círculos maiores em agrupamentos menores e, no nível mais próximo, em marcadores individuais dos imóveis.
+- [ ] Garantir que o número exibido no círculo corresponda à quantidade real de imóveis naquele agrupamento.
+- [ ] Evitar sobreposição excessiva de círculos e marcadores, mantendo a leitura do mapa em diferentes níveis de zoom.
+- [ ] Validar o comportamento do agrupamento em diferentes níveis de zoom e nas regiões com maior concentração de imóveis.
+
+### 2.2 Geolocalização
 - [ ] Planejar a expansão da geolocalização para outras cidades.
 - [ ] Continuar usando as coordenadas geradas pelo monitor-caixa; o FindUp não deve chamar a API de geocodificação.
 - [ ] Melhorar a cobertura dos imóveis sem coordenadas, avaliando causas e estratégias antes de novas chamadas pagas à API.
