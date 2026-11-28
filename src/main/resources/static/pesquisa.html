@@ -475,7 +475,7 @@ function atualizarMarcadoresMapa(mapa,colecao,dados,ajustarVisao=false){
     });
     const listaImoveis=grupo.imoveis.map((imovel,index)=>{
       const detalhes=[imovel.endereco||'Endereço não informado',imovel.tipoImovel||'Tipo não informado',imovel.bairro||'Bairro não informado',moeda(imovel.preco)].filter(Boolean).join(' · ');
-      const link=imovel.linkAcesso&&/^https?:\\/\\//i.test(imovel.linkAcesso)
+      const link=imovel.linkAcesso&&/^https?:\/\//i.test(imovel.linkAcesso)
         ?' · <a href="'+escaparHtml(imovel.linkAcesso)+'" target="_blank" rel="noopener noreferrer">Ver na Caixa</a>':'';
       const aviso=aproximado
         ?'<br><strong style="color:#9a6800">Endereço preciso não localizado</strong><br><span>Posição aproximada: '+escaparHtml(grupo.nivel==='BAIRRO'?'centro de referência do bairro':'centro de referência da cidade')+' ('+escaparHtml(grupo.referencia)+').</span>'
