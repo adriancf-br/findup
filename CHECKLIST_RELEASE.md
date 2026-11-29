@@ -12,6 +12,9 @@
 - [x] Conferir a contagem de imóveis geolocalizados e daqueles sem coordenadas.
 - [ ] Confirmar que o mapa utiliza `Latitude`, `Longitude` e `GEO_STATUS` do CSV enriquecido do `monitor-caixa`, sem chamadas de geocodificação pelo FindUp.
 - [ ] Executar o build e validar a aplicação localmente.
+- [ ] Validar que todos os imóveis sem coordenadas exatas aparecem com marcador amarelo: referência de bairro/cidade ou, em último caso, centro de Londrina.
+- [ ] Conferir se os popups deixam explícito quando a posição é apenas aproximada e não representa o endereço real.
+- [ ] Comparar os próximos CSVs com a linha de base da geocodificação (47 exatos, 0 aproximados persistidos e 23 sem referência na conferência anterior); decidir se é necessário corrigir o processo.
 
 ## Obrigatório antes do PR do FindUp para `main`
 
