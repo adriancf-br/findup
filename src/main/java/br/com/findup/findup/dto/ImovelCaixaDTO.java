@@ -17,6 +17,10 @@ public record ImovelCaixaDTO(
         String endereco,
         Double latitude,
         Double longitude,
-        String geoStatus
+        String geoStatus,
+        Double refLatitude,
+        Double refLongitude,
+        String refNivel,
+        String refNome
 ) {
 }
