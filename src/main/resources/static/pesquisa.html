@@ -498,7 +498,7 @@ function atualizarMarcadoresMapa(mapa,colecao,dados,ajustarVisao=false){
 function escaparHtml(valor){return String(valor??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 let atualizacaoMapaId=0;
 const cacheReferenciasMapa=new Map();
-async function atualizarMapaImoveisPesquisa(imoveis){
+function atualizarMapaImoveisPesquisa(imoveis){
   const area=document.getElementById('mapa-bairros');
   const hint=document.querySelector('#painel-mapa-bairros .map-hint');
   const limparMarcadores=()=>{
@@ -506,7 +506,7 @@ async function atualizarMapaImoveisPesquisa(imoveis){
     marcadoresMapaAmpliado.forEach(m=>m.remove());marcadoresMapaAmpliado.length=0;
     dadosMapaAtuais=[];
   };
-  const idAtual=++atualizacaoMapaId;
+  ++atualizacaoMapaId;
   limparMarcadores();
   if(!mapaBairros){area.innerHTML='<div class="chart-empty">Mapa indisponível</div>';return;}
   const comCoordenadas=imoveis.filter(i=>
@@ -526,86 +526,50 @@ async function atualizarMapaImoveisPesquisa(imoveis){
   });
   const localizados=[...gruposPorCoordenada.values()];
   const semCoordenadas=imoveis.filter(i=>!comCoordenadas.includes(i));
-  const cacheReferencias=cacheReferenciasMapa;
-  const estado=estadoSelect.value,cidade=cidadeSelect.value;
-  const bairros=new Map();
-  semCoordenadas.forEach(imovel=>{
-    const bairro=(imovel.bairro||'').trim();
-    const chave=[estado,cidade,bairro.toLocaleLowerCase('pt-BR')||'__sem_bairro__'].join('|');
-    if(!bairros.has(chave))bairros.set(chave,{bairro,imoveis:[]});
-    bairros.get(chave).imoveis.push(imovel);
-  });
-  const referenciasPorBairro=new Map();
   const aproximadosPorReferencia=new Map();
-  const atualizarStatus=()=>{
-    const totalExatos=comCoordenadas.length;
-    const totalAproximados=[...referenciasPorBairro.values()].reduce((total,ref)=>total+(ref?1:0),0);
-    const imoveisAproximados=[...bairros.entries()].reduce((total,[chave,grupo])=>total+(referenciasPorBairro.get(chave)?grupo.imoveis.length:0),0);
-    const semReferencia=semCoordenadas.length-imoveisAproximados;
-    hint.textContent=totalExatos+' exatos · '+imoveisAproximados+' aproximados · '+semReferencia+' sem referência';
-    hint.title='Azul: coordenada precisa do CSV. Amarelo: referência geográfica do bairro ou, quando indisponível, da cidade. A posição aproximada não representa o endereço do imóvel.';
-    const statusAmpliado=document.getElementById('mapa-status-ampliado');
-    statusAmpliado.textContent=totalExatos+' imóveis com coordenada precisa; '+imoveisAproximados+' representados por referência aproximada; '+semReferencia+' sem referência geográfica'+(imoveisAproximados<semCoordenadas.length?' (carregando referências...)':'.');
-    const painelEnderecos=document.getElementById('mapa-enderecos-nao-localizados');
-    const listaEnderecos=painelEnderecos.querySelector('.map-errors-list');
-    const enderecosNaoLocalizados=[...bairros.entries()].filter(([chave])=>!referenciasPorBairro.get(chave)).flatMap(([,grupo])=>grupo.imoveis.map(i=>(i.endereco||'').trim())).filter(Boolean);
-    if(enderecosNaoLocalizados.length){
-      painelEnderecos.hidden=false;
-      painelEnderecos.querySelector('summary').textContent='Ver '+enderecosNaoLocalizados.length+' endereços sem referência geográfica';
-      listaEnderecos.replaceChildren(...enderecosNaoLocalizados.map(endereco=>{
-        const item=document.createElement('li');item.textContent=endereco;return item;
-      }));
-    }else{painelEnderecos.hidden=true;listaEnderecos.replaceChildren();}
-  };
-  const pontosAtuais=()=>[...localizados,...aproximadosPorReferencia.values()];
-  const desenharMapa=(ajustarVisao=false)=>{
-    if(idAtual!==atualizacaoMapaId)return;
-    dadosMapaAtuais=pontosAtuais();
-    atualizarMarcadoresMapa(mapaBairros,marcadoresMapa,dadosMapaAtuais,ajustarVisao);
-    if(mapaBairrosAmpliado&&document.getElementById('modal-mapa-bairros').classList.contains('open')){
-      mapaBairrosAmpliado.invalidateSize();
-      atualizarMarcadoresMapa(mapaBairrosAmpliado,marcadoresMapaAmpliado,dadosMapaAtuais,ajustarVisao);
+  const semReferencia=[];
+  semCoordenadas.forEach(imovel=>{
+    const latitude=Number(imovel.refLatitude),longitude=Number(imovel.refLongitude);
+    if(imovel.refLatitude==null||imovel.refLongitude==null||
+       !Number.isFinite(latitude)||!Number.isFinite(longitude)){
+      semReferencia.push(imovel);
+      return;
     }
-  };
-  // Mostra imediatamente os imóveis que já possuem coordenadas exatas.
-  desenharMapa(true);
-  atualizarStatus();
-  let bairrosProcessados=0;
-  for(const [chave,grupoBairro] of bairros){
-    let referencia=cacheReferencias.get(chave);
-    if(referencia===undefined){
-      try{
-        const params=new URLSearchParams({bairro:grupoBairro.bairro,cidade,estado});
-        const resposta=await fetch('/api/mapa/referencia?'+params.toString(),{credentials:'same-origin',cache:'no-store'});
-        referencia=resposta.ok?await resposta.json():null;
-      }catch(erro){referencia=null;}
-      cacheReferencias.set(chave,referencia);
+    const nivel=String(imovel.refNivel||'CIDADE').toUpperCase();
+    const referencia=imovel.refNome||imovel.bairro||cidadeSelect.value;
+    const chave=[latitude.toFixed(5),longitude.toFixed(5),nivel,referencia].join('|');
+    if(!aproximadosPorReferencia.has(chave)){
+      aproximadosPorReferencia.set(chave,{
+        latitude,longitude,quantidade:0,imoveis:[],pontos:[],
+        tipoLocalizacao:'APROXIMADO',nivel,referencia
+      });
     }
-    if(idAtual!==atualizacaoMapaId)return;
-    referenciasPorBairro.set(chave,referencia);
-    if(referencia&&Number.isFinite(Number(referencia.latitude))&&Number.isFinite(Number(referencia.longitude))){
-      const latitude=Number(referencia.latitude),longitude=Number(referencia.longitude);
-      const chaveReferencia=[latitude.toFixed(5),longitude.toFixed(5),referencia.nivel,referencia.referencia].join('|');
-      if(!aproximadosPorReferencia.has(chaveReferencia)){
-        aproximadosPorReferencia.set(chaveReferencia,{
-          latitude,longitude,quantidade:0,imoveis:[],pontos:[],
-          tipoLocalizacao:'APROXIMADO',nivel:referencia.nivel,referencia:referencia.referencia
-        });
-      }
-      const grupo=aproximadosPorReferencia.get(chaveReferencia);
-      grupo.quantidade+=grupoBairro.imoveis.length;
-      grupo.imoveis.push(...grupoBairro.imoveis);
-    }
-    bairrosProcessados++;
-    atualizarStatus();
-    // Atualiza os amarelos em pequenos lotes, sem bloquear a visualização inicial.
-    if(bairrosProcessados%3===0||bairrosProcessados===bairros.size){
-      desenharMapa(false);
-    }
+    const grupo=aproximadosPorReferencia.get(chave);
+    grupo.quantidade++;
+    grupo.imoveis.push(imovel);
+  });
+  const aproximados=[...aproximadosPorReferencia.values()];
+  const imoveisAproximados=aproximados.reduce((total,grupo)=>total+grupo.quantidade,0);
+  hint.textContent=comCoordenadas.length+' exatos · '+imoveisAproximados+' aproximados · '+semReferencia.length+' sem referência';
+  hint.title='Azul: coordenada precisa do CSV. Amarelo: referência geográfica persistida do bairro ou da cidade. A posição aproximada não representa o endereço do imóvel.';
+  const statusAmpliado=document.getElementById('mapa-status-ampliado');
+  statusAmpliado.textContent=comCoordenadas.length+' imóveis com coordenada precisa; '+imoveisAproximados+' representados por referência aproximada; '+semReferencia.length+' sem referência geográfica.';
+  const painelEnderecos=document.getElementById('mapa-enderecos-nao-localizados');
+  const listaEnderecos=painelEnderecos.querySelector('.map-errors-list');
+  const enderecosNaoLocalizados=semReferencia.map(i=>(i.endereco||'').trim()).filter(Boolean);
+  if(enderecosNaoLocalizados.length){
+    painelEnderecos.hidden=false;
+    painelEnderecos.querySelector('summary').textContent='Ver '+enderecosNaoLocalizados.length+' endereços sem referência geográfica';
+    listaEnderecos.replaceChildren(...enderecosNaoLocalizados.map(endereco=>{
+      const item=document.createElement('li');item.textContent=endereco;return item;
+    }));
+  }else{painelEnderecos.hidden=true;listaEnderecos.replaceChildren();}
+  dadosMapaAtuais=[...localizados,...aproximados];
+  atualizarMarcadoresMapa(mapaBairros,marcadoresMapa,dadosMapaAtuais,true);
+  if(mapaBairrosAmpliado&&document.getElementById('modal-mapa-bairros').classList.contains('open')){
+    mapaBairrosAmpliado.invalidateSize();
+    atualizarMarcadoresMapa(mapaBairrosAmpliado,marcadoresMapaAmpliado,dadosMapaAtuais,true);
   }
-  if(idAtual!==atualizacaoMapaId)return;
-  desenharMapa(false);
-  atualizarStatus();
 }
 function atualizarGraficos(imoveis) {
   const total = imoveis.length;
