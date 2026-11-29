@@ -103,6 +103,10 @@ public class CaixaCsvService {
         int colunaLatitude = -1;
         int colunaLongitude = -1;
         int colunaGeoStatus = -1;
+        int colunaRefLatitude = -1;
+        int colunaRefLongitude = -1;
+        int colunaRefNivel = -1;
+        int colunaRefNome = -1;
 
         for (int i = 0; i < registros.size(); i++) {
             List<String> registro = registros.get(i);
@@ -122,6 +126,10 @@ public class CaixaCsvService {
             int latitude = indiceColuna(registro, "Latitude");
             int longitude = indiceColuna(registro, "Longitude");
             int geoStatus = indiceColuna(registro, "GEO_STATUS");
+            int refLatitude = indiceColuna(registro, "REF_LATITUDE");
+            int refLongitude = indiceColuna(registro, "REF_LONGITUDE");
+            int refNivel = indiceColuna(registro, "REF_NIVEL");
+            int refNome = indiceColuna(registro, "REF_NOME");
             if (uf >= 0 && cidade >= 0 && imovel >= 0 && preco >= 0
                     && desconto >= 0 && modalidade >= 0) {
                 indiceCabecalho = i;
@@ -140,6 +148,10 @@ public class CaixaCsvService {
                 colunaLatitude = latitude;
                 colunaLongitude = longitude;
                 colunaGeoStatus = geoStatus;
+                colunaRefLatitude = refLatitude;
+                colunaRefLongitude = refLongitude;
+                colunaRefNivel = refNivel;
+                colunaRefNome = refNome;
                 break;
             }
         }
@@ -153,7 +165,8 @@ public class CaixaCsvService {
         return new DadosCsv(registrosImutaveis, indiceCabecalho, colunaUf, colunaCidade,
                 colunaImovel, colunaPreco, colunaDesconto, colunaModalidade,
                 colunaBairro, colunaEndereco, colunaAvaliacao, colunaFinanciamento, colunaDescricao, colunaLink,
-                colunaLatitude, colunaLongitude, colunaGeoStatus, dataPublicacao);
+                colunaLatitude, colunaLongitude, colunaGeoStatus,
+                colunaRefLatitude, colunaRefLongitude, colunaRefNivel, colunaRefNome, dataPublicacao);
     }
 
     /**
@@ -383,7 +396,11 @@ public class CaixaCsvService {
                     obterColuna(colunas, dados.colunaEndereco),
                     parseCoordenada(obterColuna(colunas, dados.colunaLatitude)),
                     parseCoordenada(obterColuna(colunas, dados.colunaLongitude)),
-                    obterColuna(colunas, dados.colunaGeoStatus)
+                    obterColuna(colunas, dados.colunaGeoStatus),
+                    parseCoordenada(obterColuna(colunas, dados.colunaRefLatitude)),
+                    parseCoordenada(obterColuna(colunas, dados.colunaRefLongitude)),
+                    obterColuna(colunas, dados.colunaRefNivel),
+                    obterColuna(colunas, dados.colunaRefNome)
             ));
         }
 
@@ -518,5 +535,7 @@ public class CaixaCsvService {
                             int colunaBairro, int colunaEndereco, int colunaAvaliacao, int colunaFinanciamento,
                             int colunaDescricao, int colunaLink,
                             int colunaLatitude, int colunaLongitude, int colunaGeoStatus,
+                            int colunaRefLatitude, int colunaRefLongitude,
+                            int colunaRefNivel, int colunaRefNome,
                             String dataPublicacao) {}
 }
