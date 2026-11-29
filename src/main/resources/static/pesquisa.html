@@ -393,6 +393,24 @@ function limparFaixas() {
 
 let mapaBairros=null, mapaBairrosAmpliado=null, marcadoresMapa=[], marcadoresMapaAmpliado=[];
 let dadosMapaAtuais=[];
+let marcadorFallbackLondrina=null, marcadorFallbackLondrinaAmpliado=null;
+let quantidadeFallbackLondrina=0;
+function atualizarMarcadorFallbackLondrina(){
+  [marcadorFallbackLondrina,marcadorFallbackLondrinaAmpliado].forEach(m=>m?.remove());
+  marcadorFallbackLondrina=null;
+  marcadorFallbackLondrinaAmpliado=null;
+  if(!quantidadeFallbackLondrina)return;
+  const criarMarcador=mapa=>L.marker([-23.3103,-51.1628],{
+    icon:L.divIcon({
+      className:'findup-cluster-icon approximate',
+      html:'<span style="background:#d99a00;color:#332300;text-shadow:none">'+quantidadeFallbackLondrina+'</span>',
+      iconSize:[44,44],iconAnchor:[22,22]
+    }),
+    title:quantidadeFallbackLondrina+' imóveis sem localização precisa'
+  }).addTo(mapa).bindPopup('<strong>'+quantidadeFallbackLondrina+' imóveis</strong><br><strong style="color:#9a6800">Endereço preciso não localizado</strong><br>Posição aproximada: centro de referência da cidade (Centro de Londrina).');
+  if(mapaBairros)marcadorFallbackLondrina=criarMarcador(mapaBairros);
+  if(mapaBairrosAmpliado)marcadorFallbackLondrinaAmpliado=criarMarcador(mapaBairrosAmpliado);
+}
 function criarMapa(elemento, ampliado=false){
   if(!window.L || !elemento) return null;
   const mapa=L.map(elemento,{scrollWheelZoom:ampliado}).setView([-15.78,-47.93],5);
@@ -414,7 +432,7 @@ function inicializarMapas(){
 function abrirModalMapa(){
   const modal=document.getElementById('modal-mapa-bairros');modal.classList.add('open');
   if(!mapaBairrosAmpliado) mapaBairrosAmpliado=criarMapa(document.getElementById('mapa-bairros-ampliado'),true);
-  setTimeout(()=>{mapaBairrosAmpliado?.invalidateSize();atualizarMarcadoresMapa(mapaBairrosAmpliado,marcadoresMapaAmpliado,dadosMapaAtuais,true);},80);
+  setTimeout(()=>{mapaBairrosAmpliado?.invalidateSize();atualizarMarcadoresMapa(mapaBairrosAmpliado,marcadoresMapaAmpliado,dadosMapaAtuais,true);atualizarMarcadorFallbackLondrina();},80);
 }
 function fecharModalMapa(){document.getElementById('modal-mapa-bairros').classList.remove('open');}
 function agruparPontosPorProximidade(mapa,dados){
@@ -586,7 +604,9 @@ function atualizarMapaImoveisPesquisa(imoveis){
     }));
   }else{painelEnderecos.hidden=true;listaEnderecos.replaceChildren();}
   dadosMapaAtuais=[...localizados,...aproximados];
+  quantidadeFallbackLondrina=cidadeNormalizada==='LONDRINA'?semReferenciaOriginal:0;
   atualizarMarcadoresMapa(mapaBairros,marcadoresMapa,dadosMapaAtuais,true);
+  atualizarMarcadorFallbackLondrina();
   if(mapaBairrosAmpliado&&document.getElementById('modal-mapa-bairros').classList.contains('open')){
     mapaBairrosAmpliado.invalidateSize();
     atualizarMarcadoresMapa(mapaBairrosAmpliado,marcadoresMapaAmpliado,dadosMapaAtuais,true);
