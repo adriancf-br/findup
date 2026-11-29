@@ -604,7 +604,8 @@ function atualizarMapaImoveisPesquisa(imoveis){
     }));
   }else{painelEnderecos.hidden=true;listaEnderecos.replaceChildren();}
   dadosMapaAtuais=[...localizados,...aproximados];
-  quantidadeFallbackLondrina=cidadeNormalizada==='LONDRINA'?semReferenciaOriginal:0;
+  // Contagem independente: todos os imóveis sem coordenada exata, sem depender dos grupos de referência.
+  quantidadeFallbackLondrina=cidadeNormalizada==='LONDRINA'?(imoveis.length-comCoordenadas.length):0;
   atualizarMarcadoresMapa(mapaBairros,marcadoresMapa,dadosMapaAtuais,true);
   atualizarMarcadorFallbackLondrina();
   if(mapaBairrosAmpliado&&document.getElementById('modal-mapa-bairros').classList.contains('open')){
