@@ -557,8 +557,8 @@ async function atualizarMapaImoveisPesquisa(imoveis){
   const aproximados=[...aproximadosPorReferencia.values()];
   const todosPontos=[...localizados,...aproximados];
   if(!mapaBairros){area.innerHTML='<div class="chart-empty">Mapa indisponível</div>';return;}
-  atualizarMarcadoresMapa(mapaBairros,marcadoresMapa,todosPontos,true);
   dadosMapaAtuais=todosPontos;
+  atualizarMarcadoresMapa(mapaBairros,marcadoresMapa,todosPontos,true);
   const totalExatos=comCoordenadas.length;
   const totalAproximados=semCoordenadas.length-semCoordenadas.filter(i=>{
     const bairro=(i.bairro||'').trim().toLocaleLowerCase('pt-BR')||'__sem_bairro__';
