@@ -548,33 +548,12 @@ function atualizarMapaImoveisPesquisa(imoveis){
     grupo.quantidade++;
     grupo.imoveis.push(imovel);
   });
-  // Para Londrina, imóveis sem coordenadas exatas nem referência de bairro/cidade
-  // são exibidos no centro da cidade, sempre identificados como aproximados.
-  const semReferenciaOriginal=semReferencia.length;
-  const cidadeNormalizada=String(cidadeSelect.value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').trim().toUpperCase();
-  if(semReferencia.length&&cidadeNormalizada==='LONDRINA'){
-    const latitudeCentro=-23.3103;
-    const longitudeCentro=-51.1628;
-    const chaveCentro=[latitudeCentro.toFixed(5),longitudeCentro.toFixed(5),'CIDADE','Centro de Londrina'].join('|');
-    if(!aproximadosPorReferencia.has(chaveCentro)){
-      aproximadosPorReferencia.set(chaveCentro,{
-        latitude:latitudeCentro,longitude:longitudeCentro,quantidade:0,imoveis:[],pontos:[],
-        tipoLocalizacao:'APROXIMADO',nivel:'CIDADE',referencia:'Centro de Londrina'
-      });
-    }
-    const grupoCentro=aproximadosPorReferencia.get(chaveCentro);
-    semReferencia.forEach(imovel=>{
-      grupoCentro.quantidade++;
-      grupoCentro.imoveis.push(imovel);
-    });
-    semReferencia.length=0;
-  }
   const aproximados=[...aproximadosPorReferencia.values()];
   const imoveisAproximados=aproximados.reduce((total,grupo)=>total+grupo.quantidade,0);
   hint.textContent=comCoordenadas.length+' exatos · '+imoveisAproximados+' aproximados · '+semReferencia.length+' sem referência';
-  hint.title='Azul: coordenada precisa do CSV. Amarelo: referência do bairro/cidade ou, quando ausente em Londrina, centro da cidade. A posição aproximada não representa o endereço do imóvel.';
+  hint.title='Azul: coordenada precisa do CSV. Amarelo: referência geográfica de bairro/cidade. Imóveis sem referência não são posicionados no mapa.';
   const statusAmpliado=document.getElementById('mapa-status-ampliado');
-  statusAmpliado.textContent=comCoordenadas.length+' imóveis com coordenada precisa; '+imoveisAproximados+' representados por referência aproximada; '+semReferencia.length+' sem referência geográfica. '+(semReferenciaOriginal?'Antes do fallback, '+semReferenciaOriginal+' imóvel(is) sem referência foram posicionados no centro de Londrina.':'');
+  statusAmpliado.textContent=comCoordenadas.length+' imóveis com coordenada precisa; '+imoveisAproximados+' representados por referência aproximada; '+semReferencia.length+' sem referência geográfica e não posicionados no mapa.';
   const painelEnderecos=document.getElementById('mapa-enderecos-nao-localizados');
   const listaEnderecos=painelEnderecos.querySelector('.map-errors-list');
   const enderecosNaoLocalizados=semReferencia.map(i=>(i.endereco||'').trim()).filter(Boolean);
