@@ -404,7 +404,85 @@ public class CaixaCsvService {
             ));
         }
 
-        return List.copyOf(imoveis);
+        return aplicarReferenciasGeograficas(imoveis);
+    }
+
+    /**
+     * Cria pontos de referência dentro do próprio FindUp usando os imóveis
+     * da cidade que já possuem coordenadas precisas no CSV sincronizado.
+     * Prioridade: centroide dos imóveis localizados no mesmo bairro; na falta
+     * deles, centroide dos imóveis localizados na cidade.
+     */
+    private static List<ImovelCaixaDTO> aplicarReferenciasGeograficas(List<ImovelCaixaDTO> imoveis) {
+        Map<String, AcumuladorCoordenadas> porBairro = new LinkedHashMap<>();
+        AcumuladorCoordenadas cidade = new AcumuladorCoordenadas();
+
+        for (ImovelCaixaDTO imovel : imoveis) {
+            if (imovel.latitude() == null || imovel.longitude() == null
+                    || !"LOCALIZADO".equalsIgnoreCase(imovel.geoStatus())) {
+                continue;
+            }
+            cidade.adicionar(imovel.latitude(), imovel.longitude());
+            String bairro = normalizarBairro(imovel.bairro());
+            if (!bairro.isBlank()) {
+                porBairro.computeIfAbsent(bairro, chave -> new AcumuladorCoordenadas())
+                        .adicionar(imovel.latitude(), imovel.longitude());
+            }
+        }
+
+        List<ImovelCaixaDTO> resultado = new ArrayList<>(imoveis.size());
+        for (ImovelCaixaDTO imovel : imoveis) {
+            boolean temCoordenadaExata = imovel.latitude() != null && imovel.longitude() != null
+                    && "LOCALIZADO".equalsIgnoreCase(imovel.geoStatus());
+            boolean jaTemReferencia = imovel.refLatitude() != null && imovel.refLongitude() != null;
+            if (temCoordenadaExata || jaTemReferencia) {
+                resultado.add(imovel);
+                continue;
+            }
+
+            String bairro = normalizarBairro(imovel.bairro());
+            AcumuladorCoordenadas referenciaBairro = bairro.isBlank() ? null : porBairro.get(bairro);
+            if (referenciaBairro != null && referenciaBairro.quantidade > 0) {
+                resultado.add(comReferencia(imovel, referenciaBairro, "BAIRRO", imovel.bairro()));
+            } else if (cidade.quantidade > 0) {
+                resultado.add(comReferencia(imovel, cidade, "CIDADE", "Centro da cidade"));
+            } else {
+                resultado.add(imovel);
+            }
+        }
+        return List.copyOf(resultado);
+    }
+
+    private static ImovelCaixaDTO comReferencia(ImovelCaixaDTO imovel,
+                                                 AcumuladorCoordenadas referencia,
+                                                 String nivel, String nome) {
+        return new ImovelCaixaDTO(
+                imovel.bairro(), imovel.preco(), imovel.valorAvaliacao(), imovel.desconto(),
+                imovel.financiamento(), imovel.quartos(), imovel.vagas(), imovel.areaPrivativa(),
+                imovel.linkAcesso(), imovel.modalidade(), imovel.tipoImovel(), imovel.endereco(),
+                imovel.latitude(), imovel.longitude(), imovel.geoStatus(),
+                referencia.latitudeMedia(), referencia.longitudeMedia(), nivel, nome
+        );
+    }
+
+
+    private static String normalizarBairro(String bairro) {
+        if (bairro == null) return "";
+        return java.text.Normalizer.normalize(bairro.trim(), java.text.Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "").toUpperCase(Locale.ROOT);
+    }
+
+    private static final class AcumuladorCoordenadas {
+        private double somaLatitude;
+        private double somaLongitude;
+        private int quantidade;
+        private void adicionar(double latitude, double longitude) {
+            somaLatitude += latitude;
+            somaLongitude += longitude;
+            quantidade++;
+        }
+        private double latitudeMedia() { return somaLatitude / quantidade; }
+        private double longitudeMedia() { return somaLongitude / quantidade; }
     }
 
     private static Double parseCoordenada(String valor) {
