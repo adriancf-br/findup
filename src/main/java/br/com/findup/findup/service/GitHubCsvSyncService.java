@@ -27,7 +27,7 @@ public class GitHubCsvSyncService {
             LoggerFactory.getLogger(GitHubCsvSyncService.class);
 
     private static final Pattern CSV_HISTORICO = Pattern.compile(
-            "Lista_imoveis_geral_\\d{8}_\\d{6}(?:_\\d+)?\\.csv",
+            "Lista_imoveis_geral_\\d{8}_\\d{6}(?:_\\d+)?_enriquecido\\.csv",
             Pattern.CASE_INSENSITIVE
     );
 
@@ -44,13 +44,13 @@ public class GitHubCsvSyncService {
     @Value("${findup.github.repository:monitor-caixa}")
     private String repository;
 
-    @Value("${findup.github.branch:main}")
+    @Value("${findup.github.branch:feature/coordenadas-londrina}")
     private String branch;
 
-    @Value("${findup.github.directory:dados/historico}")
+    @Value("${findup.github.directory:dados/enriquecido}")
     private String remoteDirectory;
 
-    @Value("${findup.github.cache-dir:dados/caixa/historico}")
+    @Value("${findup.github.cache-dir:dados/caixa/enriquecido}")
     private String cacheDirectory;
 
     @Value("${GITHUB_TOKEN:}")

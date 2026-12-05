@@ -30,7 +30,7 @@ import java.time.format.DateTimeFormatter;
 public class CaixaCsvService {
 
     private static final Pattern ARQUIVO_HISTORICO = Pattern.compile(
-            "Lista_imoveis_geral_(\\d{8})_(\\d{6})(?:_\\d+)?\\.csv",
+            "Lista_imoveis_geral_(\\d{8})_(\\d{6})(?:_\\d+)?_enriquecido\\.csv",
             Pattern.CASE_INSENSITIVE
     );
     private static final Charset CAIXA_CHARSET = Charset.forName("windows-1252");
@@ -51,7 +51,7 @@ public class CaixaCsvService {
     private static final Pattern VAGAS = Pattern.compile("(\\d+)\\s*vaga\\(s\\)\\s+de\\s+garagem", Pattern.CASE_INSENSITIVE);
     private static final Pattern AREA_PRIVATIVA = Pattern.compile("([\\d.,]+)\\s+de\\s+área\\s+privativa", Pattern.CASE_INSENSITIVE);
 
-    @Value("${findup.caixa.historico-dir:../monitor-caixa/dados/historico}")
+    @Value("${findup.caixa.historico-dir:../monitor-caixa/dados/enriquecido}")
     private String diretorioHistorico;
 
     /** Dados carregados uma única vez e reutilizados pelas consultas. */
@@ -100,6 +100,13 @@ public class CaixaCsvService {
         int colunaFinanciamento = -1;
         int colunaDescricao = -1;
         int colunaLink = -1;
+        int colunaLatitude = -1;
+        int colunaLongitude = -1;
+        int colunaGeoStatus = -1;
+        int colunaRefLatitude = -1;
+        int colunaRefLongitude = -1;
+        int colunaRefNivel = -1;
+        int colunaRefNome = -1;
 
         for (int i = 0; i < registros.size(); i++) {
             List<String> registro = registros.get(i);
@@ -116,6 +123,13 @@ public class CaixaCsvService {
             int financiamento = indiceColuna(registro, COLUNA_FINANCIAMENTO);
             int descricao = indiceColuna(registro, COLUNA_DESCRICAO);
             int link = indiceColuna(registro, COLUNA_LINK);
+            int latitude = indiceColuna(registro, "Latitude");
+            int longitude = indiceColuna(registro, "Longitude");
+            int geoStatus = indiceColuna(registro, "GEO_STATUS");
+            int refLatitude = indiceColuna(registro, "REF_LATITUDE");
+            int refLongitude = indiceColuna(registro, "REF_LONGITUDE");
+            int refNivel = indiceColuna(registro, "REF_NIVEL");
+            int refNome = indiceColuna(registro, "REF_NOME");
             if (uf >= 0 && cidade >= 0 && imovel >= 0 && preco >= 0
                     && desconto >= 0 && modalidade >= 0) {
                 indiceCabecalho = i;
@@ -131,6 +145,13 @@ public class CaixaCsvService {
                 colunaFinanciamento = financiamento;
                 colunaDescricao = descricao;
                 colunaLink = link;
+                colunaLatitude = latitude;
+                colunaLongitude = longitude;
+                colunaGeoStatus = geoStatus;
+                colunaRefLatitude = refLatitude;
+                colunaRefLongitude = refLongitude;
+                colunaRefNivel = refNivel;
+                colunaRefNome = refNome;
                 break;
             }
         }
@@ -144,7 +165,8 @@ public class CaixaCsvService {
         return new DadosCsv(registrosImutaveis, indiceCabecalho, colunaUf, colunaCidade,
                 colunaImovel, colunaPreco, colunaDesconto, colunaModalidade,
                 colunaBairro, colunaEndereco, colunaAvaliacao, colunaFinanciamento, colunaDescricao, colunaLink,
-                dataPublicacao);
+                colunaLatitude, colunaLongitude, colunaGeoStatus,
+                colunaRefLatitude, colunaRefLongitude, colunaRefNivel, colunaRefNome, dataPublicacao);
     }
 
     /**
@@ -371,11 +393,103 @@ public class CaixaCsvService {
                     obterColuna(colunas, dados.colunaLink),
                     obterColuna(colunas, dados.colunaModalidade),
                     extrairTipoImovel(descricao),
-                    obterColuna(colunas, dados.colunaEndereco)
+                    obterColuna(colunas, dados.colunaEndereco),
+                    parseCoordenada(obterColuna(colunas, dados.colunaLatitude)),
+                    parseCoordenada(obterColuna(colunas, dados.colunaLongitude)),
+                    obterColuna(colunas, dados.colunaGeoStatus),
+                    parseCoordenada(obterColuna(colunas, dados.colunaRefLatitude)),
+                    parseCoordenada(obterColuna(colunas, dados.colunaRefLongitude)),
+                    obterColuna(colunas, dados.colunaRefNivel),
+                    obterColuna(colunas, dados.colunaRefNome)
             ));
         }
 
-        return List.copyOf(imoveis);
+        return aplicarReferenciasGeograficas(imoveis);
+    }
+
+    /**
+     * Cria pontos de referência dentro do próprio FindUp usando os imóveis
+     * da cidade que já possuem coordenadas precisas no CSV sincronizado.
+     * Prioridade: centroide dos imóveis localizados no mesmo bairro; na falta
+     * deles, centroide dos imóveis localizados na cidade.
+     */
+    private static List<ImovelCaixaDTO> aplicarReferenciasGeograficas(List<ImovelCaixaDTO> imoveis) {
+        Map<String, AcumuladorCoordenadas> porBairro = new LinkedHashMap<>();
+        AcumuladorCoordenadas cidade = new AcumuladorCoordenadas();
+
+        for (ImovelCaixaDTO imovel : imoveis) {
+            if (imovel.latitude() == null || imovel.longitude() == null
+                    || !"LOCALIZADO".equalsIgnoreCase(imovel.geoStatus())) {
+                continue;
+            }
+            cidade.adicionar(imovel.latitude(), imovel.longitude());
+            String bairro = normalizarBairro(imovel.bairro());
+            if (!bairro.isBlank()) {
+                porBairro.computeIfAbsent(bairro, chave -> new AcumuladorCoordenadas())
+                        .adicionar(imovel.latitude(), imovel.longitude());
+            }
+        }
+
+        List<ImovelCaixaDTO> resultado = new ArrayList<>(imoveis.size());
+        for (ImovelCaixaDTO imovel : imoveis) {
+            boolean temCoordenadaExata = imovel.latitude() != null && imovel.longitude() != null
+                    && "LOCALIZADO".equalsIgnoreCase(imovel.geoStatus());
+            boolean jaTemReferencia = imovel.refLatitude() != null && imovel.refLongitude() != null;
+            if (temCoordenadaExata || jaTemReferencia) {
+                resultado.add(imovel);
+                continue;
+            }
+
+            String bairro = normalizarBairro(imovel.bairro());
+            AcumuladorCoordenadas referenciaBairro = bairro.isBlank() ? null : porBairro.get(bairro);
+            if (referenciaBairro != null && referenciaBairro.quantidade > 0) {
+                resultado.add(comReferencia(imovel, referenciaBairro, "BAIRRO", imovel.bairro()));
+            } else if (cidade.quantidade > 0) {
+                resultado.add(comReferencia(imovel, cidade, "CIDADE", "Centro da cidade"));
+            } else {
+                resultado.add(imovel);
+            }
+        }
+        return List.copyOf(resultado);
+    }
+
+    private static ImovelCaixaDTO comReferencia(ImovelCaixaDTO imovel,
+                                                 AcumuladorCoordenadas referencia,
+                                                 String nivel, String nome) {
+        return new ImovelCaixaDTO(
+                imovel.bairro(), imovel.preco(), imovel.valorAvaliacao(), imovel.desconto(),
+                imovel.financiamento(), imovel.quartos(), imovel.vagas(), imovel.areaPrivativa(),
+                imovel.linkAcesso(), imovel.modalidade(), imovel.tipoImovel(), imovel.endereco(),
+                imovel.latitude(), imovel.longitude(), imovel.geoStatus(),
+                referencia.latitudeMedia(), referencia.longitudeMedia(), nivel, nome
+        );
+    }
+
+
+    private static String normalizarBairro(String bairro) {
+        if (bairro == null) return "";
+        return java.text.Normalizer.normalize(bairro.trim(), java.text.Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "").toUpperCase(Locale.ROOT);
+    }
+
+    private static final class AcumuladorCoordenadas {
+        private double somaLatitude;
+        private double somaLongitude;
+        private int quantidade;
+        private void adicionar(double latitude, double longitude) {
+            somaLatitude += latitude;
+            somaLongitude += longitude;
+            quantidade++;
+        }
+        private double latitudeMedia() { return somaLatitude / quantidade; }
+        private double longitudeMedia() { return somaLongitude / quantidade; }
+    }
+
+    private static Double parseCoordenada(String valor) {
+        String texto = limpar(valor);
+        if (texto.isBlank()) return null;
+        try { return Double.valueOf(texto); }
+        catch (NumberFormatException e) { return null; }
     }
 
     private static String obterColuna(List<String> colunas, int indice) {
@@ -497,5 +611,9 @@ public class CaixaCsvService {
                             int colunaUf, int colunaCidade, int colunaImovel,
                             int colunaPreco, int colunaDesconto, int colunaModalidade,
                             int colunaBairro, int colunaEndereco, int colunaAvaliacao, int colunaFinanciamento,
-                            int colunaDescricao, int colunaLink, String dataPublicacao) {}
+                            int colunaDescricao, int colunaLink,
+                            int colunaLatitude, int colunaLongitude, int colunaGeoStatus,
+                            int colunaRefLatitude, int colunaRefLongitude,
+                            int colunaRefNivel, int colunaRefNome,
+                            String dataPublicacao) {}
 }
