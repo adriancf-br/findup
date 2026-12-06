@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Conheça o FindUp, plataforma de inteligência imobiliária para pesquisa e análise de oportunidades em imóveis da Caixa.">
+<title>Sobre o FindUp | Inteligência Imobiliária</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2212%22 fill=%22%23062b55%22/%3E%3Cpath d=%22M7 29 32 7l25 22H46L32 17 18 30v25H7z%22 fill=%22white%22/%3E%3Cpath d=%22M23 51V39l6-3v15zm9 0V32l6-3v22zm9 0V25l6-3v29z%22 fill=%22%2300d8e9%22/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light;--navy:#062b55;--navy2:#073c72;--blue:#0879df;--cyan:#00cce5;--ink:#10294b;--muted:#60758f;--line:#dbe8f6;--surface:#fff;--bg:#f2f7fd}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#eaf4ff,#f7faff 58%,#e8f2ff);color:var(--ink);font-family:Inter,Arial,Helvetica,sans-serif;line-height:1.6}
+.topbar{min-height:76px;padding:9px clamp(16px,3vw,42px);display:flex;align-items:center;gap:22px;background:linear-gradient(105deg,var(--navy),var(--navy2) 70%,#07558c);box-shadow:0 4px 16px #062b5530}
+.brand{display:flex;align-items:center;text-decoration:none}.brand svg{display:block;width:290px;height:64px;max-width:min(290px,55vw)}
+.header-actions{margin-left:auto;display:flex;align-items:center;gap:12px}.back{color:#fff;text-decoration:none;border:1px solid #8cc9ee;border-radius:9px;padding:8px 14px;font-weight:700}.back:hover{background:#ffffff20}
+.container{width:min(1120px,calc(100% - 36px));margin:0 auto}
+.hero{padding:76px 0 58px;color:#fff;background:radial-gradient(circle at 82% 20%,#0b75a5 0,transparent 34%),linear-gradient(115deg,#062b55,#07477e 72%,#0879a6)}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;color:#9defff;font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+.hero h1{max-width:760px;margin:18px 0 14px;font-size:clamp(36px,6vw,60px);line-height:1.08;letter-spacing:-1.8px}
+.hero p{max-width:720px;margin:0;color:#d8eaff;font-size:19px}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}.primary,.secondary{display:inline-flex;align-items:center;justify-content:center;padding:12px 19px;border-radius:10px;text-decoration:none;font-weight:800}.primary{background:linear-gradient(90deg,#08cce3,#0879df);color:#fff}.secondary{border:1px solid #8cc9ee;color:#fff}
+main{padding:52px 0 66px}.section-heading{max-width:760px;margin-bottom:25px}.section-heading .kicker{color:var(--blue);font-size:12px;font-weight:800;letter-spacing:1.8px;text-transform:uppercase}.section-heading h2{margin:7px 0 8px;font-size:clamp(25px,3vw,35px);line-height:1.2;letter-spacing:-.7px}.section-heading p{margin:0;color:var(--muted);font-size:16px}
+.intro{display:grid;grid-template-columns:1.25fr .75fr;gap:26px;align-items:stretch;margin-bottom:58px}.intro-copy,.principle,.feature,.step,.tech,.status{background:var(--surface);border:1px solid var(--line);border-radius:17px;box-shadow:0 5px 16px #1c5c9410;padding:25px}.intro-copy p{margin:0 0 13px;color:#405a77}.intro-copy p:last-child{margin-bottom:0}.principle{display:flex;flex-direction:column;justify-content:center;background:linear-gradient(145deg,#062b55,#07558c);color:#fff}.principle .mark{font-size:32px;color:#5be4f1}.principle h3{margin:8px 0;font-size:22px}.principle p{margin:0;color:#d8eaff}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-bottom:58px}.feature{padding:21px}.feature .icon{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:#e8f5ff;color:var(--blue);font-size:22px;font-weight:800}.feature h3{margin:14px 0 6px;font-size:17px}.feature p{margin:0;color:var(--muted);font-size:14px}
+.workflow{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:58px}.step{padding:20px}.step-number{display:inline-grid;place-items:center;width:31px;height:31px;border-radius:9px;background:#e5f5fb;color:#0879a6;font-weight:900}.step h3{margin:12px 0 5px;font-size:16px}.step p{margin:0;color:var(--muted);font-size:14px}
+.tech-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-bottom:58px}.tech h3{margin:0 0 8px}.tech p{margin:0;color:var(--muted)}.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.tag{padding:6px 10px;border-radius:7px;background:#edf5ff;color:#245477;font-size:12px;font-weight:800}
+.status{display:grid;grid-template-columns:1fr 1fr;gap:18px}.status h3{margin:0 0 7px}.status p{margin:0;color:var(--muted);font-size:14px}.status .available{border-left:3px solid #16a6a0;padding-left:15px}.status .evolving{border-left:3px solid #d6a13c;padding-left:15px}
+.disclaimer{margin-top:22px;padding:16px 18px;border:1px solid #c8dced;border-radius:12px;background:#edf5fb;color:#526b84;font-size:13px}
+footer{border-top:1px solid var(--line);background:#fff;padding:18px 0;color:var(--muted);font-size:12px}.footer-inner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.version{font-weight:700;color:#315273}
+@media(max-width:760px){.hero{padding:54px 0 45px}.intro{grid-template-columns:1fr}.features{grid-template-columns:1fr 1fr}.workflow{grid-template-columns:1fr 1fr}.tech-grid,.status{grid-template-columns:1fr}.topbar{min-height:64px}.brand svg{height:52px;width:245px}}
+@media(max-width:480px){.container{width:min(100% - 26px,1120px)}.features,.workflow{grid-template-columns:1fr}.header-actions .back{padding:7px 9px;font-size:12px}.hero p{font-size:16px}main{padding:38px 0 48px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/pesquisa" aria-label="FindUp — voltar à pesquisa">
+    <svg viewBox="0 0 620 150" role="img" aria-label="FindUp — Inteligência Imobiliária" xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id="fu-cyan" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#0784e9"/><stop offset="1" stop-color="#00d8e9"/></linearGradient></defs>
+      <g transform="translate(5 8)"><path d="M4 65 65 9l61 56H98L65 35 31 66v55H4z" fill="#fff"/><path d="M40 119V88l15-7v38zm22 0V72l15-7v54zm22 0V55l15-7v71z" fill="url(#fu-cyan)"/><path d="M7 125Q83 151 132 49l-22 13 2-28" fill="none" stroke="url(#fu-cyan)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g>
+      <path d="M158 18V132" stroke="#00cce5" stroke-width="2"/><text x="184" y="91" font-family="Arial,Helvetica,sans-serif" font-size="76" font-weight="800" letter-spacing="-4" fill="#fff">Find<tspan fill="#00d8e9">Up</tspan></text><text x="188" y="122" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="600" letter-spacing="3.1" fill="#fff">INTELIGÊNCIA IMOBILIÁRIA</text>
+    </svg>
+  </a>
+  <div class="header-actions"><a class="back" href="/pesquisa">← Voltar à pesquisa</a></div>
+</header>
+<section class="hero">
+  <div class="container">
+    <span class="eyebrow">Sobre a plataforma</span>
+    <h1>Inteligência para encontrar oportunidades imobiliárias.</h1>
+    <p>O FindUp reúne informações de imóveis anunciados pela Caixa em uma experiência de pesquisa e análise, ajudando o investidor a explorar dados, localização e características de cada oportunidade.</p>
+    <div class="hero-actions"><a class="primary" href="/pesquisa">Explorar imóveis</a><a class="secondary" href="https://github.com/adriancf-br/findup" target="_blank" rel="noopener noreferrer">Conhecer o projeto no GitHub</a></div>
+  </div>
+</section>
+<main class="container">
+  <section class="intro">
+    <div class="intro-copy">
+      <div class="section-heading"><span class="kicker">O que é o FindUp</span><h2>Dados imobiliários organizados para apoiar decisões.</h2></div>
+      <p>O FindUp é uma plataforma de inteligência imobiliária em desenvolvimento, focada na pesquisa e análise de imóveis disponibilizados pela Caixa Econômica Federal.</p>
+      <p>A proposta é facilitar a exploração das oportunidades por localização, modalidade de venda, tipo de imóvel, preço e demais características disponíveis nos dados de origem.</p>
+      <p>O sistema também trabalha na organização de referências geográficas e indicadores para tornar a leitura do conjunto de imóveis mais clara.</p>
+    </div>
+    <aside class="principle"><div class="mark">⌖</div><h3>Informação antes da decisão</h3><p>Centralizar dados, dar contexto à localização e oferecer instrumentos de pesquisa para uma avaliação mais consciente das oportunidades.</p></aside>
+  </section>
+  <section>
+    <div class="section-heading"><span class="kicker">Recursos da plataforma</span><h2>O que você encontra no FindUp</h2><p>Funcionalidades já presentes na experiência de pesquisa atual.</p></div>
+    <div class="features">
+      <article class="feature"><div class="icon">⌕</div><h3>Pesquisa de imóveis</h3><p>Consulte os imóveis disponíveis nos dados da Caixa e refine a busca por estado, cidade e características do imóvel.</p></article>
+      <article class="feature"><div class="icon">▤</div><h3>Filtros e organização</h3><p>Explore informações como modalidade, tipo, preço, avaliação, desconto, financiamento, quartos e área, conforme os dados disponíveis.</p></article>
+      <article class="feature"><div class="icon">◎</div><h3>Visualização em mapa</h3><p>Visualize os imóveis da pesquisa em um mapa, com agrupamentos por proximidade e referências geográficas disponíveis.</p></article>
+      <article class="feature"><div class="icon">⌖</div><h3>Referências de localização</h3><p>O mapa diferencia referências geográficas precisas de referências aproximadas, ajudando a interpretar a localização apresentada.</p></article>
+      <article class="feature"><div class="icon">▥</div><h3>Indicadores da pesquisa</h3><p>Consulte resumos e gráficos que ajudam a compreender a distribuição de preços e descontos dos imóveis filtrados.</p></article>
+      <article class="feature"><div class="icon">↻</div><h3>Dados atualizáveis</h3><p>A plataforma utiliza arquivos de dados atualizados pelo processo de monitoramento e integração do projeto.</p></article>
+    </div>
+  </section>
+  <section>
+    <div class="section-heading"><span class="kicker">Fluxo de informação</span><h2>Como os dados chegam à pesquisa</h2><p>Uma visão simplificada do processo que sustenta a plataforma.</p></div>
+    <div class="workflow">
+      <article class="step"><span class="step-number">1</span><h3>Coleta</h3><p>Obtenção dos dados públicos de imóveis disponibilizados pela Caixa.</p></article>
+      <article class="step"><span class="step-number">2</span><h3>Organização</h3><p>Leitura e padronização das informações para uso pela aplicação.</p></article>
+      <article class="step"><span class="step-number">3</span><h3>Enriquecimento</h3><p>Associação de referências geográficas e informações complementares quando disponíveis.</p></article>
+      <article class="step"><span class="step-number">4</span><h3>Consulta</h3><p>Apresentação dos imóveis, filtros, mapa e indicadores na interface FindUp.</p></article>
+    </div>
+  </section>
+  <section>
+    <div class="section-heading"><span class="kicker">Engenharia</span><h2>Tecnologia e desenvolvimento</h2><p>O FindUp é construído com tecnologias consolidadas e automações para integração de dados.</p></div>
+    <div class="tech-grid">
+      <article class="tech"><h3>Aplicação</h3><p>Backend Java com Spring Boot, persistência relacional e interface web para pesquisa e visualização.</p><div class="tags"><span class="tag">Java 21</span><span class="tag">Spring Boot</span><span class="tag">PostgreSQL</span><span class="tag">HTML / CSS / JavaScript</span></div></article>
+      <article class="tech"><h3>Coleta e automação</h3><p>Rotinas independentes de monitoramento e processamento dos arquivos de dados, integradas ao fluxo de desenvolvimento.</p><div class="tags"><span class="tag">Python</span><span class="tag">Playwright</span><span class="tag">GitHub Actions</span><span class="tag">Git / GitHub</span></div></article>
+    </div>
+  </section>
+  <section>
+    <div class="section-heading"><span class="kicker">Transparência</span><h2>Estado do projeto</h2></div>
+    <div class="status">
+      <div class="available"><h3>Disponível na versão atual</h3><p>Pesquisa de imóveis, filtros apresentados na tela de pesquisa, mapa dos resultados e indicadores associados à consulta.</p></div>
+      <div class="evolving"><h3>Projeto em evolução</h3><p>O FindUp continua em desenvolvimento. Novas funcionalidades e aprimoramentos são incorporados gradualmente; itens ainda não disponíveis não devem ser considerados recursos ativos.</p></div>
+    </div>
+    <div class="disclaimer">As informações exibidas pelo FindUp têm caráter informativo e dependem dos dados de origem e de sua atualização. A disponibilidade, as condições de venda e a situação de cada imóvel devem ser confirmadas diretamente nos canais oficiais da Caixa antes de qualquer decisão ou transação.</div>
+  </section>
+</main>
+<footer><div class="container footer-inner"><span>FindUp · Inteligência Imobiliária</span><span class="version" id="versao-aplicacao">Consultando versão…</span></div></footer>
+<script>
+(async function carregarVersao(){
+  const elemento=document.getElementById("versao-aplicacao");
+  try{
+    const resposta=await fetch("/api/versao",{credentials:"same-origin",cache:"no-store"});
+    if(!resposta.ok) throw new Error("HTTP "+resposta.status);
+    const dados=await resposta.json();
+    const data=dados.dataBuild&&dados.dataBuild!=="indisponível"?new Date(dados.dataBuild).toLocaleString("pt-BR"):"data indisponível";
+    const commit=dados.commit&&dados.commit!=="local"?" · "+dados.commit.substring(0,7):"";
+    elemento.textContent="Versão v"+dados.versao+" · Build "+data+commit;
+  }catch(erro){
+    elemento.textContent="Versão não disponível";
+    console.warn("Não foi possível consultar a versão do FindUp:",erro);
+  }
+})();
+</script>
+</body>
+</html>
