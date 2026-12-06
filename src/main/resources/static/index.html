@@ -95,9 +95,9 @@ body{margin:0;background:linear-gradient(145deg,#eaf4ff,#f7faff 58%,#e8f2ff);fon
 </style>
 </head>
 <body>
-<header class="top">
+<header class="topbar">
   <button class="hamb" id="botao-menu" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu-lateral">☰</button>
-  <div class="brand"><svg class="brand-logo" viewBox="0 0 620 150" role="img" aria-label="FindUp — Inteligência Imobiliária" xmlns="http://www.w3.org/2000/svg">
+  <div class="brand"><a class="brand-home" href="/" aria-label="Ir para a página inicial FindUp"><svg class="brand-logo" viewBox="0 0 620 150" role="img" aria-label="FindUp — Inteligência Imobiliária" xmlns="http://www.w3.org/2000/svg">
 <defs><linearGradient id="fu-cyan" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#0784e9"/><stop offset="1" stop-color="#00d8e9"/></linearGradient></defs>
 <g transform="translate(5 8)">
 <path d="M4 65 65 9l61 56H98L65 35 31 66v55H4z" fill="#fff"/>
@@ -107,8 +107,7 @@ body{margin:0;background:linear-gradient(145deg,#eaf4ff,#f7faff 58%,#e8f2ff);fon
 <path d="M158 18V132" stroke="#00cce5" stroke-width="2"/>
 <text x="184" y="91" font-family="Arial,Helvetica,sans-serif" font-size="76" font-weight="800" letter-spacing="-4" fill="#fff">Find<tspan fill="#00d8e9">Up</tspan></text>
 <text x="188" y="122" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="600" letter-spacing="3.1" fill="#fff">INTELIGÊNCIA IMOBILIÁRIA</text>
-</svg></div>
-  
+</svg></a></div>
   <a class="login-link" href="/oauth2/authorization/google">Entrar / Fazer login</a>
 </header>
 <div class="menu-overlay" id="menu-overlay" hidden></div>
@@ -448,4 +447,12 @@ document.addEventListener("keydown",evento=>{if(evento.key==="Escape")alterarMen
   .headline span{font-size:14px}
   .publication{position:static;margin:0;width:100%}
 }
+
+/* Cabeçalho padronizado com Pesquisa e Sobre */
+.topbar{min-height:76px;height:auto;padding:9px clamp(16px,3vw,42px);display:flex;align-items:center;gap:22px;background:linear-gradient(105deg,#062b55 0%,#073c72 70%,#07558c 100%);box-shadow:0 4px 16px #062b5530;position:relative;overflow:visible}
+.topbar .brand{display:flex;align-items:center;min-width:0;width:290px;padding-right:24px}
+.topbar .brand-home{display:inline-flex;align-items:center;text-decoration:none;cursor:pointer}
+.topbar .brand-home:focus-visible{outline:2px solid #00d8e9;outline-offset:4px;border-radius:4px}
+.topbar .login-link{margin-left:auto;border-color:#8cc9ee;border-radius:9px;background:#ffffff0a}
+@media(max-width:700px){.topbar{min-height:64px;flex-wrap:wrap;padding:10px 12px;gap:12px}.topbar .brand{width:min(290px,calc(100% - 60px));padding-right:0}.topbar .login-link{padding:7px 10px;font-size:12px}}
 </style>
