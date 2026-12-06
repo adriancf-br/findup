@@ -200,7 +200,7 @@ async function carregarIndicadores(){
     document.getElementById("venda-direta-online").textContent=numero(dados.vendaDiretaOnline);
   }catch(error){
     console.error("Não foi possível carregar os indicadores da Caixa:",error);
-    document.getElementById("data-publicacao").textContent="Falha ao atualizar indicadores";
+    document.getElementById("publicacao-aplicacao").textContent="Falha ao atualizar indicadores";
   }
 }
 
