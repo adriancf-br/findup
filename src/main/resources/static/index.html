@@ -40,7 +40,7 @@ body{margin:0;background:linear-gradient(145deg,#eaf4ff,#f7faff 58%,#e8f2ff);fon
 .region-layout{display:grid;grid-template-columns:42% 58%;gap:6px;align-items:center}.brazil-map{width:100%;height:190px}.region-list{display:flex;flex-direction:column;gap:9px}.region-item{display:grid;grid-template-columns:10px 1fr auto auto;gap:7px;align-items:center;font-size:11px;border-bottom:1px solid #edf2f7;padding-bottom:6px}.region-item b{font-size:11px}.region-item span:last-child{color:#647a93;min-width:40px;text-align:right}
 .type-layout{display:flex;align-items:center;gap:14px;padding-top:8px}.type-donut{width:166px;height:166px;border-radius:50%;background:conic-gradient(#0879df 0 55.2%,#18b96b 55.2% 94.6%,#ff941b 94.6% 98.6%,#8552e8 98.6% 100%);position:relative;display:grid;place-items:center;flex-shrink:0}.type-donut:after{content:"";position:absolute;inset:45px;border-radius:50%;background:#fff}.type-donut .donut-center{font-size:20px}.type-legend{display:flex;flex-direction:column;gap:13px;font-size:11px;flex:1}.type-legend .item{display:grid;grid-template-columns:10px 1fr auto;gap:7px;align-items:center}.type-legend b{white-space:nowrap}
 .search-panel{background:linear-gradient(145deg,#07518c,#062b59);color:white;border:0;box-shadow:0 7px 20px #073c7225}.search-heading{font-size:19px;line-height:1.2;font-weight:850;margin-bottom:16px}.search-heading span{color:#11d5e9}.search-panel label{display:block;font-size:12px;font-weight:700;margin:10px 0 6px;color:#e8f5ff}.search-panel select{width:100%;height:39px;border:1px solid #b7d2eb;border-radius:8px;padding:0 11px;background:#fff;color:#17395d;font-size:12px}.search-panel select:disabled{opacity:.7}.search-btn{width:100%;height:43px;border:0;border-radius:25px;margin-top:13px;background:linear-gradient(90deg,#08cce3,#00a9dc);color:#fff;font-size:14px;font-weight:850;cursor:pointer;box-shadow:0 3px 0 #007ba8}.search-btn:disabled{opacity:.5;cursor:not-allowed}.search-status{min-height:14px;font-size:10px;color:#c5eaff;margin-top:7px}
-.footnote{text-align:right;font-size:10px;color:#71849a;padding:8px 3px 0}
+
 @media(max-width:1100px){.kpis{grid-template-columns:repeat(2,1fr)}.charts{grid-template-columns:1fr 1fr}.charts .panel:last-child{grid-column:1/-1}.bottom{grid-template-columns:1fr 1fr}.search-panel{grid-column:1/-1}.top{flex-wrap:wrap}.brand{min-width:0}.publication{margin-left:auto}}
 @media(max-width:700px){.top{gap:12px;padding:14px 16px}.brand{border:0;padding:0;width:100%}.headline{width:100%;flex:auto}.publication{margin:0;width:100%}.kpis,.charts,.bottom{grid-template-columns:1fr}.charts .panel:last-child,.search-panel{grid-column:auto}.kpi{min-height:96px}.panel{min-height:auto}.price-layout{grid-template-columns:1fr 115px}.price-highlight .mini-donut{width:75px;height:75px}.discount-layout{grid-template-columns:1fr}.donut{width:160px;height:160px}.modality-layout{flex-wrap:wrap}.region-layout{grid-template-columns:38% 62%}.type-layout{justify-content:center}.footnote{text-align:left}}
 
@@ -65,6 +65,15 @@ body{margin:0;background:linear-gradient(145deg,#eaf4ff,#f7faff 58%,#e8f2ff);fon
 @media(max-width:1100px){.charts{grid-template-columns:1fr}.top{flex-wrap:wrap}.brand{min-width:0}.publication{margin-left:auto}}
 @media(max-width:700px){.top{gap:12px;padding:14px 16px}.brand{border:0;padding:0;width:100%}.headline{width:100%;flex:auto}.publication{margin:0;width:100%}.kpis{grid-template-columns:1fr}.charts{grid-template-columns:1fr}.panel{min-height:auto}.price-layout{grid-template-columns:1fr 115px}.price-highlight .mini-donut{width:75px;height:75px}.discount-layout{grid-template-columns:1fr}.donut{width:160px;height:160px}.modality-layout{flex-wrap:wrap}.region-layout{grid-template-columns:38% 62%}.type-layout{justify-content:center}.footnote{text-align:left}}
 .brand{min-width:0;width:290px;padding-right:24px}.brand-logo{display:block;width:100%;max-width:270px;height:auto}
+
+.app-footer{background:linear-gradient(105deg,#062b55 0%,#073c72 70%,#07558c 100%);color:#d8eaff;padding:14px clamp(16px,3vw,42px);font-size:12px;box-shadow:0 -3px 14px #062b5518}
+.app-footer-inner{max-width:1800px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px 22px;flex-wrap:wrap}
+.app-footer-brand{color:#fff;font-weight:800;letter-spacing:.2px}
+.app-footer-info{display:flex;align-items:center;justify-content:flex-end;gap:8px 18px;flex-wrap:wrap}
+.app-footer-info strong{color:#fff;font-weight:700}
+.app-footer-info span{white-space:nowrap}
+@media(max-width:650px){.app-footer-inner,.app-footer-info{justify-content:center;text-align:center}.app-footer-info{gap:6px 12px}}
+
 </style>
 </head>
 <body>
@@ -81,7 +90,7 @@ body{margin:0;background:linear-gradient(145deg,#eaf4ff,#f7faff 58%,#e8f2ff);fon
 <text x="188" y="122" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="600" letter-spacing="3.1" fill="#fff">INTELIGÊNCIA IMOBILIÁRIA</text>
 </svg></div>
   <div class="headline"><span>Panorama nacional de imóveis da Caixa</span></div>
-  <div class="publication"><small>Dados da última publicação da CEF</small><b id="data-publicacao">Carregando data de publicação...</b></div>
+  
 </header>
 <main class="wrap">
   <section class="kpis">
@@ -127,8 +136,18 @@ body{margin:0;background:linear-gradient(145deg,#eaf4ff,#f7faff 58%,#e8f2ff);fon
       <div id="chart-tipos" class="type-layout"></div>
     </article>
   </section>
-  <div class="footnote" id="dashboard-footnote">Fonte: última publicação nacional de imóveis da Caixa. Dados sujeitos a atualização pela CEF.</div>
+  
 </main>
+<footer class="app-footer" aria-label="Informações do FindUp">
+  <div class="app-footer-inner">
+    <span class="app-footer-brand">FindUp · Inteligência Imobiliária</span>
+    <div class="app-footer-info">
+      <span id="publicacao-aplicacao">Publicação CEF: consultando...</span>
+      <strong id="versao-aplicacao">Versão —</strong>
+      <span id="build-aplicacao">Build —</span>
+    </div>
+  </div>
+</footer>
 <script>
 const estadoSelect=document.getElementById("estado");
 const cidadeSelect=document.getElementById("cidade");
@@ -169,7 +188,7 @@ async function carregarIndicadores(){
     const dados=await response.json();
     const numero=v=>Number(v).toLocaleString("pt-BR");
     const percentual=Number(dados.percentualAte150Mil).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})+"%";
-    document.getElementById("data-publicacao").textContent="Publicação CEF: "+(dados.dataPublicacao || "Não informada");
+    document.getElementById("publicacao-aplicacao").textContent="Publicação CEF: "+(dados.dataPublicacao || "Não informada");
     document.getElementById("total-imoveis").textContent=numero(dados.totalImoveis);
     document.getElementById("total-estados").textContent=numero(dados.estados);
     document.getElementById("total-cidades").textContent=numero(dados.cidades);
@@ -314,6 +333,29 @@ document.getElementById("location-form").addEventListener("submit",event=>{
   const params=new URLSearchParams({estado:estadoSelect.value,cidade:cidadeSelect.value});
   window.location.href=`/pesquisa?${params.toString()}`;
 });
+
+async function carregarVersaoAplicacao(){
+  const versao=document.getElementById("versao-aplicacao");
+  const build=document.getElementById("build-aplicacao");
+  try{
+    const resposta=await fetch("/api/versao",{credentials:"same-origin",cache:"no-store"});
+    if(!resposta.ok)throw new Error("HTTP "+resposta.status);
+    const dados=await resposta.json();
+    versao.textContent="Versão v"+dados.versao;
+    const data=dados.dataBuild&&dados.dataBuild!=="indisponível"
+      ?new Date(dados.dataBuild).toLocaleString("pt-BR")
+      :"data indisponível";
+    const commit=dados.commit&&dados.commit!=="local"?" · "+dados.commit.substring(0,7):"";
+    build.textContent="Build "+data+commit;
+    build.title="Commit: "+(dados.commit||"não informado");
+  }catch(erro){
+    versao.textContent="Versão não disponível";
+    build.textContent="";
+    console.warn("Não foi possível consultar a versão do FindUp:",erro);
+  }
+}
+
+carregarVersaoAplicacao();
 </script>
 </body>
 </html>
