@@ -24,7 +24,15 @@ main{padding:52px 0 66px}.section-heading{max-width:760px;margin-bottom:25px}.se
 .workflow{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:58px}.step{padding:20px}.step-number{display:inline-grid;place-items:center;width:31px;height:31px;border-radius:9px;background:#e5f5fb;color:#0879a6;font-weight:900}.step h3{margin:12px 0 5px;font-size:16px}.step p{margin:0;color:var(--muted);font-size:14px}
 .tech-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-bottom:58px}.tech h3{margin:0 0 8px}.tech p{margin:0;color:var(--muted)}.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.tag{padding:6px 10px;border-radius:7px;background:#edf5ff;color:#245477;font-size:12px;font-weight:800}
 .status{display:grid;grid-template-columns:1fr 1fr;gap:18px}.status h3{margin:0 0 7px}.status p{margin:0;color:var(--muted);font-size:14px}.status .available{border-left:3px solid #16a6a0;padding-left:15px}.status .evolving{border-left:3px solid #d6a13c;padding-left:15px}
-footer{border-top:1px solid var(--line);background:#fff;padding:18px 0;color:var(--muted);font-size:12px}.footer-inner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.version{font-weight:700;color:#315273}
+
+.app-footer{background:linear-gradient(105deg,#062b55 0%,#073c72 70%,#07558c 100%);color:#d8eaff;padding:14px clamp(16px,3vw,42px);font-size:12px;box-shadow:0 -3px 14px #062b5518}
+.app-footer-inner{max-width:1800px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px 22px;flex-wrap:wrap}
+.app-footer-brand{color:#fff;font-weight:800;letter-spacing:.2px}
+.app-footer-info{display:flex;align-items:center;justify-content:flex-end;gap:8px 18px;flex-wrap:wrap}
+.app-footer-info strong{color:#fff;font-weight:700}
+.app-footer-info span{white-space:nowrap}
+@media(max-width:650px){.app-footer-inner,.app-footer-info{justify-content:center;text-align:center}.app-footer-info{gap:6px 12px}}
+
 @media(max-width:760px){.hero{padding:54px 0 45px}.intro{grid-template-columns:1fr}.features{grid-template-columns:1fr 1fr}.workflow{grid-template-columns:1fr 1fr}.tech-grid,.status{grid-template-columns:1fr}.topbar{min-height:64px}.brand svg{height:52px;width:245px}}
 @media(max-width:480px){.container{width:min(100% - 26px,1120px)}.features,.workflow{grid-template-columns:1fr}.header-actions .back{padding:7px 9px;font-size:12px}.hero p{font-size:16px}main{padding:38px 0 48px}}
 </style>
@@ -93,22 +101,37 @@ footer{border-top:1px solid var(--line);background:#fff;padding:18px 0;color:var
     </div>
   </section>
 </main>
-<footer><div class="container footer-inner"><span>FindUp · Inteligência Imobiliária</span><span class="version" id="versao-aplicacao">Consultando versão…</span></div></footer>
+<footer class="app-footer" aria-label="Informações do FindUp">
+  <div class="app-footer-inner">
+    <span class="app-footer-brand">FindUp · Inteligência Imobiliária</span>
+    <div class="app-footer-info">
+      <strong id="versao-aplicacao">Versão —</strong>
+      <span id="build-aplicacao">Build —</span>
+    </div>
+  </div>
+</footer>
 <script>
-(async function carregarVersao(){
-  const elemento=document.getElementById("versao-aplicacao");
+async function carregarVersaoAplicacao(){
+  const versao=document.getElementById("versao-aplicacao");
+  const build=document.getElementById("build-aplicacao");
   try{
     const resposta=await fetch("/api/versao",{credentials:"same-origin",cache:"no-store"});
-    if(!resposta.ok) throw new Error("HTTP "+resposta.status);
+    if(!resposta.ok)throw new Error("HTTP "+resposta.status);
     const dados=await resposta.json();
-    const data=dados.dataBuild&&dados.dataBuild!=="indisponível"?new Date(dados.dataBuild).toLocaleString("pt-BR"):"data indisponível";
+    versao.textContent="Versão v"+dados.versao;
+    const data=dados.dataBuild&&dados.dataBuild!=="indisponível"
+      ?new Date(dados.dataBuild).toLocaleString("pt-BR")
+      :"data indisponível";
     const commit=dados.commit&&dados.commit!=="local"?" · "+dados.commit.substring(0,7):"";
-    elemento.textContent="Versão v"+dados.versao+" · Build "+data+commit;
+    build.textContent="Build "+data+commit;
+    build.title="Commit: "+(dados.commit||"não informado");
   }catch(erro){
-    elemento.textContent="Versão não disponível";
+    versao.textContent="Versão não disponível";
+    build.textContent="";
     console.warn("Não foi possível consultar a versão do FindUp:",erro);
   }
-})();
+}
+carregarVersaoAplicacao();
 </script>
 </body>
 </html>
