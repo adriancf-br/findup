@@ -74,10 +74,24 @@ body{margin:0;background:linear-gradient(145deg,#eaf4ff,#f7faff 58%,#e8f2ff);fon
 .app-footer-info span{white-space:nowrap}
 @media(max-width:650px){.app-footer-inner,.app-footer-info{justify-content:center;text-align:center}.app-footer-info{gap:6px 12px}}
 
+
+.hamb{border:0;background:transparent;color:#fff;font-size:27px;line-height:1;cursor:pointer;padding:7px;border-radius:9px;flex-shrink:0}
+.hamb:hover,.hamb:focus-visible{background:#ffffff20;outline:2px solid #8dbdff}
+.menu-overlay{position:fixed;inset:0;background:#06173380;z-index:20}
+.side-menu{position:fixed;z-index:21;top:0;bottom:0;left:0;width:280px;max-width:85vw;padding:18px;background:#fff;box-shadow:8px 0 28px #06173340;transform:translateX(-105%);transition:transform .22s ease;display:flex;flex-direction:column}
+.side-menu.open{transform:translateX(0)}
+.side-menu-header{display:flex;align-items:center;justify-content:space-between;padding-bottom:18px;border-bottom:1px solid #e0e9f6;color:#10294b;font-size:18px}
+.side-menu-header button{border:0;background:transparent;font-size:28px;color:#52627e;cursor:pointer}
+.side-nav{display:flex;flex-direction:column;gap:6px;padding-top:15px}
+.side-nav a{display:flex;align-items:center;gap:13px;padding:13px 12px;border-radius:10px;color:#18365c;text-decoration:none;font-size:16px;font-weight:700}
+.side-nav a:hover,.side-nav a.active{background:#eaf3ff;color:#075cf4}
+.side-login{margin-top:auto;padding:13px;border-radius:10px;background:#0865f5;color:#fff;text-align:center;text-decoration:none;font-weight:700}
+
 </style>
 </head>
 <body>
 <header class="top">
+  <button class="hamb" id="botao-menu" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu-lateral">☰</button>
   <div class="brand"><svg class="brand-logo" viewBox="0 0 620 150" role="img" aria-label="FindUp — Inteligência Imobiliária" xmlns="http://www.w3.org/2000/svg">
 <defs><linearGradient id="fu-cyan" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#0784e9"/><stop offset="1" stop-color="#00d8e9"/></linearGradient></defs>
 <g transform="translate(5 8)">
@@ -90,8 +104,22 @@ body{margin:0;background:linear-gradient(145deg,#eaf4ff,#f7faff 58%,#e8f2ff);fon
 <text x="188" y="122" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="600" letter-spacing="3.1" fill="#fff">INTELIGÊNCIA IMOBILIÁRIA</text>
 </svg></div>
   <div class="headline"><span>Panorama nacional de imóveis da Caixa</span></div>
-  
+  <a class="login-link" href="/oauth2/authorization/google">Entrar / Fazer login</a>
 </header>
+<div class="menu-overlay" id="menu-overlay" hidden></div>
+<aside class="side-menu" id="menu-lateral" aria-label="Menu principal" aria-hidden="true">
+  <div class="side-menu-header"><strong>Menu</strong><button id="fechar-menu" type="button" aria-label="Fechar menu">×</button></div>
+  <nav class="side-nav">
+    <a class="active" aria-current="page" href="/">⌂ <span>Home</span></a>
+    <a href="/pesquisa">⌕ <span>Pesquisa</span></a>
+    <a href="/analises">▥ <span>Análises</span></a>
+    <a href="/relatorios">▤ <span>Relatórios</span></a>
+    <a href="/favoritos">☆ <span>Favoritos</span></a>
+    <a href="/alertas">♧ <span>Alertas</span></a>
+    <a href="/sobre.html">ⓘ <span>Sobre o FindUp</span></a>
+  </nav>
+  <a class="side-login" href="/oauth2/authorization/google">Entrar / Fazer login</a>
+</aside>
 <main class="wrap">
   <section class="kpis">
     <article class="card kpi"><div class="ico">⌂</div><div><div class="klabel">Imóveis disponíveis</div><div class="big" id="total-imoveis">—</div></div><div class="split">em <b id="total-estados">—</b> estados<br>e <b id="total-cidades">—</b> cidades</div></article>
@@ -356,6 +384,23 @@ async function carregarVersaoAplicacao(){
 }
 
 carregarVersaoAplicacao();
+
+const botaoMenu=document.getElementById("botao-menu");
+const menuLateral=document.getElementById("menu-lateral");
+const menuOverlay=document.getElementById("menu-overlay");
+const fecharMenu=document.getElementById("fechar-menu");
+function alterarMenu(aberto){
+  menuLateral.classList.toggle("open",aberto);
+  menuLateral.setAttribute("aria-hidden",String(!aberto));
+  botaoMenu.setAttribute("aria-expanded",String(aberto));
+  botaoMenu.setAttribute("aria-label",aberto?"Fechar menu":"Abrir menu");
+  menuOverlay.hidden=!aberto;
+}
+botaoMenu.addEventListener("click",()=>alterarMenu(!menuLateral.classList.contains("open")));
+fecharMenu.addEventListener("click",()=>alterarMenu(false));
+menuOverlay.addEventListener("click",()=>alterarMenu(false));
+document.addEventListener("keydown",evento=>{if(evento.key==="Escape")alterarMenu(false);});
+
 </script>
 </body>
 </html>
