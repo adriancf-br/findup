@@ -1,7 +1,9 @@
 package br.com.findup.findup.controller;
 
 import java.time.Instant;
+import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.info.BuildProperties;
@@ -27,11 +29,13 @@ public class VersaoController {
     @GetMapping("/api/versao")
     public Map<String, Object> obterVersao() {
         Instant buildTime = buildProperties.getTime();
-        return Map.of(
-                "versao", buildProperties.getVersion(),
-                "build", buildProperties.getName(),
-                "dataBuild", buildTime != null ? buildTime.toString() : "indisponível",
-                "commit", commit
-        );
+
+        Map<String, Object> versao = new LinkedHashMap<>();
+        versao.put("versao", Objects.toString(buildProperties.getVersion(), "indisponível"));
+        versao.put("build", Objects.toString(buildProperties.getName(), "FindUp"));
+        versao.put("dataBuild", buildTime != null ? buildTime.toString() : "indisponível");
+        versao.put("commit", Objects.toString(commit, "local"));
+
+        return versao;
     }
 }
