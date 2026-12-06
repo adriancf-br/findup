@@ -106,10 +106,15 @@ th{color:#12385f}
 .findup-cluster-icon span{width:100%;height:100%;display:flex;align-items:center;justify-content:center;border-radius:50%;box-sizing:border-box;border:3px solid #fff;background:radial-gradient(circle at 32% 28%,#25c5e8,#0879df 72%);color:#fff;font:800 15px Inter,Arial,sans-serif;text-shadow:0 1px 2px #064477;box-shadow:0 2px 9px #062b5570;white-space:nowrap}
 .findup-cluster-icon.approximate span{background:radial-gradient(circle at 32% 28%,#fff0a6,#d99a00 72%) !important;color:#332300 !important;text-shadow:none !important;box-shadow:0 2px 9px #80560080 !important;border-color:#fff !important}
 
-.versao-app{max-width:1800px;margin:0 auto;padding:10px clamp(14px,2vw,28px) 18px;display:flex;justify-content:flex-end;align-items:center;gap:8px;color:#60758f;font-size:11px}
-.versao-app strong{color:#315273;font-weight:700}
-.versao-app .versao-detalhe{color:#8091a7}
-@media(max-width:650px){.versao-app{justify-content:center;flex-wrap:wrap}}
+
+.app-footer{background:linear-gradient(105deg,#062b55 0%,#073c72 70%,#07558c 100%);color:#d8eaff;padding:14px clamp(16px,3vw,42px);font-size:12px;box-shadow:0 -3px 14px #062b5518}
+.app-footer-inner{max-width:1800px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px 22px;flex-wrap:wrap}
+.app-footer-brand{color:#fff;font-weight:800;letter-spacing:.2px}
+.app-footer-info{display:flex;align-items:center;justify-content:flex-end;gap:8px 18px;flex-wrap:wrap}
+.app-footer-info strong{color:#fff;font-weight:700}
+.app-footer-info span{white-space:nowrap}
+@media(max-width:650px){.app-footer-inner,.app-footer-info{justify-content:center;text-align:center}.app-footer-info{gap:6px 12px}}
+
 </style>
 </head>
 <body>
@@ -193,10 +198,14 @@ th{color:#12385f}
   </section>
 
 </main>
-<footer class="versao-app" aria-label="Informações da versão">
-  <span>FindUp</span>
-  <strong id="versao-aplicacao">Versão —</strong>
-  <span class="versao-detalhe" id="build-aplicacao">Build —</span>
+<footer class="app-footer" aria-label="Informações do FindUp">
+  <div class="app-footer-inner">
+    <span class="app-footer-brand">FindUp · Inteligência Imobiliária</span>
+    <div class="app-footer-info">
+      <strong id="versao-aplicacao">Versão —</strong>
+      <span id="build-aplicacao">Build —</span>
+    </div>
+  </div>
 </footer>
 <div class="map-modal" id="modal-mapa-bairros" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-mapa">
   <div class="map-modal-card"><div class="map-modal-head"><h2 id="titulo-modal-mapa">Imóveis da pesquisa</h2><button class="map-modal-close" id="fechar-modal-mapa" type="button" aria-label="Fechar mapa">×</button></div><div id="mapa-bairros-ampliado" aria-label="Mapa ampliado de imóveis por endereço"></div><div id="mapa-status-ampliado" class="map-modal-status" role="status">Aguardando localização dos endereços...</div></div>
@@ -965,27 +974,28 @@ document.addEventListener("keydown", evento => {
 });
 configurarOrdenacao();
 configurarFiltrosColunas();
-carregarInformacoesVersao();
+carregarVersaoAplicacao();
 iniciarPesquisa();
 
-async function carregarInformacoesVersao() {
-  const versao = document.getElementById("versao-aplicacao");
-  const build = document.getElementById("build-aplicacao");
-  try {
-    const resposta = await fetch("/api/versao", {credentials:"same-origin", cache:"no-store"});
-    if (!resposta.ok) throw new Error(`Falha ao consultar versão (HTTP ${resposta.status}).`);
-    const dados = await resposta.json();
-    versao.textContent = "v" + dados.versao;
-    const data = dados.dataBuild && dados.dataBuild !== "indisponível"
-      ? new Date(dados.dataBuild).toLocaleString("pt-BR")
-      : "data indisponível";
-    const commit = dados.commit && dados.commit !== "local" ? dados.commit.substring(0, 7) : "local";
-    build.textContent = `Build ${data} · ${commit}`;
-    build.title = `Commit: ${dados.commit || "não informado"}`;
-  } catch (erro) {
-    versao.textContent = "Versão indisponível";
-    build.textContent = "";
-    console.warn("Não foi possível carregar as informações da versão:", erro);
+
+async function carregarVersaoAplicacao(){
+  const versao=document.getElementById("versao-aplicacao");
+  const build=document.getElementById("build-aplicacao");
+  try{
+    const resposta=await fetch("/api/versao",{credentials:"same-origin",cache:"no-store"});
+    if(!resposta.ok)throw new Error("HTTP "+resposta.status);
+    const dados=await resposta.json();
+    versao.textContent="Versão v"+dados.versao;
+    const data=dados.dataBuild&&dados.dataBuild!=="indisponível"
+      ?new Date(dados.dataBuild).toLocaleString("pt-BR")
+      :"data indisponível";
+    const commit=dados.commit&&dados.commit!=="local"?" · "+dados.commit.substring(0,7):"";
+    build.textContent="Build "+data+commit;
+    build.title="Commit: "+(dados.commit||"não informado");
+  }catch(erro){
+    versao.textContent="Versão não disponível";
+    build.textContent="";
+    console.warn("Não foi possível consultar a versão do FindUp:",erro);
   }
 }
 </script>
