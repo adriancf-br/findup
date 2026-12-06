@@ -25,6 +25,13 @@ main{padding:52px 0 66px}.section-heading{max-width:760px;margin-bottom:25px}.se
 .tech-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-bottom:58px}.tech h3{margin:0 0 8px}.tech p{margin:0;color:var(--muted)}.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.tag{padding:6px 10px;border-radius:7px;background:#edf5ff;color:#245477;font-size:12px;font-weight:800}
 .status{display:grid;grid-template-columns:1fr 1fr;gap:18px}.status h3{margin:0 0 7px}.status p{margin:0;color:var(--muted);font-size:14px}.status .available{border-left:3px solid #16a6a0;padding-left:15px}.status .evolving{border-left:3px solid #d6a13c;padding-left:15px}
 
+.release-notes{background:#fff;border:1px solid var(--line);border-radius:17px;box-shadow:0 5px 16px #1c5c9410;padding:25px;margin-top:24px}
+.release-notes-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.release-version{display:inline-flex;padding:6px 10px;border-radius:7px;background:#eaf5ff;color:#07558c;font-size:12px;font-weight:800}
+.release-notes ul{margin:0;padding-left:20px;color:#405a77}
+.release-notes li{margin:8px 0}
+
+
 .app-footer{background:linear-gradient(105deg,#062b55 0%,#073c72 70%,#07558c 100%);color:#d8eaff;padding:14px clamp(16px,3vw,42px);font-size:12px;box-shadow:0 -3px 14px #062b5518}
 .app-footer-inner{max-width:1800px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px 22px;flex-wrap:wrap}
 .app-footer-brand{color:#fff;font-weight:800;letter-spacing:.2px}
@@ -136,6 +143,18 @@ main{padding:52px 0 66px}.section-heading{max-width:760px;margin-bottom:25px}.se
       <div class="available"><h3>Disponível na versão atual</h3><p>Pesquisa de imóveis, filtros apresentados na tela de pesquisa, mapa dos resultados e indicadores associados à consulta.</p></div>
       <div class="evolving"><h3>Projeto em evolução</h3><p>O FindUp continua em desenvolvimento. Novas funcionalidades e aprimoramentos são incorporados gradualmente; itens ainda não disponíveis não devem ser considerados recursos ativos.</p></div>
     </div>
+  </section>
+  <section class="release-notes" aria-labelledby="atualizacoes-versao">
+    <div class="release-notes-header">
+      <div><span class="kicker">Histórico de versão</span><h2 id="atualizacoes-versao">Atualizações da versão corrente</h2></div>
+      <span class="release-version">v0.1.0-SNAPSHOT</span>
+    </div>
+    <ul>
+      <li><strong>Menu principal padronizado:</strong> navegação unificada nas páginas Home, Pesquisa e Sobre, com acesso às áreas do sistema e à autenticação.</li>
+      <li><strong>Identificação e informações de build:</strong> rodapés com © 2026 FindUp e identificação dinâmica da versão, data de build e commit.</li>
+      <li><strong>Data da publicação da Caixa:</strong> a Home apresenta a data da publicação utilizada nos indicadores, conforme informação retornada pela API.</li>
+      <li><strong>Consulta de versão:</strong> endpoint de versão disponibiliza os metadados do build em execução para exibição na interface.</li>
+    </ul>
   </section>
 </main>
 <footer class="app-footer" aria-label="Informações do FindUp">
