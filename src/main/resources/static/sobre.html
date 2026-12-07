@@ -86,7 +86,7 @@ main{padding:52px 0 66px}.section-heading{max-width:760px;margin-bottom:25px}.se
 <body>
 <header class="topbar">
   <button class="hamb" id="botao-menu" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu-lateral">☰</button>
-  <div class="brand"><a class="brand-home" href="/" aria-label="Ir para a página inicial do FindUp"><svg class="brand-logo" viewBox="0 0 620 150" role="img" aria-label="FindUp — Inteligência Imobiliária" xmlns="http://www.w3.org/2000/svg">
+  <div class="brand"><a class="brand-home" href="/inicio" aria-label="Ir para a página inicial do FindUp"><svg class="brand-logo" viewBox="0 0 620 150" role="img" aria-label="FindUp — Inteligência Imobiliária" xmlns="http://www.w3.org/2000/svg">
 <defs><linearGradient id="fu-cyan" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#0784e9"/><stop offset="1" stop-color="#00d8e9"/></linearGradient></defs>
 <g transform="translate(5 8)">
 <path d="M4 65 65 9l61 56H98L65 35 31 66v55H4z" fill="#fff"/>
@@ -103,7 +103,7 @@ main{padding:52px 0 66px}.section-heading{max-width:760px;margin-bottom:25px}.se
 <aside class="side-menu" id="menu-lateral" aria-label="Menu principal" aria-hidden="true">
   <div class="side-menu-header"><strong>Menu</strong><button id="fechar-menu" type="button" aria-label="Fechar menu">×</button></div>
   <nav class="side-nav">
-    <a href="/">⌂ <span>Home</span></a>
+    <a href="/inicio">⌂ <span>Home</span></a>
     <a href="/pesquisa">⌕ <span>Pesquisa</span></a>
     <a class="active" aria-current="page" href="/sobre.html">ⓘ <span>Sobre o FindUp</span></a>
   </nav>
@@ -141,6 +141,7 @@ main{padding:52px 0 66px}.section-heading{max-width:760px;margin-bottom:25px}.se
         <p>Previsão: ampliar a cobertura e a confiabilidade da localização dos imóveis sem coordenadas exatas, começando por referências municipais e preparando a evolução para referências por bairro.</p>
         <p><strong>Ajuste já realizado:</strong> padronização visual do botão de acesso com Google, com identidade oficial multicolorida, fundo branco e apresentação alinhada ao padrão usual de autenticação.</p>
         <p><strong>Menu de navegação:</strong> foram mantidos apenas os acessos às páginas já disponíveis — Home, Pesquisa e Sobre o FindUp — retirando opções ainda não implementadas.</p>
+        <p><strong>Acesso inicial:</strong> a rota principal passa a abrir a tela de login. Após autenticação Google ou escolha de continuar sem login, o usuário segue para a Home da aplicação.</p>
       </article>
     </div>
     <h3 class="current-changes-title">Previsões de modificações da versão 0.3.0</h3>
