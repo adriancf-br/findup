@@ -230,7 +230,7 @@ document.addEventListener("keydown",evento=>{if(evento.key==="Escape")alterarMen
             const logoutResponse = await fetch("/logout", {
                 method: "POST",
                 credentials: "same-origin",
-                headers: { "X-CSRF-TOKEN": csrf.token }
+                headers: { "X-XSRF-TOKEN": csrf.token }
             });
             if (!logoutResponse.ok) throw new Error("Não foi possível encerrar a sessão.");
             window.location.assign("/");
