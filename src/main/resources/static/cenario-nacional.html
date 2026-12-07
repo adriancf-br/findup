@@ -236,8 +236,10 @@ body{margin:0;background:linear-gradient(145deg,#eaf4ff,#f7faff 58%,#e8f2ff);fon
 </main>
 <footer class="app-footer" aria-label="Informações do FindUp">
   <div class="app-footer-inner">
-    <span class="app-footer-brand">© 2026 FindUp</span><span id="publicacao-aplicacao">Publicação CEF: consultando...</span>
+    <span class="app-footer-brand">© 2026 FindUp</span>
     <div class="app-footer-info">
+      <span id="data-geracao-caixa">Caixa gerada em: —</span>
+      <span id="data-captura-caixa">Capturada em: —</span>
       
       <strong id="versao-aplicacao">Versão —</strong>
       <span id="build-aplicacao">Build —</span>
@@ -252,7 +254,6 @@ async function carregarIndicadores(){
     const dados=await response.json();
     const numero=v=>Number(v).toLocaleString("pt-BR");
     const percentual=Number(dados.percentualAte150Mil).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})+"%";
-    document.getElementById("publicacao-aplicacao").textContent="Publicação CEF: "+(dados.dataPublicacao || "Não informada");
     document.getElementById("total-imoveis").textContent=numero(dados.totalImoveis);
     document.getElementById("total-estados").textContent=numero(dados.estados);
     document.getElementById("total-cidades").textContent=numero(dados.cidades);
@@ -264,7 +265,6 @@ async function carregarIndicadores(){
     document.getElementById("venda-direta-online").textContent=numero(dados.vendaDiretaOnline);
   }catch(error){
     console.error("Não foi possível carregar os indicadores da Caixa:",error);
-    document.getElementById("publicacao-aplicacao").textContent="Falha ao atualizar indicadores";
   }
 }
 
@@ -495,6 +495,7 @@ carregarResumoHome();
 })();
 </script>
 
+<script src="/rodape-base.js" defer></script>
 </body>
 </html>
 ```
