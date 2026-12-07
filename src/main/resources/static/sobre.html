@@ -124,29 +124,31 @@ main{padding:52px 0 66px}.section-heading{max-width:760px;margin-bottom:25px}.se
   <section class="release-notes" aria-labelledby="historico-versoes">
     <div class="release-notes-header">
       <div><span class="kicker">Evolução da plataforma</span><h2 id="historico-versoes">Histórico de versões</h2></div>
-      <span class="release-version">Versão atual: v0.2.0-SNAPSHOT</span>
+      <span class="release-version">Versão atual: v0.3.0-SNAPSHOT</span>
     </div>
     <div class="version-summary">
       <article>
         <h3>Versão 0.1.0-SNAPSHOT</h3>
-        <p>Estrutura inicial da plataforma: consulta de imóveis da Caixa por estado e cidade, filtros de pesquisa, indicadores e gráficos para explorar os dados.</p>
-        <p>Na evolução dessa etapa, foi incorporado o mapa interativo, inicialmente com referências por bairro, e aprimorada a visualização dos imóveis associados à pesquisa.</p>
+        <p>Estrutura inicial da plataforma: consulta de imóveis da Caixa por estado e cidade, filtros de pesquisa, indicadores e gráficos.</p>
+        <p>Incorporação do mapa interativo, inicialmente com referências geográficas por bairro.</p>
       </article>
       <article>
-        <h3>Versão 0.2.0-SNAPSHOT <span class="release-version">Em desenvolvimento</span></h3>
-        <p>Expansão do mapa para acompanhar os imóveis exibidos na pesquisa, melhorias na localização geográfica e evolução da experiência de navegação.</p>
-        <p>Também inclui acesso opcional com Google, exibição do perfil no cabeçalho e gerenciamento da sessão, sem exigir login para consultar os recursos públicos.</p>
+        <h3>Versão 0.2.0-SNAPSHOT <span class="release-version">Concluída</span></h3>
+        <p>Evolução do mapa para acompanhar os imóveis exibidos na pesquisa e melhorias na localização geográfica.</p>
+        <p>Login opcional com Google, identificação do usuário por foto e e-mail, gerenciamento de sessão e logout. Também foram aprimoradas a navegação e a apresentação do histórico.</p>
+      </article>
+      <article>
+        <h3>Versão 0.3.0-SNAPSHOT <span class="release-version">Em desenvolvimento</span></h3>
+        <p>Foco na evolução da localização geográfica: referências por município para imóveis sem coordenadas exatas, distinção visual entre posições exatas e aproximadas e preparação para referências por bairro.</p>
       </article>
     </div>
-    <h3 class="current-changes-title">Alterações recentes da versão atual</h3>
+    <h3 class="current-changes-title">Escopo planejado da versão 0.3.0</h3>
     <ol class="commit-history">
-      <li><strong>Acesso opcional com Google:</strong> autenticação integrada por conta Google, sem exigir login para consultar imóveis, mapas e indicadores.</li>
-      <li><strong>Consentimento e dados de perfil:</strong> solicitação dos dados básicos de identidade, nome e e-mail, conforme as permissões autorizadas pelo usuário.</li>
-      <li><strong>Identificação no cabeçalho:</strong> exibição da foto e do e-mail da conta conectada, com alternativa visual quando não houver foto disponível.</li>
-      <li><strong>Gerenciamento de sessão:</strong> opção de sair disponível no cabeçalho, com retorno à página inicial pública.</li>
-      <li><strong>Tela de acesso:</strong> opções para entrar com Google ou continuar sem login, mantendo a página acessível mesmo quando já existe uma sessão ativa.</li>
-      <li><strong>Segurança da sessão:</strong> ajuste do envio do token CSRF na operação de logout.</li>
-      <li><strong>Privacidade e navegação:</strong> indicação de repositório privado e logotipo direcionando para a página inicial.</li>
+      <li><strong>Base geográfica:</strong> integrar e atualizar referências de municípios produzidas pelo Monitor Caixa.</li>
+      <li><strong>Localização aproximada:</strong> posicionar imóveis sem coordenadas exatas usando referências municipais válidas.</li>
+      <li><strong>Precisão visual:</strong> diferenciar marcadores exatos e aproximados e explicar a precisão no mapa.</li>
+      <li><strong>Hierarquia de localização:</strong> priorizar coordenada exata, depois bairro e, por último, município.</li>
+      <li><strong>Integridade:</strong> não inventar coordenadas nem ocultar imóveis quando não houver referência.</li>
     </ol>
   </section>
 <main class="container">
