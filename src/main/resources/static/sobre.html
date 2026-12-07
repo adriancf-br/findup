@@ -25,6 +25,12 @@ main{padding:52px 0 66px}.section-heading{max-width:760px;margin-bottom:25px}.se
 .tech-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-bottom:58px}.tech h3{margin:0 0 8px}.tech p{margin:0;color:var(--muted)}.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.tag{padding:6px 10px;border-radius:7px;background:#edf5ff;color:#245477;font-size:12px;font-weight:800}
 .status{display:grid;grid-template-columns:1fr 1fr;gap:18px}.status h3{margin:0 0 7px}.status p{margin:0;color:var(--muted);font-size:14px}.status .available{border-left:3px solid #16a6a0;padding-left:15px}.status .evolving{border-left:3px solid #d6a13c;padding-left:15px}
 
+.version-summary{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.version-summary article{padding:18px;border:1px solid var(--line);border-radius:12px;background:#f8fbff}
+.version-summary h3{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 0 9px;color:var(--ink);font-size:17px}
+.version-summary p{margin:7px 0 0;color:#405a77;font-size:14px}
+.current-changes-title{margin:24px 0 8px;color:var(--ink);font-size:16px}
+@media(max-width:650px){.version-summary{grid-template-columns:1fr}}
 .release-notes{background:#fff;border:1px solid var(--line);border-radius:17px;box-shadow:0 5px 16px #1c5c9410;padding:25px;margin-top:24px}
 .release-notes-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .release-version{display:inline-flex;padding:6px 10px;border-radius:7px;background:#eaf5ff;color:#07558c;font-size:12px;font-weight:800}
@@ -115,6 +121,34 @@ main{padding:52px 0 66px}.section-heading{max-width:760px;margin-bottom:25px}.se
     <div class="hero-actions"><a class="primary" href="/pesquisa">Explorar imóveis</a><span class="secondary" aria-label="Repositório privado">Projeto em desenvolvimento · repositório privado</span></div>
   </div>
 </section>
+  <section class="release-notes" aria-labelledby="historico-versoes">
+    <div class="release-notes-header">
+      <div><span class="kicker">Evolução da plataforma</span><h2 id="historico-versoes">Histórico de versões</h2></div>
+      <span class="release-version">Versão atual: v0.2.0-SNAPSHOT</span>
+    </div>
+    <div class="version-summary">
+      <article>
+        <h3>Versão 0.1.0-SNAPSHOT</h3>
+        <p>Estrutura inicial da plataforma: consulta de imóveis da Caixa por estado e cidade, filtros de pesquisa, indicadores e gráficos para explorar os dados.</p>
+        <p>Na evolução dessa etapa, foi incorporado o mapa interativo, inicialmente com referências por bairro, e aprimorada a visualização dos imóveis associados à pesquisa.</p>
+      </article>
+      <article>
+        <h3>Versão 0.2.0-SNAPSHOT <span class="release-version">Em desenvolvimento</span></h3>
+        <p>Expansão do mapa para acompanhar os imóveis exibidos na pesquisa, melhorias na localização geográfica e evolução da experiência de navegação.</p>
+        <p>Também inclui acesso opcional com Google, exibição do perfil no cabeçalho e gerenciamento da sessão, sem exigir login para consultar os recursos públicos.</p>
+      </article>
+    </div>
+    <h3 class="current-changes-title">Alterações recentes da versão atual</h3>
+    <ol class="commit-history">
+      <li><strong>Acesso opcional com Google:</strong> autenticação integrada por conta Google, sem exigir login para consultar imóveis, mapas e indicadores.</li>
+      <li><strong>Consentimento e dados de perfil:</strong> solicitação dos dados básicos de identidade, nome e e-mail, conforme as permissões autorizadas pelo usuário.</li>
+      <li><strong>Identificação no cabeçalho:</strong> exibição da foto e do e-mail da conta conectada, com alternativa visual quando não houver foto disponível.</li>
+      <li><strong>Gerenciamento de sessão:</strong> opção de sair disponível no cabeçalho, com retorno à página inicial pública.</li>
+      <li><strong>Tela de acesso:</strong> opções para entrar com Google ou continuar sem login, mantendo a página acessível mesmo quando já existe uma sessão ativa.</li>
+      <li><strong>Segurança da sessão:</strong> ajuste do envio do token CSRF na operação de logout.</li>
+      <li><strong>Privacidade e navegação:</strong> indicação de repositório privado e logotipo direcionando para a página inicial.</li>
+    </ol>
+  </section>
 <main class="container">
   <section class="intro">
     <div class="intro-copy">
@@ -159,22 +193,7 @@ main{padding:52px 0 66px}.section-heading{max-width:760px;margin-bottom:25px}.se
       <div class="evolving"><h3>Projeto em evolução</h3><p>O FindUp continua em desenvolvimento. Novas funcionalidades e aprimoramentos são incorporados gradualmente; itens ainda não disponíveis não devem ser considerados recursos ativos.</p></div>
     </div>
   </section>
-  <section class="release-notes" aria-labelledby="atualizacoes-versao">
-    <div class="release-notes-header">
-      <div><span class="kicker">Histórico de desenvolvimento</span><h2 id="atualizacoes-versao">Atualizações da versão corrente</h2></div>
-      <span class="release-version">v0.2.0-SNAPSHOT</span>
-    </div>
-    <ol class="commit-history">
-      <li><strong>Acesso opcional com Google:</strong> autenticação integrada por conta Google, sem exigir login para consultar imóveis, mapas e indicadores.</li>
-      <li><strong>Consentimento e dados de perfil:</strong> solicitação dos dados básicos de identidade, nome e e-mail, conforme as permissões autorizadas pelo usuário.</li>
-      <li><strong>Identificação no cabeçalho:</strong> exibição da foto e do e-mail da conta conectada, com alternativa visual quando não houver foto disponível.</li>
-      <li><strong>Gerenciamento de sessão:</strong> opção de sair disponível no cabeçalho, com retorno à página inicial pública.</li>
-      <li><strong>Tela de acesso:</strong> opções para entrar com Google ou continuar sem login, mantendo a página acessível mesmo quando já existe uma sessão ativa.</li>
-      <li><strong>Segurança da sessão:</strong> ajuste do envio do token CSRF na operação de logout.</li>
-      <li><strong>Privacidade do projeto:</strong> removido o link público para o repositório, que é privado.</li>
-      <li><strong>Navegação:</strong> o logotipo do FindUp agora direciona para a página inicial.</li>
-    </ol>
-  </section>
+
 </main>
 <footer class="app-footer" aria-label="Informações do FindUp">
   <div class="app-footer-inner">
