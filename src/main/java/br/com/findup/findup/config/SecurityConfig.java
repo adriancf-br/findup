@@ -1,4 +1,3 @@
-
 package br.com.findup.findup.config;
 
 import br.com.findup.findup.service.UsuarioDetailsService;
@@ -55,7 +54,15 @@ public class SecurityConfig {
                         ).permitAll()
                         .anyRequest().permitAll()
                 )
-                ;
+                .oauth2Login(oauth2 -> oauth2
+                        .loginPage("/login")
+                        .defaultSuccessUrl("/", true)
+                        .failureUrl("/login?erro=google")
+                )
+                .logout(logout -> logout
+                        .logoutSuccessUrl("/")
+                        .permitAll()
+                );
 
         return http.build();
     }
