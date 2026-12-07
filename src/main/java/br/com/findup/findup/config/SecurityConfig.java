@@ -29,6 +29,7 @@ public class SecurityConfig {
                 )
                 .authenticationProvider(authenticationProvider)
                 .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/api/garimpo/**").authenticated()
                         .requestMatchers(
                                 "/",
                                 "/index.html",
