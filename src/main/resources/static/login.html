@@ -20,9 +20,10 @@
         h2{margin:0 0 8px;font-size:21px}
         .subtitle{margin:0 0 26px;color:#94A3B8;font-size:13px;line-height:1.5}
         .google,.continue{width:100%;min-height:47px;display:flex;align-items:center;justify-content:center;border-radius:7px;font-size:14px;font-weight:bold;text-decoration:none}
-        .google{gap:10px;border:1px solid #334155;background:transparent;color:#E2E8F0}
-        .google:hover{border-color:#60A5FA;background:#17263D}
-        .gmark{width:18px;height:18px;border-radius:50%;background:#fff;color:#4285F4;font-size:13px;line-height:18px;text-align:center}
+        .google{gap:12px;border:1px solid #DADCE0;background:#fff;color:#3C4043;font-family:Arial,sans-serif;font-size:14px;font-weight:600;letter-spacing:.1px;transition:background .15s ease,box-shadow .15s ease}
+        .google:hover{background:#F8F9FA;border-color:#D2E3FC;box-shadow:0 1px 3px #0002}
+        .google:focus-visible{outline:2px solid #8AB4F8;outline-offset:2px}
+        .google svg{width:18px;height:18px;flex:0 0 18px}
         .continue{margin-top:13px;background:#2563EB;color:#fff}
         .continue:hover{background:#1D4ED8}
         .message{display:none;margin:0 0 17px;padding:11px 12px;border:1px solid #7F1D1D;border-radius:6px;background:#7F1D1D30;color:#FCA5A5;font-size:13px;line-height:1.5}
@@ -48,7 +49,7 @@
             <p class="subtitle">Entre com sua conta Google ou continue sem fazer login. Todas as funcionalidades de pesquisa permanecem disponíveis.</p>
             <div class="message" id="message" role="alert"></div>
             <a class="google" href="/oauth2/authorization/google">
-                <span class="gmark">G</span>Entrar com Google
+                <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.76 7.18l7.73 6C44.42 37.99 46.98 31.8 46.98 24.55z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.14 1.45-4.89 2.3-8.18 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Continuar com Google
             </a>
             <a class="continue" href="/">Continuar sem login</a>
         </section>
