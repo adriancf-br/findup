@@ -108,7 +108,7 @@ body{margin:0;background:linear-gradient(145deg,#eaf4ff,#f7faff 58%,#e8f2ff);fon
 <text x="184" y="91" font-family="Arial,Helvetica,sans-serif" font-size="76" font-weight="800" letter-spacing="-4" fill="#fff">Find<tspan fill="#00d8e9">Up</tspan></text>
 <text x="188" y="122" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="600" letter-spacing="3.1" fill="#fff">INTELIGÊNCIA IMOBILIÁRIA</text>
 </svg></a></div>
-  <a class="login-link" href="/login">Entrar</a>
+  <a class="login-link" href="/login" data-auth-action>Entrar</a>
 </header>
 <div class="menu-overlay" id="menu-overlay" hidden></div>
 <aside class="side-menu" id="menu-lateral" aria-label="Menu principal" aria-hidden="true">
@@ -122,7 +122,7 @@ body{margin:0;background:linear-gradient(145deg,#eaf4ff,#f7faff 58%,#e8f2ff);fon
     <a href="/alertas">♧ <span>Alertas</span></a>
     <a href="/sobre.html">ⓘ <span>Sobre o FindUp</span></a>
   </nav>
-  <a class="side-login" href="/login">Entrar</a>
+  <a class="side-login" href="/login" data-auth-action>Entrar</a>
 </aside>
 <main class="wrap">
   <section class="kpis">
@@ -406,6 +406,55 @@ menuOverlay.addEventListener("click",()=>alterarMenu(false));
 document.addEventListener("keydown",evento=>{if(evento.key==="Escape")alterarMenu(false);});
 
 </script>
+
+<script>
+(function configurarAcesso() {
+    const links = document.querySelectorAll("[data-auth-action]");
+
+    async function sair(event) {
+        event.preventDefault();
+        try {
+            const csrfResponse = await fetch("/api/csrf", {
+                credentials: "same-origin",
+                cache: "no-store"
+            });
+            if (!csrfResponse.ok) throw new Error("Não foi possível obter o token de segurança.");
+            const csrf = await csrfResponse.json();
+
+            const logoutResponse = await fetch("/logout", {
+                method: "POST",
+                credentials: "same-origin",
+                headers: { "X-CSRF-TOKEN": csrf.token }
+            });
+            if (!logoutResponse.ok) throw new Error("Não foi possível encerrar a sessão.");
+            window.location.assign("/");
+        } catch (error) {
+            console.error("Erro ao sair:", error);
+            alert("Não foi possível encerrar a sessão. Atualize a página e tente novamente.");
+        }
+    }
+
+    fetch("/api/usuario", {
+        credentials: "same-origin",
+        cache: "no-store"
+    })
+    .then(response => {
+        if (!response.ok) throw new Error("Falha ao consultar a sessão.");
+        return response.json();
+    })
+    .then(usuario => {
+        if (!usuario.autenticado) return;
+        links.forEach(link => {
+            link.textContent = "Sair";
+            link.href = "#sair";
+            link.setAttribute("aria-label", "Encerrar sessão");
+            link.addEventListener("click", sair);
+        });
+    })
+    .catch(error => console.warn("Não foi possível consultar a sessão:", error));
+})();
+</script>
+
 </body>
 </html>
 ```
