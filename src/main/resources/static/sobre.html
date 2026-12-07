@@ -84,7 +84,7 @@ main{padding:52px 0 66px}.section-heading{max-width:760px;margin-bottom:25px}.se
 
 /* Menu lateral — identidade visual FindUp */
 .side-menu{width:320px;max-width:min(88vw,360px);padding:0;background:#f7faff;box-shadow:18px 0 48px #06173335;border:0}
-.side-menu-header{min-height:142px;padding:26px 24px 22px;align-items:flex-start;background:linear-gradient(135deg,#062b55 0%,#07477f 100%);border:0;color:#fff;position:relative}
+.side-menu-header{min-height:86px;padding:20px 24px;align-items:flex-start;background:linear-gradient(135deg,#062b55 0%,#07477f 100%);border:0;color:#fff;position:relative}
 .side-menu-header>div{display:flex;flex-direction:column;gap:9px}
 .side-menu-kicker{font-size:10px;font-weight:800;letter-spacing:2.4px;color:#53d8eb}
 .side-menu-header strong{font-size:23px;letter-spacing:-.4px;color:#fff}
@@ -97,10 +97,8 @@ main{padding:52px 0 66px}.section-heading{max-width:760px;margin-bottom:25px}.se
 .side-nav a.active:before{content:"";width:3px;height:28px;border-radius:3px;background:#08b9d5;position:absolute;margin-left:-13px}
 .side-nav .nav-icon{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border-radius:11px;background:#eaf0f7;color:#46617f;font-size:19px;font-weight:500}
 .side-nav a.active .nav-icon{background:#d2edff;color:#0876b9}
-.side-login{margin: auto 15px 20px;padding:14px;border-radius:12px;background:linear-gradient(100deg,#0878d8,#0757b7);box-shadow:0 5px 14px #0757b733;color:#fff;font-size:14px;font-weight:800}
-.side-login:hover{filter:brightness(1.06)}
 .menu-overlay{background:#06173370;backdrop-filter:blur(2px)}
-@media(max-width:600px){.side-menu{max-width:88vw}.side-menu-header{min-height:126px;padding:22px}.side-nav{padding:17px 12px}}
+@media(max-width:600px){.side-menu{max-width:88vw}.side-menu-header{min-height:76px;padding:18px 22px}.side-nav{padding:17px 12px}}
 
 </style>
 </head>
@@ -122,14 +120,13 @@ main{padding:52px 0 66px}.section-heading{max-width:760px;margin-bottom:25px}.se
 </header>
 <div class="menu-overlay" id="menu-overlay" hidden></div>
 <aside class="side-menu" id="menu-lateral" aria-label="Menu principal" aria-hidden="true">
-  <div class="side-menu-header"><div><span class="side-menu-kicker">FINDUP</span><strong>Navegação</strong></div><button id="fechar-menu" type="button" aria-label="Fechar menu">×</button></div>
+  <div class="side-menu-header"><div><span class="side-menu-kicker">FINDUP</span></div><button id="fechar-menu" type="button" aria-label="Fechar menu">×</button></div>
   <nav class="side-nav">
     <a href="/inicio"><span class="nav-icon">⌂</span><span>Cenário Nacional</span></a>
     <a href="/pesquisa"><span class="nav-icon">⌕</span><span>Imóveis por Cidade</span></a>
     <a class="active" aria-current="page" href="/sobre.html"><span class="nav-icon">ⓘ</span><span>Sobre o FindUp</span></a>
   </nav>
-  <a class="side-login" href="/login" data-auth-action>Acessar conta</a>
-</aside>
+  </aside>
 <section class="hero">
   <div class="container">
     <span class="eyebrow">Sobre a plataforma</span>
