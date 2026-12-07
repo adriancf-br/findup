@@ -374,6 +374,23 @@ public class CaixaCsvService {
                 .toList();
     }
 
+    /** Resolve o link oficial da Caixa usando o identificador presente no CSV. */
+    public String obterLinkAcesso(String numeroImovel) throws IOException {
+        if (numeroImovel == null || numeroImovel.isBlank()) {
+            throw new IllegalArgumentException("Número do imóvel não informado.");
+        }
+        String solicitado = numeroImovel.replaceAll("\\D", "");
+        DadosCsv dados = obterDadosCsv();
+        for (int i = dados.indiceCabecalho + 1; i < dados.registros.size(); i++) {
+            List<String> colunas = dados.registros.get(i);
+            String numero = obterColuna(colunas, dados.colunaImovel).replaceAll("\\D", "");
+            if (solicitado.equals(numero)) {
+                return obterColuna(colunas, dados.colunaLink);
+            }
+        }
+        throw new IllegalArgumentException("Imóvel não encontrado na base atual da Caixa.");
+    }
+
     /**
      * Lista os imóveis de uma UF e cidade, usando exclusivamente o CSV nacional da Caixa.
      */
@@ -404,6 +421,7 @@ public class CaixaCsvService {
 
             String descricao = obterColuna(colunas, dados.colunaDescricao);
             imoveis.add(new ImovelCaixaDTO(
+                    obterColuna(colunas, dados.colunaImovel),
                     obterColuna(colunas, dados.colunaBairro),
                     parseValorBrasileiro(obterColuna(colunas, dados.colunaPreco)),
                     parseValorBrasileiro(obterColuna(colunas, dados.colunaAvaliacao)),
