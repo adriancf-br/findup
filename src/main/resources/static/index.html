@@ -98,6 +98,21 @@ body{margin:0;background:linear-gradient(145deg,#eaf4ff,#f7faff 58%,#e8f2ff);fon
 .login-link:hover{background:#ffffff20}
 @media(max-width:700px){.login-link{padding:7px 10px;font-size:12px}}
 
+
+.home-wrap{min-height:calc(100vh - 160px);display:flex;align-items:center;justify-content:center;padding:48px 20px;background:linear-gradient(145deg,#eaf4ff,#f7faff 58%,#e8f2ff)}
+.home-search{width:min(100%,560px);padding:38px 40px;border:1px solid #dbe8f6;border-radius:20px;background:#fff;box-shadow:0 18px 50px #1c5c9418}
+.home-eyebrow{color:#0879df;font-size:11px;font-weight:850;letter-spacing:2px}
+.home-search h1{margin:12px 0 8px;color:#10294b;font-size:clamp(27px,4vw,36px);line-height:1.15;letter-spacing:-1px}
+.home-search>p{margin:0 0 25px;color:#60758f;font-size:15px;line-height:1.6}
+.home-search label{display:block;margin:15px 0 7px;color:#18365c;font-size:13px;font-weight:750}
+.home-search select{width:100%;height:48px;padding:0 13px;border:1px solid #cbd9e8;border-radius:9px;background:#fff;color:#17395d;font-size:14px}
+.home-search select:focus{outline:2px solid #9acbfa;outline-offset:1px}
+.home-search select:disabled{background:#f3f6fa;color:#8796a8}
+.home-search .search-btn{width:100%;height:48px;margin-top:22px;border:0;border-radius:9px;background:linear-gradient(90deg,#08bcd7,#0879df);color:#fff;font-size:14px;font-weight:800;cursor:pointer}
+.home-search .search-btn:disabled{opacity:.5;cursor:not-allowed}
+.home-search .search-status{min-height:18px;margin-top:10px;color:#60758f;font-size:12px}
+@media(max-width:600px){.home-wrap{min-height:calc(100vh - 145px);padding:28px 15px}.home-search{padding:28px 22px}}
+
 </style>
 </head>
 <body>
@@ -126,57 +141,30 @@ body{margin:0;background:linear-gradient(145deg,#eaf4ff,#f7faff 58%,#e8f2ff);fon
   </nav>
   <a class="side-login" href="/login" data-auth-action>Entrar</a>
 </aside>
-<main class="wrap">
-  <section class="kpis">
-    <article class="card kpi"><div class="ico">⌂</div><div><div class="klabel">Imóveis disponíveis</div><div class="big" id="total-imoveis">—</div></div><div class="split">em <b id="total-estados">—</b> estados<br>e <b id="total-cidades">—</b> cidades</div></article>
-    <article class="card kpi"><div class="ico green">◇</div><div class="price-kpi"><div class="klabel">Até R$ 150 mil</div><div class="big" id="imoveis-ate-150">—</div><div class="sub"><span id="percentual-ate-150">—</span> do total</div></div><div class="mini-donut" id="donut-ate-150"><span id="percentual-donut">—</span></div></article>
-    <article class="card kpi"><div class="ico purple">%</div><div><div class="klabel">Maior desconto</div><div class="maxdiscount" id="maior-desconto">—</div><div class="sub">sobre o valor de avaliação</div></div></article>
-    <article class="card kpi"><div class="ico orange">▱</div><div><div class="klabel">Modalidade principal</div><div style="font-size:16px;font-weight:850;margin-top:7px">Venda Direta Online</div><div class="sub"><b id="venda-direta-online" style="color:#15375f">—</b> imóveis</div></div></article>
+<main class="home-wrap">
+  <section class="home-search">
+    <div class="home-eyebrow">INTELIGÊNCIA IMOBILIÁRIA</div>
+    <h1>Encontre seu próximo investimento.</h1>
+    <p>Selecione o estado e a cidade para consultar os imóveis disponíveis.</p>
+    <form id="location-form">
+      <label for="estado">Estado</label>
+      <select id="estado" name="estado" required>
+        <option value="">Carregando estados...</option>
+      </select>
+      <label for="cidade">Cidade</label>
+      <select id="cidade" name="cidade" disabled required>
+        <option value="">Selecione primeiro o estado</option>
+      </select>
+      <button class="search-btn" id="search-button" type="submit" disabled>Encontrar oportunidades</button>
+      <div class="search-status" id="search-status" aria-live="polite"></div>
+    </form>
   </section>
-
-  <section class="card search-panel">
-      <div class="search-heading"><span>Encontre oportunidades</span> de investimento em leilões da CEF.</div>
-      <form id="location-form">
-        <label for="estado">Estado</label>
-          <select id="estado" name="estado" required>
-              <option value="">Carregando estados...</option>
-          </select>
-        <label for="cidade">Cidade</label>
-        <select id="cidade" name="cidade" disabled required><option value="">Selecione primeiro o estado</option></select>
-        <button class="search-btn" id="search-button" type="submit" disabled>➜ &nbsp; Encontrar oportunidades</button>
-        <div class="search-status" id="search-status" aria-live="polite"></div>
-      </form>
-    </section>
-
-  <section class="charts" aria-label="Detalhamento dos dados nacionais">
-    <article class="card panel">
-      <div class="panel-title"><span class="panel-icon">▥</span><div><h2>Imóveis por faixa de preço</h2><p>Quantidade e participação no total</p></div></div>
-      <div id="chart-precos" class="price-layout"></div>
-    </article>
-    <article class="card panel">
-      <div class="panel-title"><span class="panel-icon">％</span><div><h2>Imóveis por faixa de desconto</h2><p>Desconto sobre o valor de avaliação</p></div></div>
-      <div id="chart-descontos" class="discount-layout"></div>
-    </article>
-    <article class="card panel">
-      <div class="panel-title"><span class="panel-icon">▱</span><div><h2>Imóveis por modalidade de venda</h2><p>Quantidade e participação no total</p></div></div>
-      <div id="chart-modalidades" class="modality-layout"></div>
-    </article>
-    <article class="card region-panel">
-      <div class="panel-title"><span class="panel-icon">⌖</span><div><h2>Imóveis por região</h2><p>Participação no estoque nacional</p></div></div>
-      <div id="chart-regioes" class="region-layout"></div>
-    </article>
-    <article class="card type-panel">
-      <div class="panel-title"><span class="panel-icon">▥</span><div><h2>Tipo de imóvel</h2><p>Participação no total</p></div></div>
-      <div id="chart-tipos" class="type-layout"></div>
-    </article>
-  </section>
-  
 </main>
 <footer class="app-footer" aria-label="Informações do FindUp">
   <div class="app-footer-inner">
     <span class="app-footer-brand">© 2026 FindUp</span>
     <div class="app-footer-info">
-      <span id="publicacao-aplicacao">Publicação CEF: consultando...</span>
+      
       <strong id="versao-aplicacao">Versão —</strong>
       <span id="build-aplicacao">Build —</span>
     </div>
@@ -187,187 +175,70 @@ const estadoSelect=document.getElementById("estado");
 const cidadeSelect=document.getElementById("cidade");
 const searchButton=document.getElementById("search-button");
 const statusMessage=document.getElementById("search-status");
-const NOMES_ESTADOS = {AC:"Acre",AL:"Alagoas",AP:"Amapá",AM:"Amazonas",BA:"Bahia",CE:"Ceará",DF:"Distrito Federal",ES:"Espírito Santo",GO:"Goiás",MA:"Maranhão",MT:"Mato Grosso",MS:"Mato Grosso do Sul",MG:"Minas Gerais",PA:"Pará",PB:"Paraíba",PR:"Paraná",PE:"Pernambuco",PI:"Piauí",RJ:"Rio de Janeiro",RN:"Rio Grande do Norte",RS:"Rio Grande do Sul",RO:"Rondônia",RR:"Roraima",SC:"Santa Catarina",SP:"São Paulo",SE:"Sergipe",TO:"Tocantins"};
-function resetCidades(label){cidadeSelect.innerHTML="";const option=document.createElement("option");option.value="";option.textContent=label;cidadeSelect.appendChild(option);cidadeSelect.disabled=true;searchButton.disabled=true;}
+const NOMES_ESTADOS={AC:"Acre",AL:"Alagoas",AP:"Amapá",AM:"Amazonas",BA:"Bahia",CE:"Ceará",DF:"Distrito Federal",ES:"Espírito Santo",GO:"Goiás",MA:"Maranhão",MT:"Mato Grosso",MS:"Mato Grosso do Sul",MG:"Minas Gerais",PA:"Pará",PB:"Paraíba",PR:"Paraná",PE:"Pernambuco",PI:"Piauí",RJ:"Rio de Janeiro",RN:"Rio Grande do Norte",RS:"Rio Grande do Sul",RO:"Rondônia",RR:"Roraima",SC:"Santa Catarina",SP:"São Paulo",SE:"Sergipe",TO:"Tocantins"};
+function resetCidades(mensagem){
+  cidadeSelect.innerHTML="";
+  const option=document.createElement("option");
+  option.value="";
+  option.textContent=mensagem;
+  cidadeSelect.appendChild(option);
+  cidadeSelect.disabled=true;
+  searchButton.disabled=true;
+}
 async function carregarEstados(){
   estadoSelect.disabled=true;
-  statusMessage.textContent="Carregando estados do histórico da Caixa...";
-
+  statusMessage.textContent="Carregando estados...";
   try{
     const response=await fetch("/api/caixa/estados",{credentials:"same-origin",cache:"no-store"});
-    if(!response.ok)throw new Error(`Falha ao consultar estados (HTTP ${response.status}).`);
-
+    if(!response.ok)throw new Error("Falha ao consultar estados (HTTP "+response.status+").");
     const estados=await response.json();
     estadoSelect.innerHTML='<option value="">Selecione o estado</option>';
-
     estados.forEach(uf=>{
       const option=document.createElement("option");
       option.value=uf;
-      option.textContent=NOMES_ESTADOS[uf] || uf;
+      option.textContent=NOMES_ESTADOS[uf]||uf;
       estadoSelect.appendChild(option);
     });
-
     estadoSelect.disabled=false;
-    statusMessage.textContent=`${estados.length} estados encontrados.`;
+    statusMessage.textContent=estados.length+" estados disponíveis.";
   }catch(error){
     estadoSelect.innerHTML='<option value="">Erro ao carregar estados</option>';
-    statusMessage.textContent="Não foi possível carregar os estados.";
+    statusMessage.textContent="Não foi possível carregar os estados. Tente novamente.";
     console.error(error);
   }
 }
-async function carregarIndicadores(){
-  try{
-    const response=await fetch("/api/caixa/indicadores",{credentials:"same-origin",cache:"no-store"});
-    if(!response.ok) throw new Error(`Falha ao consultar indicadores (HTTP ${response.status}).`);
-    const dados=await response.json();
-    const numero=v=>Number(v).toLocaleString("pt-BR");
-    const percentual=Number(dados.percentualAte150Mil).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})+"%";
-    document.getElementById("publicacao-aplicacao").textContent="Publicação CEF: "+(dados.dataPublicacao || "Não informada");
-    document.getElementById("total-imoveis").textContent=numero(dados.totalImoveis);
-    document.getElementById("total-estados").textContent=numero(dados.estados);
-    document.getElementById("total-cidades").textContent=numero(dados.cidades);
-    document.getElementById("imoveis-ate-150").textContent=numero(dados.imoveisAte150Mil);
-    document.getElementById("percentual-ate-150").textContent=percentual;
-    document.getElementById("percentual-donut").textContent=percentual;
-    document.getElementById("donut-ate-150").style.background=`conic-gradient(#0879df 0 ${Number(dados.percentualAte150Mil)}%,#e6edf6 ${Number(dados.percentualAte150Mil)}% 100%)`;
-    document.getElementById("maior-desconto").textContent=Number(dados.maiorDesconto).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})+"%";
-    document.getElementById("venda-direta-online").textContent=numero(dados.vendaDiretaOnline);
-  }catch(error){
-    console.error("Não foi possível carregar os indicadores da Caixa:",error);
-    document.getElementById("publicacao-aplicacao").textContent="Falha ao atualizar indicadores";
-  }
-}
-
-const PALETA=["#0879df","#18b96b","#ff941b","#8552e8","#35bed0","#e85c7a","#b6c5d8","#a76cf4","#64748b"];
-const fmtNumero=v=>Number(v||0).toLocaleString("pt-BR");
-const fmtPercentual=v=>Number(v||0).toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1})+"%";
-function criarElemento(tag,classe,texto){const el=document.createElement(tag);if(classe)el.className=classe;if(texto!==undefined)el.textContent=texto;return el;}
-function criarDonut(dados,total,classe){
-  const donut=criarElemento("div",classe);
-  const soma=dados.reduce((s,item)=>s+Number(item.quantidade||0),0);
-  let acumulado=0;
-  const partes=dados.filter(item=>Number(item.quantidade)>0).map((item,i)=>{
-    const inicio=acumulado;acumulado+=soma?Number(item.quantidade)/soma*100:0;
-    return PALETA[i%PALETA.length]+" "+inicio.toFixed(2)+"% "+acumulado.toFixed(2)+"%";
-  });
-  donut.style.background=partes.length?"conic-gradient("+partes.join(",")+")":"#e6edf6";
-  const centro=criarElemento("div","donut-center",fmtNumero(total));
-  centro.appendChild(criarElemento("small","","imóveis"));
-  donut.appendChild(centro);return donut;
-}
-function renderizarListaDonut(containerId,dados,total,classe,legendaClasse){
-  const container=document.getElementById(containerId);container.replaceChildren();
-  container.appendChild(criarDonut(dados,total,classe));
-  const legenda=criarElemento("div",legendaClasse);
-  dados.forEach((item,i)=>{
-    const linha=criarElemento("div",legendaClasse==="legend"?"legend-row":"item");
-    const ponto=criarElemento("i","dot");ponto.style.background=PALETA[i%PALETA.length];
-    linha.appendChild(ponto);
-    if(legendaClasse==="legend"){
-      linha.appendChild(criarElemento("span","",item.nome));
-      linha.appendChild(criarElemento("b","",fmtNumero(item.quantidade)));
-      linha.appendChild(criarElemento("em","",fmtPercentual(item.percentual)));
-    }else{
-      const texto=criarElemento("span");
-      texto.appendChild(criarElemento("b","",item.nome));
-      texto.appendChild(document.createTextNode(fmtNumero(item.quantidade)+" ("+fmtPercentual(item.percentual)+")"));
-      linha.appendChild(texto);
-    }
-    legenda.appendChild(linha);
-  });
-  container.appendChild(legenda);
-}
-function renderizarDashboard(dados){
-  const total=Number(dados.totalImoveis||0);
-  const precos=dados.faixasPreco||[];
-  const precosContainer=document.getElementById("chart-precos");precosContainer.replaceChildren();
-  const barras=criarElemento("div","bars");
-  const maior=Math.max(1,...precos.map(x=>Number(x.quantidade||0)));
-  precos.forEach((item,i)=>{
-    const linha=criarElemento("div","barrow");
-    linha.appendChild(criarElemento("span","barlabel",item.nome));
-    const trilho=criarElemento("div","track");const preenchimento=criarElemento("div","fill");
-    preenchimento.style.width=(Number(item.quantidade||0)/maior*100)+"%";
-    preenchimento.style.background=PALETA[i%PALETA.length];trilho.appendChild(preenchimento);linha.appendChild(trilho);
-    linha.appendChild(criarElemento("span","barvalue",fmtNumero(item.quantidade)+" ("+fmtPercentual(item.percentual)+")"));
-    barras.appendChild(linha);
-  });
-  precosContainer.appendChild(barras);
-  const destaque=criarElemento("aside","price-highlight");
-  const ate150=precos.filter(x=>["Até R$ 50 mil","R$ 50–100 mil","R$ 100–150 mil"].includes(x.nome));
-  const qtdAte150=ate150.reduce((s,x)=>s+Number(x.quantidade||0),0);
-  const pctAte150=total?qtdAte150/total*100:0;
-  const mini=criarElemento("div","mini-donut");mini.style.background="conic-gradient(#0879df 0 "+pctAte150+"%,#e6edf6 "+pctAte150+"% 100%)";
-  mini.appendChild(criarElemento("span","",fmtPercentual(pctAte150)));destaque.appendChild(mini);
-  destaque.appendChild(criarElemento("small","","Até R$ 150 mil"));
-  destaque.appendChild(criarElemento("strong","",fmtNumero(qtdAte150)));
-  destaque.appendChild(criarElemento("b","","do total"));precosContainer.appendChild(destaque);
-  renderizarListaDonut("chart-descontos",dados.faixasDesconto||[],total,"donut","legend");
-  renderizarListaDonut("chart-modalidades",dados.modalidades||[],total,"modality-donut","modality-legend");
-  const regioes=document.getElementById("chart-regioes");regioes.replaceChildren();
-  const NS_SVG="http://www.w3.org/2000/svg";
-  const mapa=document.createElementNS(NS_SVG,"svg");
-  mapa.setAttribute("class","brazil-map");
-  mapa.setAttribute("viewBox","0 0 180 210");
-  mapa.setAttribute("role","img");
-  mapa.setAttribute("aria-label","Mapa esquemático do Brasil dividido por regiões");
-  const CORES_REGIOES={"Norte":"#18b96b","Nordeste":"#ffbf22","Centro-Oeste":"#08a8e8","Sudeste":"#0879df","Sul":"#8552e8"};
-  const formasMapa=[
-    ["M58 8 L83 15 L103 9 L122 22 L112 54 L91 64 L69 55 L43 62 L28 37 L43 24 Z","Norte"],
-    ["M122 22 L142 26 L154 48 L169 58 L160 82 L141 88 L127 72 L112 54 Z","Nordeste"],
-    ["M43 62 L69 55 L91 64 L92 91 L77 111 L51 107 L34 120 L22 99 L12 80 L28 62 Z","Centro-Oeste"],
-    ["M91 64 L112 54 L127 72 L141 88 L129 111 L111 125 L90 116 L77 111 L92 91 Z","Sudeste"],
-    ["M51 107 L77 111 L90 116 L111 125 L104 149 L93 171 L84 183 L63 151 L51 130 L34 120 Z","Sul"]
-  ];
-  const contorno=document.createElementNS(NS_SVG,"path");
-  contorno.setAttribute("d","M58 8 L83 15 L103 9 L122 22 L142 26 L154 48 L169 58 L160 82 L169 99 L151 116 L143 137 L126 150 L117 173 L99 195 L84 183 L80 160 L63 151 L51 130 L34 120 L22 99 L12 80 L25 58 L28 37 L43 24 Z");
-  contorno.setAttribute("fill","#eef4fb");contorno.setAttribute("stroke","#fff");contorno.setAttribute("stroke-width","3");mapa.appendChild(contorno);
-  formasMapa.forEach(([d,regiao])=>{const forma=document.createElementNS(NS_SVG,"path");forma.setAttribute("d",d);forma.setAttribute("fill",CORES_REGIOES[regiao]);forma.setAttribute("stroke","#fff");forma.setAttribute("stroke-width","2");mapa.appendChild(forma);});
-  regioes.appendChild(mapa);
-  const listaRegioes=criarElemento("div","region-list");
-  (dados.regioes||[]).filter(item=>item.nome!=="Não informado").sort((a,b)=>Number(b.quantidade||0)-Number(a.quantidade||0)).forEach(item=>{
-    const linha=criarElemento("div","region-item");const ponto=criarElemento("i","dot");ponto.style.background=CORES_REGIOES[item.nome]||"#94a3b8";
-    linha.appendChild(ponto);linha.appendChild(criarElemento("b","",item.nome));
-    linha.appendChild(criarElemento("strong","",fmtNumero(item.quantidade)));
-    linha.appendChild(criarElemento("span","",fmtPercentual(item.percentual)));listaRegioes.appendChild(linha);
-  });
-  regioes.appendChild(listaRegioes);
-  const tiposOrdenados=[...(dados.tipos||[])].sort((a,b)=>Number(b.quantidade||0)-Number(a.quantidade||0));
-  renderizarListaDonut("chart-tipos",tiposOrdenados,total,"type-donut","type-legend");
-  document.getElementById("dashboard-footnote").textContent="Fonte: última publicação nacional de imóveis da Caixa · "+(dados.dataPublicacao||"data não informada")+". Dados sujeitos a atualização pela CEF.";
-}
-async function carregarDashboard(){
-  try{
-    const response=await fetch("/api/caixa/dashboard",{credentials:"same-origin",cache:"no-store"});
-    if(!response.ok)throw new Error("Falha ao consultar dashboard (HTTP "+response.status+").");
-    renderizarDashboard(await response.json());
-  }catch(error){console.error("Não foi possível carregar os gráficos do dashboard:",error);}
-}
-
-carregarIndicadores();
-carregarDashboard();
-carregarEstados();
 estadoSelect.addEventListener("change",async()=>{
-  const estado=estadoSelect.value;statusMessage.textContent="";
+  const estado=estadoSelect.value;
+  statusMessage.textContent="";
   if(!estado){resetCidades("Selecione primeiro o estado");return;}
   resetCidades("Carregando cidades...");
-  statusMessage.textContent="Consultando cidades com imóveis na Caixa...";
+  statusMessage.textContent="Consultando cidades disponíveis...";
   try{
-    const response=await fetch(`/api/caixa/cidades?estado=${encodeURIComponent(estado)}`,{credentials:"same-origin",cache:"no-store"});
-    if(!response.ok)throw new Error(`Falha ao consultar cidades (HTTP ${response.status}).`);
-    const cidades=await response.json();resetCidades("Selecione a cidade");
-    cidades.forEach(nome=>{const option=document.createElement("option");option.value=nome;option.textContent=nome;cidadeSelect.appendChild(option);});
+    const response=await fetch("/api/caixa/cidades?estado="+encodeURIComponent(estado),{credentials:"same-origin",cache:"no-store"});
+    if(!response.ok)throw new Error("Falha ao consultar cidades (HTTP "+response.status+").");
+    const cidades=await response.json();
+    resetCidades("Selecione a cidade");
+    cidades.forEach(nome=>{
+      const option=document.createElement("option");
+      option.value=nome;
+      option.textContent=nome;
+      cidadeSelect.appendChild(option);
+    });
     cidadeSelect.disabled=cidades.length===0;
-    statusMessage.textContent=cidades.length?`${cidades.length} cidades encontradas.`:"Nenhuma cidade encontrada para este estado.";
-  }catch(error){resetCidades("Não foi possível carregar");statusMessage.textContent="Erro ao consultar cidades. Tente novamente.";console.error(error);}
+    statusMessage.textContent=cidades.length?cidades.length+" cidades disponíveis.":"Nenhuma cidade encontrada para este estado.";
+  }catch(error){
+    resetCidades("Não foi possível carregar");
+    statusMessage.textContent="Erro ao consultar cidades. Tente novamente.";
+    console.error(error);
+  }
 });
 cidadeSelect.addEventListener("change",()=>{searchButton.disabled=!cidadeSelect.value;});
 document.getElementById("location-form").addEventListener("submit",event=>{
-  event.preventDefault();if(!estadoSelect.value||!cidadeSelect.value)return;
+  event.preventDefault();
+  if(!estadoSelect.value||!cidadeSelect.value)return;
   const params=new URLSearchParams({estado:estadoSelect.value,cidade:cidadeSelect.value});
-  window.location.href=`/pesquisa?${params.toString()}`;
+  window.location.href="/pesquisa?"+params.toString();
 });
-
 async function carregarVersaoAplicacao(){
   const versao=document.getElementById("versao-aplicacao");
   const build=document.getElementById("build-aplicacao");
@@ -376,21 +247,16 @@ async function carregarVersaoAplicacao(){
     if(!resposta.ok)throw new Error("HTTP "+resposta.status);
     const dados=await resposta.json();
     versao.textContent="Versão v"+dados.versao;
-    const data=dados.dataBuild&&dados.dataBuild!=="indisponível"
-      ?new Date(dados.dataBuild).toLocaleString("pt-BR")
-      :"data indisponível";
+    const data=dados.dataBuild&&dados.dataBuild!=="indisponível"?new Date(dados.dataBuild).toLocaleString("pt-BR"):"data indisponível";
     const commit=dados.commit&&dados.commit!=="local"?" · "+dados.commit.substring(0,7):"";
     build.textContent="Build "+data+commit;
     build.title="Commit: "+(dados.commit||"não informado");
-  }catch(erro){
+  }catch(error){
     versao.textContent="Versão não disponível";
     build.textContent="";
-    console.warn("Não foi possível consultar a versão do FindUp:",erro);
+    console.warn("Não foi possível consultar a versão do FindUp:",error);
   }
 }
-
-carregarVersaoAplicacao();
-
 const botaoMenu=document.getElementById("botao-menu");
 const menuLateral=document.getElementById("menu-lateral");
 const menuOverlay=document.getElementById("menu-overlay");
@@ -406,7 +272,8 @@ botaoMenu.addEventListener("click",()=>alterarMenu(!menuLateral.classList.contai
 fecharMenu.addEventListener("click",()=>alterarMenu(false));
 menuOverlay.addEventListener("click",()=>alterarMenu(false));
 document.addEventListener("keydown",evento=>{if(evento.key==="Escape")alterarMenu(false);});
-
+carregarEstados();
+carregarVersaoAplicacao();
 </script>
 
 <script>
