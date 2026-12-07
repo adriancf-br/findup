@@ -1,28 +1,34 @@
 # Backlog — FindUp
 
-Este arquivo concentra tarefas futuras, melhorias e correções ainda não implementadas no FindUp.
+Este arquivo registra funcionalidades futuras, melhorias e correções ainda não implementadas.
 
-## Planejado
+## Versão 0.3.0-SNAPSHOT — Planejamento
 
-### Localização aproximada por município
+### Prioridade 1 — Evolução da localização no mapa
 
-- [ ] Consumir a base nacional `dados/geocodificacao/referencias_cidades.csv`, produzida pelo Monitor Caixa.
-- [ ] Definir o mecanismo de entrega/atualização dessa base entre os dois projetos.
-- [ ] Identificar o município pela combinação UF + cidade, com normalização consistente.
-- [ ] Para imóveis sem coordenadas exatas, utilizar a coordenada de referência do município.
-- [ ] Exibir esses imóveis com marcador amarelo, separado dos marcadores azuis de localização exata.
-- [ ] Agrupar no marcador do município os imóveis sem coordenadas exatas correspondentes àquela cidade.
-- [ ] Informar no popup que a posição é uma referência aproximada do município e não o endereço real do imóvel.
-- [ ] Se não houver referência cadastrada para o município, apresentar o imóvel em uma condição claramente identificada como localização indisponível, sem inventar coordenadas.
+- [ ] Integrar a base nacional `dados/geocodificacao/referencias_cidades.csv`, produzida pelo Monitor Caixa.
+- [ ] Definir como a base de referências será disponibilizada e atualizada entre o Monitor Caixa e o FindUp.
+- [ ] Identificar municípios pela combinação UF + cidade, com normalização consistente.
+- [ ] Exibir imóveis sem coordenadas exatas usando a referência geográfica do município, quando disponível.
+- [ ] Diferenciar visualmente coordenadas exatas (marcadores azuis) e referências aproximadas (marcadores amarelos).
+- [ ] Agrupar no marcador do município os imóveis sem coordenadas exatas correspondentes.
+- [ ] Informar claramente no mapa que a posição é aproximada e não representa o endereço real do imóvel.
+- [ ] Quando não houver referência válida, indicar localização indisponível sem inventar coordenadas ou ocultar o imóvel.
 
-## Melhorias futuras
+### Prioridade 2 — Preparação para referências por bairro
 
-- [ ] Evoluir a localização aproximada por município para localização por bairro, consumindo uma futura base de referências de bairros.
-- [ ] Manter a prioridade: coordenada exata do imóvel; referência do bairro; referência do município.
+- [ ] Evoluir a localização aproximada por município para referência por bairro, quando houver uma base confiável.
+- [ ] Aplicar a seguinte ordem de preferência: coordenada exata do imóvel; referência do bairro; referência do município.
+- [ ] Manter explícita a precisão da localização apresentada ao usuário.
 
-## Critérios de conclusão
+### Critérios de conclusão
 
-- [ ] Os imóveis com coordenadas exatas continuam sendo exibidos normalmente em azul.
-- [ ] Os imóveis sem coordenadas exatas são exibidos em amarelo quando existe referência geográfica válida.
-- [ ] A posição aproximada nunca é apresentada como endereço preciso.
+- [ ] Imóveis com coordenadas exatas continuam identificados em azul.
+- [ ] Imóveis sem coordenadas exatas usam marcador amarelo apenas quando existe referência geográfica válida.
+- [ ] O mapa e os popups distinguem claramente localização exata e aproximada.
 - [ ] A ausência de referência não provoca perda ou ocultação silenciosa do imóvel.
+- [ ] A base geográfica pode ser atualizada sem edição manual do código da aplicação.
+
+## Ideias futuras — ainda sem priorização
+
+Novas propostas serão registradas aqui antes de entrarem no escopo de uma versão.
