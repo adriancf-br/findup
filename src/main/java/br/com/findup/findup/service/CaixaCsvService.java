@@ -76,22 +76,17 @@ public class CaixaCsvService {
     }
 
     private static String extrairDataGeracao(List<List<String>> registros) {
+        // A Caixa informa a data de geração na coluna D (índice 3) do CSV.
         for (List<String> linha : registros) {
-            for (int i = 0; i < linha.size() - 1; i++) {
-                String rotulo = limpar(linha.get(i))
-                        .toLowerCase(Locale.ROOT)
-                        .replace("ç", "c")
-                        .replace("ã", "a");
-                if (!"data de geracao".equals(rotulo)) {
-                    continue;
-                }
+            if (linha.size() <= 3) {
+                continue;
+            }
 
-                String valor = limpar(linha.get(i + 1));
-                try {
-                    return LocalDate.parse(valor, FORMATO_DATA).format(FORMATO_DATA);
-                } catch (java.time.format.DateTimeParseException ignored) {
-                    // Continua procurando caso a célula seguinte não contenha uma data.
-                }
+            String valor = limpar(linha.get(3));
+            try {
+                return LocalDate.parse(valor, FORMATO_DATA).format(FORMATO_DATA);
+            } catch (java.time.format.DateTimeParseException ignored) {
+                // Continua até encontrar uma data válida na coluna D.
             }
         }
         return "Não informada";
