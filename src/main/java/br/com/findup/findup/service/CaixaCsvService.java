@@ -35,6 +35,7 @@ public class CaixaCsvService {
     );
     private static final Charset CAIXA_CHARSET = Charset.forName("windows-1252");
     private static final DateTimeFormatter FORMATO_DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    private static final DateTimeFormatter FORMATO_DATA_HORA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     private static final String COLUNA_IMOVEL = "N° do imóvel";
     private static final String COLUNA_PRECO = "Preço";
@@ -74,6 +75,28 @@ public class CaixaCsvService {
         }
     }
 
+    private static String extrairDataGeracao(List<List<String>> registros) {
+        for (List<String> linha : registros) {
+            for (int i = 0; i < linha.size() - 1; i++) {
+                String rotulo = limpar(linha.get(i))
+                        .toLowerCase(Locale.ROOT)
+                        .replace("ç", "c")
+                        .replace("ã", "a");
+                if (!"data de geracao".equals(rotulo)) {
+                    continue;
+                }
+
+                String valor = limpar(linha.get(i + 1));
+                try {
+                    return LocalDate.parse(valor, FORMATO_DATA).format(FORMATO_DATA);
+                } catch (java.time.format.DateTimeParseException ignored) {
+                    // Continua procurando caso a célula seguinte não contenha uma data.
+                }
+            }
+        }
+        return "Não informada";
+    }
+
     private DadosCsv carregarCsv() throws IOException {
         Path arquivo = localizarArquivoMaisRecente();
         String conteudo = Files.readString(arquivo, CAIXA_CHARSET);
@@ -82,11 +105,15 @@ public class CaixaCsvService {
         }
 
         Matcher matcherArquivo = ARQUIVO_HISTORICO.matcher(arquivo.getFileName().toString());
-        String dataPublicacao = matcherArquivo.matches()
-                ? LocalDate.parse(matcherArquivo.group(1), DateTimeFormatter.BASIC_ISO_DATE).format(FORMATO_DATA)
+        String dataCaptura = matcherArquivo.matches()
+                ? java.time.LocalDateTime.parse(
+                        matcherArquivo.group(1) + matcherArquivo.group(2),
+                        DateTimeFormatter.ofPattern("yyyyMMddHHmmss"))
+                    .format(FORMATO_DATA_HORA)
                 : "Não informada";
 
         List<List<String>> registros = analisarCsv(conteudo);
+        String dataPublicacao = extrairDataGeracao(registros);
         int indiceCabecalho = -1;
         int colunaUf = -1;
         int colunaCidade = -1;
@@ -166,7 +193,7 @@ public class CaixaCsvService {
                 colunaImovel, colunaPreco, colunaDesconto, colunaModalidade,
                 colunaBairro, colunaEndereco, colunaAvaliacao, colunaFinanciamento, colunaDescricao, colunaLink,
                 colunaLatitude, colunaLongitude, colunaGeoStatus,
-                colunaRefLatitude, colunaRefLongitude, colunaRefNivel, colunaRefNome, dataPublicacao);
+                colunaRefLatitude, colunaRefLongitude, colunaRefNivel, colunaRefNome, dataPublicacao, dataCaptura);
     }
 
     /**
@@ -245,7 +272,7 @@ public class CaixaCsvService {
                     .divide(BigDecimal.valueOf(totalImoveis), 2, RoundingMode.HALF_UP);
 
         return new IndicadoresCaixa(totalImoveis, imoveisAte150Mil, percentual,
-                maiorDesconto, vendaDiretaOnline, cidades.size(), estados.size(), dados.dataPublicacao);
+                maiorDesconto, vendaDiretaOnline, cidades.size(), estados.size(), dados.dataPublicacao, dados.dataCaptura);
     }
 
 
@@ -615,5 +642,5 @@ public class CaixaCsvService {
                             int colunaLatitude, int colunaLongitude, int colunaGeoStatus,
                             int colunaRefLatitude, int colunaRefLongitude,
                             int colunaRefNivel, int colunaRefNome,
-                            String dataPublicacao) {}
+                            String dataPublicacao, String dataCaptura) {}
 }
