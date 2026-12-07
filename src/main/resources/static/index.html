@@ -88,6 +88,12 @@ body{margin:0;background:linear-gradient(145deg,#eaf4ff,#f7faff 58%,#e8f2ff);fon
 .side-login{margin-top:auto;padding:13px;border-radius:10px;background:#0865f5;color:#fff;text-align:center;text-decoration:none;font-weight:700}
 
 
+.user-profile{margin-left:auto;display:flex;align-items:center;gap:9px;min-width:0;color:#fff}
+.user-avatar{width:34px;height:34px;flex:0 0 34px;border-radius:50%;object-fit:cover;border:1px solid #8cc9ee;background:#23334c}
+.user-email{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:600}
+.user-logout{border:1px solid #8cc9ee;border-radius:8px;padding:7px 12px;background:#ffffff0a;color:#fff;font-size:12px;font-weight:700;cursor:pointer}
+.user-logout:hover{background:#ffffff20}
+@media(max-width:700px){.user-profile{gap:6px}.user-avatar{width:30px;height:30px;flex-basis:30px}.user-email{max-width:105px;font-size:11px}.user-logout{padding:6px 9px;font-size:11px}}
 .login-link{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;color:#fff;text-decoration:none;border:1px solid #8cc9ee;border-radius:9px;padding:8px 14px;font-size:13px;font-weight:700;white-space:nowrap}
 .login-link:hover{background:#ffffff20}
 @media(max-width:700px){.login-link{padding:7px 10px;font-size:12px}}
@@ -444,11 +450,42 @@ document.addEventListener("keydown",evento=>{if(evento.key==="Escape")alterarMen
     })
     .then(usuario => {
         if (!usuario.autenticado) return;
+
         links.forEach(link => {
-            link.textContent = "Sair";
-            link.href = "#sair";
-            link.setAttribute("aria-label", "Encerrar sessão");
-            link.addEventListener("click", sair);
+            if (link.classList.contains("login-link")) {
+                const perfil = document.createElement("div");
+                perfil.className = "user-profile";
+                perfil.title = usuario.nome || usuario.email || "Usuário conectado";
+
+                const foto = document.createElement("img");
+                foto.className = "user-avatar";
+                foto.alt = "";
+                foto.referrerPolicy = "no-referrer";
+                if (usuario.foto) {
+                    foto.src = usuario.foto;
+                } else {
+                    foto.classList.add("user-avatar-fallback");
+                    foto.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='20' fill='%233b82f6'/%3E%3Ctext x='20' y='26' text-anchor='middle' font-size='18' fill='white'%3E"+encodeURIComponent((usuario.nome || usuario.email || "U").charAt(0).toUpperCase())+"%3C/text%3E%3C/svg%3E";
+                }
+
+                const email = document.createElement("span");
+                email.className = "user-email";
+                email.textContent = usuario.email || usuario.nome || "Usuário conectado";
+
+                const botaoSair = document.createElement("button");
+                botaoSair.type = "button";
+                botaoSair.className = "user-logout";
+                botaoSair.textContent = "Sair";
+                botaoSair.addEventListener("click", sair);
+
+                perfil.append(foto, email, botaoSair);
+                link.replaceWith(perfil);
+            } else {
+                link.textContent = "Sair";
+                link.href = "#sair";
+                link.setAttribute("aria-label", "Encerrar sessão");
+                link.addEventListener("click", sair);
+            }
         });
     })
     .catch(error => console.warn("Não foi possível consultar a sessão:", error));
