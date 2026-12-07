@@ -9,6 +9,11 @@ public class HomeController {
 
     @GetMapping("/")
     public String home() {
+        return "redirect:/login";
+    }
+
+    @GetMapping("/inicio")
+    public String inicio() {
         return "forward:/index.html";
     }
 
