@@ -10,5 +10,6 @@ public record IndicadoresCaixa(
         long vendaDiretaOnline,
         long cidades,
         long estados,
-        String dataPublicacao
+        String dataPublicacao,
+        String dataCaptura
 ) {}
