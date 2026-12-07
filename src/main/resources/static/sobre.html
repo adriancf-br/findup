@@ -129,26 +129,30 @@ main{padding:52px 0 66px}.section-heading{max-width:760px;margin-bottom:25px}.se
     <div class="version-summary">
       <article>
         <h3>Versão 0.1.0-SNAPSHOT</h3>
-        <p>Estrutura inicial da plataforma: consulta de imóveis da Caixa por estado e cidade, filtros de pesquisa, indicadores e gráficos.</p>
-        <p>Incorporação do mapa interativo, inicialmente com referências geográficas por bairro.</p>
+        <p>Criação da estrutura inicial do FindUp para consultar imóveis da Caixa por estado e cidade.</p>
+        <p>Inclusão de filtros de pesquisa, indicadores e gráficos para analisar os resultados.</p>
+        <p>Primeira versão do mapa, com referências geográficas por bairro.</p>
       </article>
       <article>
         <h3>Versão 0.2.0-SNAPSHOT <span class="release-version">Concluída</span></h3>
-        <p>Evolução do mapa para acompanhar os imóveis exibidos na pesquisa e melhorias na localização geográfica.</p>
-        <p>Login opcional com Google, identificação do usuário por foto e e-mail, gerenciamento de sessão e logout. Também foram aprimoradas a navegação e a apresentação do histórico.</p>
+        <p><strong>Mapa vinculado à pesquisa:</strong> a visualização passou a acompanhar os imóveis efetivamente apresentados na página de resultados, respeitando a consulta realizada pelo usuário.</p>
+        <p><strong>Tratamento geográfico:</strong> foram aprimoradas a obtenção e a utilização das coordenadas dos imóveis. A aplicação passou a distinguir posições exatas de referências aproximadas, sem tratar uma referência geográfica como se fosse necessariamente o endereço preciso do imóvel.</p>
+        <p><strong>Acesso e sessão:</strong> foi implementado o login opcional com Google, utilizando os dados básicos do perfil (nome, e-mail e foto), além da identificação da sessão, apresentação do perfil no cabeçalho e encerramento da sessão por logout. As funcionalidades de pesquisa continuam acessíveis sem login.</p>
+        <p><strong>Navegação:</strong> foram padronizados o cabeçalho, o acesso à página inicial pelo logotipo e o histórico de versões.</p>
       </article>
       <article>
         <h3>Versão 0.3.0-SNAPSHOT <span class="release-version">Em desenvolvimento</span></h3>
-        <p>Foco na evolução da localização geográfica: referências por município para imóveis sem coordenadas exatas, distinção visual entre posições exatas e aproximadas e preparação para referências por bairro.</p>
+        <p>Previsão: ampliar a cobertura e a confiabilidade da localização dos imóveis sem coordenadas exatas, começando por referências municipais e preparando a evolução para referências por bairro.</p>
       </article>
     </div>
-    <h3 class="current-changes-title">Escopo planejado da versão 0.3.0</h3>
+    <h3 class="current-changes-title">Previsões de modificações da versão 0.3.0</h3>
     <ol class="commit-history">
-      <li><strong>Base geográfica:</strong> integrar e atualizar referências de municípios produzidas pelo Monitor Caixa.</li>
-      <li><strong>Localização aproximada:</strong> posicionar imóveis sem coordenadas exatas usando referências municipais válidas.</li>
-      <li><strong>Precisão visual:</strong> diferenciar marcadores exatos e aproximados e explicar a precisão no mapa.</li>
-      <li><strong>Hierarquia de localização:</strong> priorizar coordenada exata, depois bairro e, por último, município.</li>
-      <li><strong>Integridade:</strong> não inventar coordenadas nem ocultar imóveis quando não houver referência.</li>
+      <li><strong>Integração da base geográfica:</strong> utilizar o arquivo nacional de referências de cidades produzido pelo Monitor Caixa e definir como essa base será disponibilizada e atualizada no FindUp.</li>
+      <li><strong>Identificação do município:</strong> relacionar cada imóvel à referência correspondente por meio da UF e do nome do município normalizados.</li>
+      <li><strong>Localização aproximada:</strong> quando não houver coordenada exata, utilizar uma referência municipal válida, agrupando os imóveis sem localização exata por município.</li>
+      <li><strong>Representação no mapa:</strong> manter os marcadores azuis para coordenadas exatas e utilizar marcadores amarelos para referências aproximadas, informando claramente que a posição não representa o endereço real do imóvel.</li>
+      <li><strong>Evolução para referências por bairro:</strong> preparar a hierarquia de localização para priorizar coordenada exata, depois referência de bairro e, por último, referência municipal, conforme a disponibilidade de dados confiáveis.</li>
+      <li><strong>Tratamento de dados ausentes:</strong> quando não existir referência válida, informar que a localização está indisponível, sem inventar coordenadas ou ocultar silenciosamente o imóvel.</li>
     </ol>
   </section>
 <main class="container">
