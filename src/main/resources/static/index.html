@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2212%22 fill=%22%23062b55%22/%3E%3Cpath d=%22M7 29 32 7l25 22H46L32 17 18 30v25H7z%22 fill=%22white%22/%3E%3Cpath d=%22M23 51V39l6-3v15zm9 0V32l6-3v22zm9 0V25l6-3v29z%22 fill=%22%2300d8e9%22/%3E%3C/svg%3E">
-<title>FindUp | Cenário Nacional</title>
+<title>FindUp | Home</title>
 <style>
 :root{--navy:#082d59;--navy2:#06447d;--blue:#0879df;--cyan:#08c4df;--text:#10294b;--muted:#60758f;--bg:#edf5ff;--line:#dbe8f6;--white:#fff;--green:#18b96b;--orange:#ff941b;--purple:#8552e8;--red:#e85c7a}
 *{box-sizing:border-box}
@@ -179,7 +179,7 @@ body{margin:0;background:linear-gradient(145deg,#eaf4ff,#f7faff 58%,#e8f2ff);fon
   .side-nav .nav-icon{width:42px;height:42px;flex-basis:42px}
 }
 
-</style>
+.home-dashboard{max-width:760px}.home-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:25px 0}.home-summary article{padding:15px;border:1px solid #e1ebf5;border-radius:12px;background:#f7faff}.home-summary span{display:block;color:#60758f;font-size:12px;font-weight:650}.home-summary strong{display:block;color:#092d59;font-size:25px;font-weight:900;margin-top:5px}.home-shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}.home-shortcut{display:flex;align-items:center;gap:12px;padding:16px;border:1px solid #dbe8f6;border-radius:13px;background:#fff;color:#18365c;text-decoration:none}.home-shortcut:hover{transform:translateY(-2px);box-shadow:0 8px 20px #1c5c9418}.home-shortcut.primary{border-color:#b9d9f5;background:#f3f9ff}.shortcut-icon{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border-radius:12px;background:#e5f2ff;color:#0879df;font-size:22px}.home-shortcut strong,.home-shortcut small{display:block}.home-shortcut strong{font-size:13px}.home-shortcut small{margin-top:5px;color:#60758f;font-size:11px;line-height:1.4}.home-shortcut>b{margin-left:auto;color:#0879df;font-size:20px}@media(max-width:600px){.home-summary{grid-template-columns:1fr 1fr}.home-summary article:first-child{grid-column:1/-1}.home-shortcuts{grid-template-columns:1fr}.home-dashboard{padding:28px 22px}}</style>
 </head>
 <body>
 <header class="topbar">
@@ -200,31 +200,9 @@ body{margin:0;background:linear-gradient(145deg,#eaf4ff,#f7faff 58%,#e8f2ff);fon
 <div class="menu-overlay" id="menu-overlay" hidden></div>
 <aside class="side-menu" id="menu-lateral" aria-label="Menu principal" aria-hidden="true">
   <div class="side-menu-header"><div><span class="side-menu-kicker">FINDUP</span></div><button id="fechar-menu" type="button" aria-label="Fechar menu">×</button></div>
-  <nav class="side-nav">
-    <a class="active" aria-current="page" href="/inicio"><span class="nav-icon">⌂</span><span>Cenário Nacional</span></a>
-    <a href="/pesquisa"><span class="nav-icon">⌕</span><span>Imóveis por Cidade</span></a>
-    <a href="/sobre.html"><span class="nav-icon">ⓘ</span><span>Sobre o FindUp</span></a>
-  </nav>
+  <nav class="side-nav"><a class="active" aria-current="page" href="/inicio"><span class="nav-icon">⌂</span><span>Home</span></a><a href="/pesquisa"><span class="nav-icon">⌕</span><span>Imóveis por Cidade</span></a><a href="/cenario-nacional.html"><span class="nav-icon">▥</span><span>Cenário Nacional</span></a><a href="/sobre.html"><span class="nav-icon">ⓘ</span><span>Sobre o FindUp</span></a></nav>
   </aside>
-<main class="home-wrap">
-  <section class="home-search">
-    <div class="home-eyebrow">INTELIGÊNCIA IMOBILIÁRIA</div>
-    <h1>Encontre seu próximo investimento.</h1>
-    <p>Selecione o estado e a cidade para consultar os imóveis disponíveis.</p>
-    <form id="location-form">
-      <label for="estado">Estado</label>
-      <select id="estado" name="estado" required>
-        <option value="">Carregando estados...</option>
-      </select>
-      <label for="cidade">Cidade</label>
-      <select id="cidade" name="cidade" disabled required>
-        <option value="">Selecione primeiro o estado</option>
-      </select>
-      <button class="search-btn" id="search-button" type="submit" disabled>Encontrar oportunidades</button>
-      <div class="search-status" id="search-status" aria-live="polite"></div>
-    </form>
-  </section>
-</main>
+<main class="home-wrap"><section class="home-search home-dashboard"><div class="home-eyebrow">INTELIGÊNCIA IMOBILIÁRIA</div><h1>Bem-vindo ao FindUp.</h1><p>Explore oportunidades imobiliárias da Caixa com análises por município e uma visão consolidada do cenário nacional.</p><div class="home-summary" aria-label="Resumo nacional"><article><span>Imóveis disponíveis</span><strong id="home-total-imoveis">—</strong></article><article><span>Estados</span><strong id="home-total-estados">—</strong></article><article><span>Cidades</span><strong id="home-total-cidades">—</strong></article></div><div class="home-shortcuts"><a class="home-shortcut primary" href="/pesquisa"><span class="shortcut-icon">⌕</span><span><strong>Imóveis por Cidade</strong><small>Pesquise, filtre e visualize imóveis no mapa</small></span><b>→</b></a><a class="home-shortcut" href="/cenario-nacional.html"><span class="shortcut-icon">▥</span><span><strong>Cenário Nacional</strong><small>Consulte indicadores e gráficos do mercado</small></span><b>→</b></a></div></section></main>
 <footer class="app-footer" aria-label="Informações do FindUp">
   <div class="app-footer-inner">
     <span class="app-footer-brand">© 2026 FindUp</span>
@@ -236,74 +214,7 @@ body{margin:0;background:linear-gradient(145deg,#eaf4ff,#f7faff 58%,#e8f2ff);fon
   </div>
 </footer>
 <script>
-const estadoSelect=document.getElementById("estado");
-const cidadeSelect=document.getElementById("cidade");
-const searchButton=document.getElementById("search-button");
-const statusMessage=document.getElementById("search-status");
-const NOMES_ESTADOS={AC:"Acre",AL:"Alagoas",AP:"Amapá",AM:"Amazonas",BA:"Bahia",CE:"Ceará",DF:"Distrito Federal",ES:"Espírito Santo",GO:"Goiás",MA:"Maranhão",MT:"Mato Grosso",MS:"Mato Grosso do Sul",MG:"Minas Gerais",PA:"Pará",PB:"Paraíba",PR:"Paraná",PE:"Pernambuco",PI:"Piauí",RJ:"Rio de Janeiro",RN:"Rio Grande do Norte",RS:"Rio Grande do Sul",RO:"Rondônia",RR:"Roraima",SC:"Santa Catarina",SP:"São Paulo",SE:"Sergipe",TO:"Tocantins"};
-function resetCidades(mensagem){
-  cidadeSelect.innerHTML="";
-  const option=document.createElement("option");
-  option.value="";
-  option.textContent=mensagem;
-  cidadeSelect.appendChild(option);
-  cidadeSelect.disabled=true;
-  searchButton.disabled=true;
-}
-async function carregarEstados(){
-  estadoSelect.disabled=true;
-  statusMessage.textContent="Carregando estados...";
-  try{
-    const response=await fetch("/api/caixa/estados",{credentials:"same-origin",cache:"no-store"});
-    if(!response.ok)throw new Error("Falha ao consultar estados (HTTP "+response.status+").");
-    const estados=await response.json();
-    estadoSelect.innerHTML='<option value="">Selecione o estado</option>';
-    estados.forEach(uf=>{
-      const option=document.createElement("option");
-      option.value=uf;
-      option.textContent=NOMES_ESTADOS[uf]||uf;
-      estadoSelect.appendChild(option);
-    });
-    estadoSelect.disabled=false;
-    statusMessage.textContent=estados.length+" estados disponíveis.";
-  }catch(error){
-    estadoSelect.innerHTML='<option value="">Erro ao carregar estados</option>';
-    statusMessage.textContent="Não foi possível carregar os estados. Tente novamente.";
-    console.error(error);
-  }
-}
-estadoSelect.addEventListener("change",async()=>{
-  const estado=estadoSelect.value;
-  statusMessage.textContent="";
-  if(!estado){resetCidades("Selecione primeiro o estado");return;}
-  resetCidades("Carregando cidades...");
-  statusMessage.textContent="Consultando cidades disponíveis...";
-  try{
-    const response=await fetch("/api/caixa/cidades?estado="+encodeURIComponent(estado),{credentials:"same-origin",cache:"no-store"});
-    if(!response.ok)throw new Error("Falha ao consultar cidades (HTTP "+response.status+").");
-    const cidades=await response.json();
-    resetCidades("Selecione a cidade");
-    cidades.forEach(nome=>{
-      const option=document.createElement("option");
-      option.value=nome;
-      option.textContent=nome;
-      cidadeSelect.appendChild(option);
-    });
-    cidadeSelect.disabled=cidades.length===0;
-    statusMessage.textContent=cidades.length?cidades.length+" cidades disponíveis.":"Nenhuma cidade encontrada para este estado.";
-  }catch(error){
-    resetCidades("Não foi possível carregar");
-    statusMessage.textContent="Erro ao consultar cidades. Tente novamente.";
-    console.error(error);
-  }
-});
-cidadeSelect.addEventListener("change",()=>{searchButton.disabled=!cidadeSelect.value;});
-document.getElementById("location-form").addEventListener("submit",event=>{
-  event.preventDefault();
-  if(!estadoSelect.value||!cidadeSelect.value)return;
-  const params=new URLSearchParams({estado:estadoSelect.value,cidade:cidadeSelect.value});
-  window.location.href="/pesquisa?"+params.toString();
-});
+async function carregarResumoHome(){try{const r=await fetch("/api/caixa/indicadores",{credentials:"same-origin",cache:"no-store"});if(!r.ok)throw new Error("HTTP "+r.status);const d=await r.json();document.getElementById("home-total-imoveis").textContent=Number(d.totalImoveis||0).toLocaleString("pt-BR");document.getElementById("home-total-estados").textContent=Number(d.estados||0).toLocaleString("pt-BR");document.getElementById("home-total-cidades").textContent=Number(d.cidades||0).toLocaleString("pt-BR");}catch(e){console.warn("Falha ao carregar resumo da Home",e);}}
 async function carregarVersaoAplicacao(){
   const versao=document.getElementById("versao-aplicacao");
   const build=document.getElementById("build-aplicacao");
@@ -337,8 +248,10 @@ botaoMenu.addEventListener("click",()=>alterarMenu(!menuLateral.classList.contai
 fecharMenu.addEventListener("click",()=>alterarMenu(false));
 menuOverlay.addEventListener("click",()=>alterarMenu(false));
 document.addEventListener("keydown",evento=>{if(evento.key==="Escape")alterarMenu(false);});
-carregarEstados();
+
 carregarVersaoAplicacao();
+
+carregarResumoHome();
 </script>
 
 <script>
