@@ -3,6 +3,7 @@ package br.com.findup.findup.dto;
 import java.math.BigDecimal;
 
 public record ImovelCaixaDTO(
+        String numeroImovel,
         String bairro,
         BigDecimal preco,
         BigDecimal valorAvaliacao,
