@@ -36,7 +36,8 @@ public class UsuarioAutenticadoController {
             return Map.of(
                     "autenticado", true,
                     "nome", usuario.getFullName(),
-                    "email", usuario.getEmail()
+                    "email", usuario.getEmail(),
+                    "foto", usuario.getUserInfo().getPicture()
             );
         }
 
