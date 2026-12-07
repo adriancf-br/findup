@@ -165,7 +165,12 @@ main{padding:52px 0 66px}.section-heading{max-width:760px;margin-bottom:25px}.se
       <span class="release-version">v0.2.0-SNAPSHOT</span>
     </div>
     <ol class="commit-history">
-      <li>Esta versão está em desenvolvimento. As alterações serão registradas aqui conforme forem implementadas.</li>
+      <li><strong>Acesso opcional com Google:</strong> autenticação integrada por conta Google, sem exigir login para consultar imóveis, mapas e indicadores.</li>
+      <li><strong>Consentimento e dados de perfil:</strong> solicitação dos dados básicos de identidade, nome e e-mail, conforme as permissões autorizadas pelo usuário.</li>
+      <li><strong>Identificação no cabeçalho:</strong> exibição da foto e do e-mail da conta conectada, com alternativa visual quando não houver foto disponível.</li>
+      <li><strong>Gerenciamento de sessão:</strong> opção de sair disponível no cabeçalho, com retorno à página inicial pública.</li>
+      <li><strong>Tela de acesso:</strong> opções para entrar com Google ou continuar sem login, mantendo a página acessível mesmo quando já existe uma sessão ativa.</li>
+      <li><strong>Segurança da sessão:</strong> ajuste do envio do token CSRF na operação de logout.</li>
     </ol>
   </section>
 </main>
