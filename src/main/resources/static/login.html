@@ -56,31 +56,13 @@
 </main>
 <footer>FINDUP © 2026 · PLATAFORMA IMOBILIÁRIA</footer>
 <script>
-    async function prepararPagina() {
-        const message = document.getElementById("message");
-        const params = new URLSearchParams(window.location.search);
+    const message = document.getElementById("message");
+    const params = new URLSearchParams(window.location.search);
 
-        if (params.get("erro") === "google") {
-            message.textContent = "Não foi possível concluir o acesso com Google. Tente novamente ou continue sem login.";
-            message.style.display = "block";
-        }
-
-        try {
-            const response = await fetch("/api/usuario", {
-                credentials: "same-origin",
-                cache: "no-store"
-            });
-            if (response.ok) {
-                const user = await response.json();
-                if (user.autenticado) {
-                    window.location.replace("/");
-                }
-            }
-        } catch (error) {
-            console.warn("Não foi possível consultar a sessão:", error);
-        }
+    if (params.get("erro") === "google") {
+        message.textContent = "Não foi possível concluir o acesso com Google. Tente novamente ou continue sem login.";
+        message.style.display = "block";
     }
-    prepararPagina();
 </script>
 </body>
 </html>
