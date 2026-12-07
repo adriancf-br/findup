@@ -497,7 +497,7 @@ public class CaixaCsvService {
                                                  AcumuladorCoordenadas referencia,
                                                  String nivel, String nome) {
         return new ImovelCaixaDTO(
-                imovel.bairro(), imovel.preco(), imovel.valorAvaliacao(), imovel.desconto(),
+                imovel.numeroImovel(), imovel.bairro(), imovel.preco(), imovel.valorAvaliacao(), imovel.desconto(),
                 imovel.financiamento(), imovel.quartos(), imovel.vagas(), imovel.areaPrivativa(),
                 imovel.linkAcesso(), imovel.modalidade(), imovel.tipoImovel(), imovel.endereco(),
                 imovel.latitude(), imovel.longitude(), imovel.geoStatus(),
