@@ -29,7 +29,7 @@ public class SecurityConfig {
                 )
                 .authenticationProvider(authenticationProvider)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/garimpo/**").authenticated()
+                        .requestMatchers("/api/garimpo/**", "/api/favoritos/**").authenticated()
                         .requestMatchers(
                                 "/",
                                 "/index.html",
@@ -39,6 +39,10 @@ public class SecurityConfig {
                                 "/cadastro.html",
                                 "/pesquisa",
                                 "/pesquisa.html",
+                                "/detalhes",
+                                "/detalhes.html",
+                                "/favoritos",
+                                "/favoritos.html",
                                 "/api/usuarios/cadastro",
                                 "/api/usuario",
                                 "/api/csrf",

@@ -31,4 +31,14 @@ public class HomeController {
     public String pesquisa() {
         return "forward:/pesquisa.html";
     }
+
+    @GetMapping("/detalhes")
+    public String detalhes() {
+        return "forward:/detalhes.html";
+    }
+
+    @GetMapping("/favoritos")
+    public String favoritos() {
+        return "forward:/favoritos.html";
+    }
 }

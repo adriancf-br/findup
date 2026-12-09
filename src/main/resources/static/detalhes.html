@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2212%22 fill=%22%23062b55%22/%3E%3Cpath d=%22M7 29 32 7l25 22H46L32 17 18 30v25H7z%22 fill=%22white%22/%3E%3Cpath d=%22M23 51V39l6-3v15zm9 0V32l6-3v22zm9 0V25l6-3v29z%22 fill=%22%2300d8e9%22/%3E%3Cpath d=%22M8 55Q38 66 57 25l-9 5 1-12%22 fill=%22none%22 stroke=%22%2300d8e9%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
+<title>FindUp | Detalhes dos imóveis</title>
+<link rel="stylesheet" href="/paginas-findup.css">
+<link rel="stylesheet" href="/menu-lateral.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="hamb" id="botao-menu" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu-lateral">☰</button>
+  <div class="brand"><a class="brand-home" href="/inicio" aria-label="Ir para a página inicial do FindUp"><svg class="brand-logo" viewBox="0 0 620 150" role="img" aria-label="FindUp — Inteligência Imobiliária" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="fu-cyan" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#0784e9"/><stop offset="1" stop-color="#00d8e9"/></linearGradient></defs>
+<g transform="translate(5 8)">
+<path d="M4 65 65 9l61 56H98L65 35 31 66v55H4z" fill="#fff"/>
+<path d="M40 119V88l15-7v38zm22 0V72l15-7v54zm22 0V55l15-7v71z" fill="url(#fu-cyan)"/>
+<path d="M7 125Q83 151 132 49l-22 13 2-28" fill="none" stroke="url(#fu-cyan)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<path d="M158 18V132" stroke="#00cce5" stroke-width="2"/>
+<text x="184" y="91" font-family="Arial,Helvetica,sans-serif" font-size="76" font-weight="800" letter-spacing="-4" fill="#fff">Find<tspan fill="#00d8e9">Up</tspan></text>
+<text x="188" y="122" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="600" letter-spacing="3.1" fill="#fff">INTELIGÊNCIA IMOBILIÁRIA</text>
+</svg></a></div>
+  <a class="login-link" href="/login" data-auth-action>Entrar</a>
+</header>
+<div class="menu-overlay" id="menu-overlay" hidden></div>
+<aside class="menu-fixo" id="menu-lateral" aria-label="Menu principal" aria-hidden="true"></aside>
+<script src="/menu-lateral.js"></script>
+<main class="main">
+  <div class="cabecalho-pagina">
+    <a class="back-link" id="voltar" href="/pesquisa">← Voltar à tabela</a>
+    <div>
+      <h1>Detalhes dos imóveis selecionados</h1>
+      <p id="resumo-detalhes">Lendo o anúncio de cada imóvel no site da Caixa…</p>
+    </div>
+  </div>
+  <div class="status-pagina" id="status-detalhes" role="status" aria-live="polite" hidden></div>
+  <section class="table-card">
+    <div class="table-wrap">
+      <table class="tabela" id="tabela-detalhes">
+        <thead><tr id="cabecalho-detalhes"></tr></thead>
+        <tbody id="corpo-detalhes"><tr><td colspan="9">Consultando os anúncios…</td></tr></tbody>
+      </table>
+    </div>
+    <p class="nota">Encerramento: dias e horas até o fim do relógio do anúncio (Venda Online) ou até o próximo leilão. Venda direta não tem prazo. Passe o mouse numa célula para ver o texto completo do anúncio.</p>
+  </section>
+</main>
+
+<footer class="app-footer" aria-label="Informações do FindUp">
+  <div class="app-footer-inner">
+    <span class="app-footer-brand">© 2026 FindUp</span>
+    <div class="app-footer-info">
+      <span id="data-geracao-caixa">Caixa gerada em: —</span>
+      <span id="data-captura-caixa">Capturada em: —</span>
+      <strong id="versao-aplicacao">Versão —</strong>
+      <span id="build-aplicacao">Build —</span>
+    </div>
+  </div>
+</footer>
+<script src="/acesso-findup.js"></script>
+<script src="/anuncio-findup.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  const params = new URLSearchParams(window.location.search);
+  const numeros = [...new Set((params.get("imoveis") || "").split(",").map(n => n.replace(/\D/g, "")).filter(Boolean))].slice(0, 10);
+  const origem = params.get("origem") === "favoritos" ? "favoritos" : "pesquisa";
+  const corpo = document.getElementById("corpo-detalhes");
+  const cabecalho = document.getElementById("cabecalho-detalhes");
+  const status = document.getElementById("status-detalhes");
+  const resumo = document.getElementById("resumo-detalhes");
+  const voltar = document.getElementById("voltar");
+
+  if (origem === "favoritos") {
+    voltar.href = "/favoritos";
+    voltar.textContent = "← Voltar aos favoritos";
+  } else {
+    const volta = new URLSearchParams();
+    if (params.get("estado")) volta.set("estado", params.get("estado"));
+    if (params.get("cidade")) volta.set("cidade", params.get("cidade"));
+    voltar.href = "/pesquisa" + (volta.toString() ? "?" + volta.toString() : "");
+  }
+
+  const {moeda, situacao, encerramento, disputa, modalidade, averbacao, despesas, pagamento} = window.FindUpAnuncio;
+
+  function mostrarStatus(html) {
+    status.innerHTML = html;
+    status.hidden = !html;
+  }
+
+  const COLUNAS = [
+    {titulo: "Imóvel", valor: r => { const id = window.FindUpAnuncio.identificacao(r); return {txt: id.nome, ordem: id.ordem, id}; }},
+    {titulo: "Situação", valor: situacao},
+    {titulo: "Encerramento", valor: encerramento},
+    {titulo: "Em disputa", valor: disputa},
+    {titulo: "Modalidade", valor: modalidade},
+    {titulo: "Averbação leilões neg.", valor: averbacao},
+    {titulo: "Preço", valor: r => ({txt: moeda(r.preco), ordem: r.preco == null ? Infinity : Number(r.preco), preco: true})},
+    {titulo: "IPTU e condomínio", valor: despesas},
+    {titulo: "Formas de pagamento", valor: pagamento}
+  ];
+
+  let linhas = [];
+  let ordenacao = {coluna: null, direcao: 1};
+
+  function montarCabecalho() {
+    cabecalho.replaceChildren();
+    COLUNAS.forEach((coluna, indice) => {
+      const th = document.createElement("th");
+      th.scope = "col";
+      const ativa = ordenacao.coluna === indice;
+      th.setAttribute("aria-sort", ativa ? (ordenacao.direcao > 0 ? "ascending" : "descending") : "none");
+      const botao = document.createElement("button");
+      botao.type = "button";
+      botao.className = "ordenar";
+      botao.innerHTML = "";
+      botao.append(coluna.titulo);
+      const seta = document.createElement("span");
+      seta.className = "seta";
+      seta.textContent = ativa ? (ordenacao.direcao > 0 ? "↑" : "↓") : "↕";
+      botao.append(seta);
+      botao.setAttribute("aria-label", "Ordenar por " + coluna.titulo);
+      botao.addEventListener("click", () => {
+        ordenacao = {coluna: indice, direcao: ordenacao.coluna === indice ? -ordenacao.direcao : 1};
+        renderizar();
+      });
+      th.appendChild(botao);
+      cabecalho.appendChild(th);
+    });
+  }
+
+  function renderizar() {
+    montarCabecalho();
+    const calculadas = linhas.map(r => ({r, celulas: COLUNAS.map(c => c.valor(r))}));
+    if (ordenacao.coluna != null) {
+      const k = ordenacao.coluna;
+      calculadas.sort((a, b) => {
+        const x = a.celulas[k].ordem, y = b.celulas[k].ordem;
+        const comp = typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y), "pt-BR", {numeric: true});
+        return (comp || 0) * ordenacao.direcao;
+      });
+    }
+    const precos = calculadas.map(c => c.r.preco).filter(p => p != null).map(Number);
+    const menorPreco = precos.length > 1 ? Math.min(...precos) : null;
+
+    corpo.replaceChildren();
+    calculadas.forEach(({r, celulas}) => {
+      const tr = document.createElement("tr");
+      celulas.forEach((celula, i) => {
+        if (i === 0) {
+          const th = document.createElement("th");
+          th.scope = "row";
+          window.FindUpAnuncio.preencherIdentificacao(th, celula.id,
+            origem === "favoritos" && r.cidade ? r.cidade + "/" + (r.uf || "") : "");
+          tr.appendChild(th);
+          return;
+        }
+        const td = document.createElement("td");
+        let cls = celula.cls || "";
+        if (celula.preco && menorPreco != null && Number(r.preco) === menorPreco) cls = "bom";
+        if (cls) {
+          const selo = document.createElement("span");
+          selo.className = "selo " + cls;
+          selo.textContent = celula.txt;
+          td.appendChild(selo);
+        } else {
+          td.textContent = celula.txt;
+          if (celula.multilinha || /\n/.test(celula.txt)) td.className = "multilinha";
+        }
+        if (celula.preco || celula.txt.length < 12) td.classList.add("nw");
+        if (celula.titulo) td.title = celula.titulo;
+        tr.appendChild(td);
+      });
+      corpo.appendChild(tr);
+    });
+  }
+
+  async function carregar() {
+    if (!numeros.length) {
+      resumo.textContent = "Nenhum imóvel selecionado.";
+      corpo.innerHTML = '<tr><td colspan="9">Volte à tabela e marque até 10 imóveis.</td></tr>';
+      return;
+    }
+    const usuario = await window.FindUpSessao;
+    if (!usuario.autenticado) {
+      resumo.textContent = numeros.length + (numeros.length === 1 ? " imóvel selecionado." : " imóveis selecionados.");
+      mostrarStatus('Os detalhes do anúncio estão disponíveis para usuários conectados. <a href="/login">Entrar no FindUp</a>');
+      corpo.innerHTML = '<tr><td colspan="9">Entre para consultar os detalhes.</td></tr>';
+      return;
+    }
+    try {
+      const token = await window.FindUpCsrf();
+      const resposta = await fetch("/api/garimpo/investigar", {
+        method: "POST", credentials: "same-origin",
+        headers: {"Content-Type": "application/json", "X-XSRF-TOKEN": token},
+        body: JSON.stringify({numerosImoveis: numeros})
+      });
+      if (!resposta.ok) {
+        const erro = await resposta.json().catch(() => ({}));
+        throw new Error(erro.message || "Falha ao consultar os anúncios (HTTP " + resposta.status + ").");
+      }
+      linhas = await resposta.json();
+      const indisponiveis = linhas.filter(r => r.status !== "INVESTIGADO").length;
+      resumo.textContent = linhas.length + (linhas.length === 1 ? " imóvel" : " imóveis")
+        + " · dados lidos no anúncio da Caixa" + (indisponiveis ? " · " + indisponiveis + " sem leitura nesta consulta" : "");
+      mostrarStatus("");
+      renderizar();
+    } catch (erro) {
+      resumo.textContent = "Não foi possível consultar os anúncios.";
+      mostrarStatus((erro.message || "Erro na consulta.") + " Tente novamente em alguns minutos.");
+      corpo.innerHTML = '<tr><td colspan="9">Sem dados.</td></tr>';
+    }
+  }
+
+  carregar();
+})();
+
+</script>
+<script src="/rodape-base.js" defer></script>
+</body>
+</html>
