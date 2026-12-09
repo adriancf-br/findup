@@ -21,8 +21,8 @@ mas ficou cerca de 15 anos afastado da área. Por isso:
 - PostgreSQL (local e Neon em produção). Esquema versionado com **Flyway** em
   `src/main/resources/db/migration` (`V<n>__descricao.sql`); o Hibernate só valida (`ddl-auto=validate`).
 - Frontend: HTML/CSS/JS sem framework em `src/main/resources/static`
-  (`pesquisa.html`, `detalhes.html`, `favoritos.html`; menu comum em `menu-lateral.js/.css`;
-  funções compartilhadas em `acesso-findup.js`, `anuncio-findup.js`, `paginas-findup.css`).
+  (`pesquisa.html`, `tempo-real.html`, `com-estrela.html`; menu comum em `menu-lateral.js/.css`;
+  funções compartilhadas em `acesso-findup.js`, `anuncio-findup.js`, `estrela-findup.js/.css`, `paginas-findup.css`).
 - Deploy: Docker no Render (`render.yaml`). CI: GitHub Actions em `.github/workflows/build.yml`.
 
 ## Como rodar
@@ -42,6 +42,23 @@ mas ficou cerca de 15 anos afastado da área. Por isso:
   (ex.: `AnuncioCaixaParser`).
 - Testes com JUnit 5 em `src/test/java`, espelhando o pacote da classe testada.
 
+## Vocabulário e rotas (usar em menu, títulos e botões)
+
+- **Publicação diária** (`/pesquisa`): a lista da Caixa em CSV, gerada uma vez por dia. Título
+  "Publicação diária da Caixa de <data de geração> · N imóveis". Ícone de calendário no menu.
+- **Tempo real** / "Consulta em tempo real" (`/tempo-real`): lê agora, um a um, o anúncio de cada imóvel
+  selecionado no site da Caixa. Botão "Consultar em tempo real →". No menu, mostra a contagem de
+  selecionados e fica desabilitado sem seleção. A URL leva os números na ordem da tabela e o Nº de cada um
+  (`?imoveis=...&linhas=...&origem=pesquisa|com-estrela`).
+- **Com estrela** (`/com-estrela`): imóveis marcados com estrela (na API e no banco o nome continua
+  "favorito": `/api/favoritos`, tabela `favoritos`). Ícone de estrela no menu.
+- Rotas antigas `/detalhes` e `/favoritos` redirecionam para as novas, mantendo a query string.
+- Início de linha no padrão Gmail nas três tabelas: **Nº** (cinza; na Publicação diária é a posição com os
+  filtros e a ordenação atuais, contínua entre páginas, e a mesma aparece no Tempo real), caixa de seleção
+  (até 10) e **estrela** (amarela preenchida quando marcada, contorno cinza quando não). A lógica da estrela
+  fica em `estrela-findup.js`. O nome do imóvel (ou o bairro, na Publicação diária) é o link para o anúncio,
+  em nova aba e sem seta.
+
 ## Domínio: anúncio da Caixa (detalhe-imovel.asp)
 
 - Título do imóvel em `<h5 ...> NOME <input`; quando não há nome a Caixa usa "CIDADE - BAIRRO".
@@ -50,6 +67,8 @@ mas ficou cerca de 15 anos afastado da área. Por isso:
 - Leilão/Licitação: título `<b>Leilão SFI</b>` / `<b>Licitação Aberta</b>` e linhas "Data do 1º Leilão - dd/MM/yyyy - 10h00".
 - Lances: POST `venda-online/carregaLances.asp` (`p_hdnImovel`); "Não há dados." = sem lances.
 - Imóvel vendido/retirado: "O imóvel que você procura não está mais disponível para venda."
+- Gravame: linha "Imóvel com gravame/penhora/indisponibilidade averbada na matrícula..." nas regras do anúncio
+  (coluna "Gravame / penhora": "Consta" ou "Não consta").
 - A Caixa usa proteção contra robôs: a leitura é limitada a 10 imóveis por pedido, guardada por 15 minutos
   e **nunca** deve tentar contornar bloqueios ou captcha.
 
