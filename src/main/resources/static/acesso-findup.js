@@ -1,5 +1,5 @@
 /*
- * Sessão do usuário nas páginas de Detalhes e Favoritos.
+ * Sessão do usuário nas páginas Tempo real e Com estrela.
  * Troca o link "Entrar" pelo perfil do usuário e expõe:
  *   window.FindUpSessao  -> Promise com {autenticado, nome, email, foto}
  *   window.FindUpCsrf()  -> Promise com o token CSRF para POST/DELETE

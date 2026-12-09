@@ -1,5 +1,5 @@
 /*
- * Estilos compartilhados pelas páginas de Detalhes e Favoritos.
+ * Estilos compartilhados pelas páginas Tempo real e Com estrela.
  * Seguem a identidade visual da pesquisa (pesquisa.html).
  */
 :root{--navy:#062b55;--blue:#0879df;--ink:#10294b;--muted:#60758f;--line:#dbe8f6}
@@ -40,10 +40,9 @@ body{margin:0;background:linear-gradient(145deg,#eaf4ff,#f7faff 58%,#e8f2ff);col
 .tabela th,.tabela td{padding:8px 9px;white-space:nowrap;border-bottom:1px solid #e3ebf7;text-align:left;vertical-align:top;font-size:13px}
 .tabela thead th{position:sticky;top:0;z-index:2;background:#e8f2fc;color:#12385f;font-size:12px;font-weight:800;white-space:nowrap;vertical-align:bottom}
 .tabela tbody th{font-weight:700;background:#f9fbfe;min-width:140px;white-space:normal}
-.tabela tbody th small{display:block;margin-top:2px;font-weight:500;font-size:12px;color:#5b718a}
+.tabela tbody th small{display:block;white-space:nowrap;margin-top:2px;font-weight:500;font-size:12px;color:#5b718a}
 .link-imovel{color:#0b4fa8;text-decoration:none;font-weight:800}
 .link-imovel:hover{text-decoration:underline}
-.link-imovel::after{content:" ↗";font-weight:600;font-size:11px;color:#5b8fd6}
 .ordenar{border:0;background:transparent;padding:4px 2px;font:inherit;font-weight:800;color:#12385f;cursor:pointer;white-space:nowrap}
 .ordenar:hover{color:#0879df}
 .ordenar .seta{color:#0879df;margin-left:4px}
@@ -69,7 +68,7 @@ body{margin:0;background:linear-gradient(145deg,#eaf4ff,#f7faff 58%,#e8f2ff);col
   .cabecalho-pagina h1{font-size:22px}
 }
 
-/* Barra de seleção (Favoritos) */
+/* Barra de seleção (Com estrela) */
 .selecao-barra{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin:0 0 10px;padding:8px 10px 8px 16px;border-radius:12px;background:#062b55;color:#fff}
 .selecao-contagem{font-size:13px;white-space:nowrap}.selecao-contagem b{font-size:18px;color:#3fdcef}
 .selecao-aviso{font-size:12px;color:#b9d3ee}
@@ -79,7 +78,5 @@ body{margin:0;background:linear-gradient(145deg,#eaf4ff,#f7faff 58%,#e8f2ff);col
 .selecao-barra button:disabled{opacity:.45;cursor:not-allowed}
 .tabela input[type=checkbox]{width:18px;height:18px;accent-color:#0879df;cursor:pointer}
 .tabela input[type=checkbox]:disabled{opacity:.35;cursor:not-allowed}
-.remover-favorito{border-color:#e3b5c0;color:#a3324f;background:#fff;padding:7px 12px;font-size:12px;white-space:nowrap}
-.remover-favorito:hover{background:#fde8ee}
 .link-anuncio{font-size:20px;color:#0865f5;text-decoration:none}
 @media(max-width:700px){.selecao-acoes{margin-left:0;width:100%}.selecao-acoes button{flex:1}}

@@ -4,9 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2212%22 fill=%22%23062b55%22/%3E%3Cpath d=%22M7 29 32 7l25 22H46L32 17 18 30v25H7z%22 fill=%22white%22/%3E%3Cpath d=%22M23 51V39l6-3v15zm9 0V32l6-3v22zm9 0V25l6-3v29z%22 fill=%22%2300d8e9%22/%3E%3Cpath d=%22M8 55Q38 66 57 25l-9 5 1-12%22 fill=%22none%22 stroke=%22%2300d8e9%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
-<title>FindUp | Detalhes dos imóveis</title>
+<title>FindUp | Consulta em tempo real</title>
 <link rel="stylesheet" href="/paginas-findup.css">
 <link rel="stylesheet" href="/menu-lateral.css">
+<link rel="stylesheet" href="/estrela-findup.css">
 </head>
 <body>
 <header class="topbar">
@@ -31,8 +32,8 @@
   <div class="cabecalho-pagina">
     <a class="back-link" id="voltar" href="/pesquisa">← Voltar à tabela</a>
     <div>
-      <h1>Detalhes dos imóveis selecionados</h1>
-      <p id="resumo-detalhes">Lendo o anúncio de cada imóvel no site da Caixa…</p>
+      <h1>Consulta em tempo real</h1>
+      <p id="resumo-detalhes">Lendo agora, um a um, o anúncio de cada imóvel no site da Caixa…</p>
     </div>
   </div>
   <div class="status-pagina" id="status-detalhes" role="status" aria-live="polite" hidden></div>
@@ -40,10 +41,10 @@
     <div class="table-wrap">
       <table class="tabela" id="tabela-detalhes">
         <thead><tr id="cabecalho-detalhes"></tr></thead>
-        <tbody id="corpo-detalhes"><tr><td colspan="9">Consultando os anúncios…</td></tr></tbody>
+        <tbody id="corpo-detalhes"><tr><td colspan="12">Consultando os anúncios…</td></tr></tbody>
       </table>
     </div>
-    <p class="nota">Encerramento: dias e horas até o fim do relógio do anúncio (Venda Online) ou até o próximo leilão. Venda direta não tem prazo. Passe o mouse numa célula para ver o texto completo do anúncio.</p>
+    <p class="nota">Nº: posição do imóvel na tabela da Publicação diária. Encerramento: dias e horas até o fim do relógio do anúncio (Venda Online) ou até o próximo leilão; venda direta não tem prazo. Passe o mouse numa célula para ver o texto completo do anúncio. Cada anúncio lido fica guardado por 15 minutos.</p>
   </section>
 </main>
 
@@ -60,22 +61,28 @@
 </footer>
 <script src="/acesso-findup.js"></script>
 <script src="/anuncio-findup.js"></script>
+<script src="/estrela-findup.js"></script>
 <script>
 (function () {
   "use strict";
 
   const params = new URLSearchParams(window.location.search);
   const numeros = [...new Set((params.get("imoveis") || "").split(",").map(n => n.replace(/\D/g, "")).filter(Boolean))].slice(0, 10);
-  const origem = params.get("origem") === "favoritos" ? "favoritos" : "pesquisa";
+  // Nº de cada imóvel na tabela de origem (mesma ordem de "imoveis"); sem ele, usa a posição na lista.
+  const linhasUrl = (params.get("linhas") || "").split(",");
+  const numeroLinha = new Map(numeros.map((n, i) => [n, Number(linhasUrl[i]) > 0 ? Number(linhasUrl[i]) : null]));
+  const posicao = new Map(numeros.map((n, i) => [n, i]));
+  const chave = r => String(r.numeroImovel || "").replace(/\D/g, "");
+  const origem = ["com-estrela", "favoritos"].includes(params.get("origem")) ? "com-estrela" : "pesquisa";
   const corpo = document.getElementById("corpo-detalhes");
   const cabecalho = document.getElementById("cabecalho-detalhes");
   const status = document.getElementById("status-detalhes");
   const resumo = document.getElementById("resumo-detalhes");
   const voltar = document.getElementById("voltar");
 
-  if (origem === "favoritos") {
+  if (origem === "com-estrela") {
     voltar.href = "/com-estrela";
-    voltar.textContent = "← Voltar aos favoritos";
+    voltar.textContent = "← Voltar a Com estrela";
   } else {
     const volta = new URLSearchParams();
     if (params.get("estado")) volta.set("estado", params.get("estado"));
@@ -83,7 +90,7 @@
     voltar.href = "/pesquisa" + (volta.toString() ? "?" + volta.toString() : "");
   }
 
-  const {moeda, situacao, encerramento, disputa, modalidade, averbacao, despesas, pagamento} = window.FindUpAnuncio;
+  const {moeda, situacao, encerramento, disputa, modalidade, averbacao, gravame, despesas, pagamento} = window.FindUpAnuncio;
 
   function mostrarStatus(html) {
     status.innerHTML = html;
@@ -91,25 +98,39 @@
   }
 
   const COLUNAS = [
+    {titulo: "Nº", numero: true, valor: r => {
+      const n = numeroLinha.get(chave(r));
+      return {txt: n == null ? "—" : String(n), ordem: n == null ? 1e9 + (posicao.get(chave(r)) || 0) : n};
+    }},
+    {titulo: "", estrela: true},
     {titulo: "Imóvel", valor: r => { const id = window.FindUpAnuncio.identificacao(r); return {txt: id.nome, ordem: id.ordem, id}; }},
     {titulo: "Situação", valor: situacao},
     {titulo: "Encerramento", valor: encerramento},
     {titulo: "Em disputa", valor: disputa},
     {titulo: "Modalidade", valor: modalidade},
     {titulo: "Averbação leilões neg.", valor: averbacao},
+    {titulo: "Gravame / penhora", valor: gravame},
     {titulo: "Preço", valor: r => ({txt: moeda(r.preco), ordem: r.preco == null ? Infinity : Number(r.preco), preco: true})},
     {titulo: "IPTU e condomínio", valor: despesas},
     {titulo: "Formas de pagamento", valor: pagamento}
   ];
 
   let linhas = [];
-  let ordenacao = {coluna: null, direcao: 1};
+  let estrelas = new Set();
+  let ordenacao = {coluna: 0, direcao: 1};
 
   function montarCabecalho() {
     cabecalho.replaceChildren();
     COLUNAS.forEach((coluna, indice) => {
       const th = document.createElement("th");
       th.scope = "col";
+      if (coluna.estrela) {
+        th.className = "col-estrela";
+        th.innerHTML = '<span class="icone-estrela-cabecalho" title="Com estrela">' + window.FindUpEstrela.icone(false) + '<span class="sr-only">Estrela</span></span>';
+        cabecalho.appendChild(th);
+        return;
+      }
+      if (coluna.numero) th.className = "col-numero";
       const ativa = ordenacao.coluna === indice;
       th.setAttribute("aria-sort", ativa ? (ordenacao.direcao > 0 ? "ascending" : "descending") : "none");
       const botao = document.createElement("button");
@@ -133,7 +154,7 @@
 
   function renderizar() {
     montarCabecalho();
-    const calculadas = linhas.map(r => ({r, celulas: COLUNAS.map(c => c.valor(r))}));
+    const calculadas = linhas.map(r => ({r, celulas: COLUNAS.map(c => c.valor ? c.valor(r) : null)}));
     if (ordenacao.coluna != null) {
       const k = ordenacao.coluna;
       calculadas.sort((a, b) => {
@@ -149,11 +170,29 @@
     calculadas.forEach(({r, celulas}) => {
       const tr = document.createElement("tr");
       celulas.forEach((celula, i) => {
-        if (i === 0) {
+        const coluna = COLUNAS[i];
+        if (coluna.numero) {
+          const td = document.createElement("td");
+          td.className = "col-numero";
+          td.textContent = celula.txt;
+          tr.appendChild(td);
+          return;
+        }
+        if (coluna.estrela) {
+          const td = document.createElement("td");
+          td.className = "col-estrela";
+          const numero = chave(r);
+          if (numero) td.appendChild(window.FindUpEstrela.botao(numero, estrelas.has(numero), {
+            aoAlterar: marcada => { if (marcada) estrelas.add(numero); else estrelas.delete(numero); }
+          }));
+          tr.appendChild(td);
+          return;
+        }
+        if (coluna.titulo === "Imóvel") {
           const th = document.createElement("th");
           th.scope = "row";
           window.FindUpAnuncio.preencherIdentificacao(th, celula.id,
-            origem === "favoritos" && r.cidade ? r.cidade + "/" + (r.uf || "") : "");
+            origem === "com-estrela" && r.cidade ? r.cidade + "/" + (r.uf || "") : "");
           tr.appendChild(th);
           return;
         }
@@ -177,17 +216,24 @@
     });
   }
 
+  /** Hora da leitura mais antiga (os anúncios lidos ficam guardados por até 15 minutos). */
+  function horaConsulta(resultados) {
+    const horarios = resultados.map(r => Date.parse(r.consultadoEm)).filter(t => !isNaN(t));
+    const quando = horarios.length ? new Date(Math.min(...horarios)) : new Date();
+    return quando.toLocaleTimeString("pt-BR", {hour: "2-digit", minute: "2-digit"});
+  }
+
   async function carregar() {
     if (!numeros.length) {
       resumo.textContent = "Nenhum imóvel selecionado.";
-      corpo.innerHTML = '<tr><td colspan="9">Volte à tabela e marque até 10 imóveis.</td></tr>';
+      corpo.innerHTML = '<tr><td colspan="12">Volte à Publicação diária e marque até 10 imóveis.</td></tr>';
       return;
     }
     const usuario = await window.FindUpSessao;
     if (!usuario.autenticado) {
       resumo.textContent = numeros.length + (numeros.length === 1 ? " imóvel selecionado." : " imóveis selecionados.");
-      mostrarStatus('Os detalhes do anúncio estão disponíveis para usuários conectados. <a href="/login">Entrar no FindUp</a>');
-      corpo.innerHTML = '<tr><td colspan="9">Entre para consultar os detalhes.</td></tr>';
+      mostrarStatus('A consulta em tempo real está disponível para usuários conectados. <a href="/login">Entrar no FindUp</a>');
+      corpo.innerHTML = '<tr><td colspan="12">Entre para consultar em tempo real.</td></tr>';
       return;
     }
     try {
@@ -201,16 +247,20 @@
         const erro = await resposta.json().catch(() => ({}));
         throw new Error(erro.message || "Falha ao consultar os anúncios (HTTP " + resposta.status + ").");
       }
-      linhas = await resposta.json();
+      [linhas, estrelas] = await Promise.all([
+        resposta.json(),
+        window.FindUpEstrela.carregar().catch(() => new Set())
+      ]);
       const indisponiveis = linhas.filter(r => r.status !== "INVESTIGADO").length;
       resumo.textContent = linhas.length + (linhas.length === 1 ? " imóvel" : " imóveis")
-        + " · dados lidos no anúncio da Caixa" + (indisponiveis ? " · " + indisponiveis + " sem leitura nesta consulta" : "");
+        + " · lidos agora, um a um, no site da Caixa · consulta às " + horaConsulta(linhas)
+        + (indisponiveis ? " · " + indisponiveis + " sem leitura nesta consulta" : "");
       mostrarStatus("");
       renderizar();
     } catch (erro) {
       resumo.textContent = "Não foi possível consultar os anúncios.";
       mostrarStatus((erro.message || "Erro na consulta.") + " Tente novamente em alguns minutos.");
-      corpo.innerHTML = '<tr><td colspan="9">Sem dados.</td></tr>';
+      corpo.innerHTML = '<tr><td colspan="12">Sem dados.</td></tr>';
     }
   }
 

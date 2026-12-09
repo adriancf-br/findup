@@ -1,6 +1,6 @@
 /*
  * Interpretação dos dados lidos no anúncio da Caixa (resultado de /api/garimpo/investigar).
- * Usado pelas páginas de Detalhes e Favoritos. Cada função devolve
+ * Usado pelas páginas Tempo real e Com estrela. Cada função devolve
  * {txt, cls (bom|atencao|ruim|neutro), titulo (texto completo), ordem (valor para ordenar)}.
  */
 (function () {
@@ -56,6 +56,11 @@
     if (/tratamento/i.test(a)) return {txt: a, cls: "atencao", ordem: "1" + a};
     return {txt: a, ordem: "2" + a};
   }
+  function gravame(r) {
+    if (r.status !== "INVESTIGADO" || r.gravame == null) return {txt: "—", ordem: 1};
+    if (r.gravame) return {txt: "Consta", cls: "ruim", titulo: r.gravameTexto || "Gravame/penhora/indisponibilidade averbada na matrícula", ordem: 2};
+    return {txt: "Não consta", titulo: "O anúncio não informa gravame, penhora ou indisponibilidade averbada na matrícula", ordem: 0};
+  }
   function despesas(r) {
     const regras = [r.regraCondominio && "Condomínio: " + r.regraCondominio, r.regraTributos && "Tributos (IPTU): " + r.regraTributos]
       .filter(Boolean).filter((v, i, l) => l.indexOf(v) === i).join("\n");
@@ -89,10 +94,20 @@
     return partes.join(" · ");
   }
 
-  /** Nome para a coluna Imóvel: condomínio (do anúncio) ou bairro, mais bloco/apto e o link da Caixa. */
+  /** Rua e número a partir do endereço da Caixa (ex.: "RUA A, N. 160-A, Apto 202, BL 10" -> "RUA A, 160-A"). */
+  function enderecoCurto(endereco) {
+    const partes = String(endereco || "").split(",").map(p => p.trim()).filter(Boolean);
+    if (!partes.length) return "";
+    const rua = partes[0];
+    const numero = (partes[1] || "").match(/^N[º°.]?\s*(\S+)/i);
+    if (!numero) return rua;
+    return rua + ", " + (/^S\/?N$/i.test(numero[1]) ? "s/n" : numero[1]);
+  }
+
+  /** Coluna Imóvel: nome (condomínio do anúncio ou bairro) com link para a Caixa e, abaixo, rua e número, bloco/apto e bairro. */
   function identificacao(r) {
     const nome = r.nomeImovel || r.bairro || "Imóvel " + (r.numeroImovel || "");
-    const detalhes = [unidade(r.endereco)];
+    const detalhes = [enderecoCurto(r.endereco), unidade(r.endereco)];
     if (r.nomeImovel && r.bairro) detalhes.push(r.bairro);
     const link = r.linkCaixa || r.linkAcesso || "";
     return {
@@ -110,7 +125,7 @@
       a.href = id.link;
       a.target = "_blank";
       a.rel = "noopener noreferrer";
-      a.className = "link-imovel";
+      a.className = "link-imovel link-anuncio-caixa";
       a.title = "Abrir o anúncio no site da Caixa";
       a.textContent = id.nome;
       celula.appendChild(a);
@@ -125,5 +140,5 @@
     }
   }
 
-  window.FindUpAnuncio = {unidade, identificacao, preencherIdentificacao, moeda, moedaInteira, dataHora, situacao, encerramento, disputa, modalidade, averbacao, despesas, pagamento};
+  window.FindUpAnuncio = {unidade, enderecoCurto, identificacao, gravame, preencherIdentificacao, moeda, moedaInteira, dataHora, situacao, encerramento, disputa, modalidade, averbacao, despesas, pagamento};
 })();
