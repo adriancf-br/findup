@@ -4,9 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2212%22 fill=%22%23062b55%22/%3E%3Cpath d=%22M7 29 32 7l25 22H46L32 17 18 30v25H7z%22 fill=%22white%22/%3E%3Cpath d=%22M23 51V39l6-3v15zm9 0V32l6-3v22zm9 0V25l6-3v29z%22 fill=%22%2300d8e9%22/%3E%3Cpath d=%22M8 55Q38 66 57 25l-9 5 1-12%22 fill=%22none%22 stroke=%22%2300d8e9%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
-<title>FindUp | Favoritos</title>
+<title>FindUp | Com estrela</title>
 <link rel="stylesheet" href="/paginas-findup.css">
 <link rel="stylesheet" href="/menu-lateral.css">
+<link rel="stylesheet" href="/estrela-findup.css">
 </head>
 <body>
 <header class="topbar">
@@ -30,18 +31,18 @@
 <main class="main">
   <div class="cabecalho-pagina">
     <div>
-      <h1>Favoritos</h1>
-      <p id="resumo-favoritos">Imóveis que você acompanha.</p>
+      <h1>Com estrela</h1>
+      <p id="resumo-favoritos">Imóveis que você marcou com estrela.</p>
     </div>
   </div>
   <div class="status-pagina" id="status-favoritos" role="status" aria-live="polite" hidden></div>
   <section class="table-card" id="cartao-favoritos" hidden>
     <div class="selecao-barra" aria-label="Imóveis selecionados">
       <span class="selecao-contagem"><b id="selecao-total">0</b>/10 selecionados</span>
-      <span id="selecao-aviso" class="selecao-aviso" role="status" aria-live="polite">Marque até 10 imóveis para abrir os detalhes.</span>
+      <span id="selecao-aviso" class="selecao-aviso" role="status" aria-live="polite">Marque até 10 imóveis para consultar em tempo real.</span>
       <div class="selecao-acoes">
         <button type="button" id="limpar-selecao" class="selecao-limpar" disabled>Limpar seleção</button>
-        <button type="button" id="abrir-detalhes" class="selecao-abrir" disabled>Abrir detalhes dos selecionados →</button>
+        <button type="button" id="consultar-tempo-real" class="selecao-abrir" disabled>Consultar em tempo real →</button>
       </div>
     </div>
     <div class="table-wrap">
@@ -50,7 +51,7 @@
         <tbody id="corpo-favoritos"></tbody>
       </table>
     </div>
-    <p class="nota" id="nota-favoritos">Situação, encerramento e despesas vêm do anúncio de cada imóvel no site da Caixa e são atualizados a cada visita (consultas guardadas por 15 minutos).</p>
+    <p class="nota" id="nota-favoritos">Situação, encerramento e despesas vêm do anúncio de cada imóvel no site da Caixa e são atualizados a cada visita (consultas guardadas por 15 minutos). Ao tirar a estrela, o imóvel continua na lista até você sair da página.</p>
   </section>
 </main>
 
@@ -67,6 +68,7 @@
 </footer>
 <script src="/acesso-findup.js"></script>
 <script src="/anuncio-findup.js"></script>
+<script src="/estrela-findup.js"></script>
 <script>
 (function () {
   "use strict";
@@ -80,6 +82,8 @@
   const cartao = document.getElementById("cartao-favoritos");
 
   let favoritos = [];
+  // Estrelas tiradas nesta visita: a linha continua visível, com a estrela apagada (como no Gmail).
+  const semEstrela = new Set();
   const anuncios = new Map();
   const selecionados = new Set();
   let consultando = false;
@@ -123,8 +127,8 @@
       itens.push("Em disputa: " + r.lances + (r.lances === 1 ? " lance" : " lances"));
       if (!cls) cls = "atencao";
     }
-    if (!itens.length) return {txt: "Sem mudanças desde " + data(f.criadoEm), ordem: 0, titulo: "Acompanhando desde " + data(f.criadoEm)};
-    return {txt: itens.join("\n"), cls, ordem: itens.length, titulo: "Comparado com o dia em que você favoritou (" + data(f.criadoEm) + ")"};
+    if (!itens.length) return {txt: "Sem mudanças desde " + data(f.criadoEm), ordem: 0, titulo: "Com estrela desde " + data(f.criadoEm)};
+    return {txt: itens.join("\n"), cls, ordem: itens.length, titulo: "Comparado com o dia em que você marcou a estrela (" + data(f.criadoEm) + ")"};
   }
 
   function deAnuncio(funcao) {
@@ -135,7 +139,9 @@
   }
 
   const COLUNAS = [
+    {titulo: "Nº", numero: true},
     {titulo: "", selecao: true},
+    {titulo: "", estrela: true},
     {titulo: "Imóvel", valor: f => {
       const r = anuncios.get(f.numeroImovel) || {};
       const id = A.identificacao({nomeImovel: r.nomeImovel, bairro: f.bairro, endereco: f.endereco, linkAcesso: f.linkAcesso, numeroImovel: f.numeroImovel});
@@ -150,8 +156,7 @@
     {titulo: "Situação", valor: deAnuncio(A.situacao)},
     {titulo: "Encerramento", valor: deAnuncio(A.encerramento)},
     {titulo: "IPTU e condomínio", valor: deAnuncio(A.despesas)},
-    {titulo: "Novidades", valor: novidades},
-    {titulo: "", acao: true}
+    {titulo: "Novidades", valor: novidades}
   ];
 
   function montarCabecalho() {
@@ -159,21 +164,30 @@
     COLUNAS.forEach((coluna, indice) => {
       const th = document.createElement("th");
       th.scope = "col";
-      if (coluna.selecao) {
+      if (coluna.numero) {
+        th.className = "col-numero";
+        th.textContent = "Nº";
+        th.title = "Posição nesta tabela, com a ordenação atual";
+      } else if (coluna.estrela) {
+        th.className = "col-estrela";
+        th.innerHTML = '<span class="icone-estrela-cabecalho" title="Com estrela">' + window.FindUpEstrela.icone(false) + '<span class="sr-only">Estrela</span></span>';
+      } else if (coluna.selecao) {
+        th.className = "col-selecao";
         const todos = document.createElement("input");
         todos.type = "checkbox";
         todos.className = "selecao-todos";
-        todos.setAttribute("aria-label", "Selecionar os favoritos (até 10) ou nenhum");
-        todos.title = "Selecionar os favoritos (até 10) / nenhum";
-        todos.checked = selecionados.size > 0;
+        todos.setAttribute("aria-label", "Selecionar os imóveis (até 10) ou nenhum");
+        todos.title = "Selecionar os imóveis (até 10) / nenhum";
+        todos.checked = selecionados.size > 0 && selecionados.size === Math.min(favoritos.length, LIMITE_SELECAO);
+        todos.indeterminate = selecionados.size > 0 && !todos.checked;
         todos.disabled = !favoritos.length;
         todos.addEventListener("change", () => {
           if (selecionados.size) selecionados.clear();
           else for (const f of linhasOrdenadas()) { if (selecionados.size >= LIMITE_SELECAO) break; selecionados.add(f.numeroImovel); }
-          renderizar();
+          selecaoMudou();
         });
         th.appendChild(todos);
-      } else if (coluna.acao || coluna.semOrdem) {
+      } else if (coluna.semOrdem) {
         th.textContent = coluna.titulo;
       } else {
         const ativa = ordenacao.coluna === indice;
@@ -212,21 +226,38 @@
     const total = selecionados.size;
     document.getElementById("selecao-total").textContent = String(total);
     document.getElementById("selecao-aviso").textContent = total >= LIMITE_SELECAO
-      ? "Limite atingido: desmarque um imóvel para escolher outro." : (total ? "" : "Marque até 10 imóveis para abrir os detalhes.");
+      ? "Limite atingido: desmarque um imóvel para escolher outro." : (total ? "" : "Marque até 10 imóveis para consultar em tempo real.");
     document.getElementById("limpar-selecao").disabled = total === 0;
-    document.getElementById("abrir-detalhes").disabled = total === 0;
+    document.getElementById("consultar-tempo-real").disabled = total === 0;
   }
 
   function renderizar() {
     montarCabecalho();
     corpo.replaceChildren();
     const cheio = selecionados.size >= LIMITE_SELECAO;
-    linhasOrdenadas().forEach(f => {
+    linhasOrdenadas().forEach((f, indice) => {
       const tr = document.createElement("tr");
       const marcado = selecionados.has(f.numeroImovel);
       COLUNAS.forEach(coluna => {
+        if (coluna.numero) {
+          const td = document.createElement("td");
+          td.className = "col-numero";
+          td.textContent = String(indice + 1);
+          tr.appendChild(td);
+          return;
+        }
+        if (coluna.estrela) {
+          const td = document.createElement("td");
+          td.className = "col-estrela";
+          td.appendChild(window.FindUpEstrela.botao(f.numeroImovel, !semEstrela.has(f.numeroImovel), {
+            aoAlterar: marcada => { if (marcada) semEstrela.delete(f.numeroImovel); else semEstrela.add(f.numeroImovel); atualizarResumo(); }
+          }));
+          tr.appendChild(td);
+          return;
+        }
         if (coluna.selecao) {
           const td = document.createElement("td");
+          td.className = "col-selecao";
           const caixa = document.createElement("input");
           caixa.type = "checkbox";
           caixa.checked = marcado;
@@ -234,22 +265,9 @@
           caixa.setAttribute("aria-label", "Selecionar imóvel " + f.numeroImovel);
           caixa.addEventListener("change", () => {
             if (caixa.checked) selecionados.add(f.numeroImovel); else selecionados.delete(f.numeroImovel);
-            renderizar();
+            selecaoMudou();
           });
           td.appendChild(caixa);
-          tr.appendChild(td);
-          return;
-        }
-        if (coluna.acao) {
-          const td = document.createElement("td");
-          const botao = document.createElement("button");
-          botao.type = "button";
-          botao.className = "selecao-limpar remover-favorito";
-          botao.textContent = "Remover";
-          botao.title = "Deixar de acompanhar este imóvel";
-          botao.setAttribute("aria-label", "Deixar de acompanhar o imóvel " + f.numeroImovel);
-          botao.addEventListener("click", () => remover(f, botao));
-          td.appendChild(botao);
           tr.appendChild(td);
           return;
         }
@@ -289,30 +307,25 @@
     atualizarBarra();
   }
 
-  async function remover(f, botao) {
-    botao.disabled = true;
-    try {
-      const token = await window.FindUpCsrf();
-      const resposta = await fetch("/api/favoritos/" + encodeURIComponent(f.numeroImovel), {
-        method: "DELETE", credentials: "same-origin", headers: {"X-XSRF-TOKEN": token}
-      });
-      if (!resposta.ok) throw new Error("HTTP " + resposta.status);
-      favoritos = favoritos.filter(x => x.numeroImovel !== f.numeroImovel);
-      selecionados.delete(f.numeroImovel);
-      atualizarResumo();
-      renderizar();
-    } catch (erro) {
-      botao.disabled = false;
-      alert("Não foi possível deixar de acompanhar este imóvel. Tente novamente.");
-    }
+  /** Selecionados na ordem desta tabela, com o Nº de cada um, para a consulta em tempo real. */
+  function selecaoTempoReal() {
+    const ordem = linhasOrdenadas().map(f => f.numeroImovel);
+    const imoveis = ordem.filter(n => selecionados.has(n));
+    return {imoveis, linhas: imoveis.map(n => ordem.indexOf(n) + 1), origem: "com-estrela"};
+  }
+
+  function selecaoMudou() {
+    renderizar();
+    if (window.FindUpMenu) window.FindUpMenu.definirSelecaoTempoReal(selecaoTempoReal());
   }
 
   function atualizarResumo() {
+    const total = favoritos.length - semEstrela.size;
     resumo.textContent = favoritos.length
-      ? favoritos.length + (favoritos.length === 1 ? " imóvel acompanhado." : " imóveis acompanhados.")
-      : "Você ainda não acompanha nenhum imóvel.";
+      ? total + (total === 1 ? " imóvel com estrela." : " imóveis com estrela.")
+      : "Você ainda não marcou nenhum imóvel com estrela.";
     cartao.hidden = !favoritos.length;
-    if (!favoritos.length) mostrarStatus('Na <a href="/pesquisa">pesquisa de imóveis</a>, toque no coração de um imóvel para acompanhá-lo.');
+    if (!favoritos.length) mostrarStatus('Na <a href="/pesquisa">Publicação diária</a>, toque na estrela de um imóvel para guardá-lo aqui.');
   }
 
   async function consultarAnuncios() {
@@ -341,17 +354,17 @@
     if (falhou) mostrarStatus("Não foi possível ler o anúncio de alguns imóveis agora. Tente novamente em alguns minutos.");
   }
 
-  document.getElementById("limpar-selecao").addEventListener("click", () => { selecionados.clear(); renderizar(); });
-  document.getElementById("abrir-detalhes").addEventListener("click", () => {
+  document.getElementById("limpar-selecao").addEventListener("click", () => { selecionados.clear(); selecaoMudou(); });
+  document.getElementById("consultar-tempo-real").addEventListener("click", () => {
     if (!selecionados.size) return;
-    window.location.assign("/tempo-real?" + new URLSearchParams({imoveis: [...selecionados].join(","), origem: "favoritos"}).toString());
+    window.location.assign(window.FindUpMenu.urlTempoReal(selecaoTempoReal()));
   });
 
   async function carregar() {
     const usuario = await window.FindUpSessao;
     if (!usuario.autenticado) {
-      resumo.textContent = "Acompanhe imóveis e veja o que mudou desde que você os escolheu.";
-      mostrarStatus('Os favoritos estão disponíveis para usuários conectados. <a href="/login">Entrar no FindUp</a>');
+      resumo.textContent = "Marque imóveis com estrela e veja o que mudou desde que você os escolheu.";
+      mostrarStatus('A estrela está disponível para usuários conectados. <a href="/login">Entrar no FindUp</a>');
       return;
     }
     try {
@@ -362,7 +375,7 @@
       renderizar();
       consultarAnuncios();
     } catch (erro) {
-      mostrarStatus("Não foi possível carregar os favoritos. Atualize a página e tente novamente.");
+      mostrarStatus("Não foi possível carregar os imóveis com estrela. Atualize a página e tente novamente.");
     }
   }
 
