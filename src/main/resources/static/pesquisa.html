@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2212%22 fill=%22%23062b55%22/%3E%3Cpath d=%22M7 29 32 7l25 22H46L32 17 18 30v25H7z%22 fill=%22white%22/%3E%3Cpath d=%22M23 51V39l6-3v15zm9 0V32l6-3v22zm9 0V25l6-3v29z%22 fill=%22%2300d8e9%22/%3E%3Cpath d=%22M8 55Q38 66 57 25l-9 5 1-12%22 fill=%22none%22 stroke=%22%2300d8e9%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
-<title>FindUp | Imóveis por Cidade</title>
+<title>FindUp | Publicação diária</title>
 <style>
 :root{--navy:#071b3b;--blue:#0865f5;--blue2:#2f8df5;--ink:#101d3e;--muted:#52627e;--line:#d9e7fb;--pale:#edf5ff;--green:#b9f28c;--red:#ffc5c5}
 *{box-sizing:border-box}body{margin:0;background:#edf4ff;color:var(--ink);font-family:Arial,Helvetica,sans-serif;font-size:14px}.topbar{height:64px;background:linear-gradient(100deg,#061733,#0b2b59);color:white;display:flex;align-items:center;padding:0 28px;gap:26px;box-shadow:0 3px 12px #18365a40}.hamb{font-size:28px;line-height:1}.brand{display:flex;align-items:center;gap:9px;font-size:29px;font-weight:800;white-space:nowrap}.brand-mark{color:#1686ff;font-size:35px}.brand small{font-size:15px;font-weight:400;border-left:1px solid #91a6c6;padding-left:24px;margin-left:8px;white-space:nowrap}.nav{display:flex;align-items:center;gap:10px;margin-left:auto;height:100%}.nav span{padding:13px 17px;border-radius:14px;font-size:16px;white-space:nowrap}.nav .active{background:#0872ff;box-shadow:0 4px 12px #001b4d66}.user{font-size:15px;white-space:nowrap}.main{padding:12px 23px 18px;max-width:1800px;margin:auto;background:linear-gradient(130deg,#eaf3ff 0%,#f7faff 70%,#e6f1ff 100%)}h1{font-size:29px;margin:0 0 4px;font-weight:800;letter-spacing:-.6px}.subtitle{font-size:16px;margin:0 0 17px;color:#102b58}.filters{display:grid;grid-template-columns:repeat(4,minmax(180px,1fr));gap:12px;margin:0 0 16px}.filter,.search{height:56px;border:1px solid #d3e3fa;border-radius:19px;background:#fff;box-shadow:0 3px 7px #163d7520;display:flex;align-items:center;padding:7px 15px;gap:13px}.filter .symbol{font-size:27px;color:#0873ff}.filter label{display:block;font-size:13px;color:#17284b;font-weight:600}.filter-field{min-width:0;flex:1}.filter select{display:block;width:100%;max-width:100%;margin-top:2px;border:0;outline:0;background:transparent;color:#101d3e;font-size:16px;font-weight:700;min-width:0;cursor:pointer}.filter select:disabled{color:#78869d;cursor:wait}.search{cursor:pointer;font-family:inherit}.search:disabled{opacity:.55;cursor:wait}.search{justify-content:center;background:linear-gradient(100deg,#0786ff,#0754f5);color:#fff;font-size:19px;font-weight:700;border:0}.table-card,.panel{background:#ffffffd9;border:1px solid #d3e4fc;border-radius:18px;box-shadow:0 3px 8px #244b7b20}.table-card{padding:10px 19px 11px;margin-bottom:15px}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:1850px}thead{background:#e3efff}th{height:34px;font-size:12px;font-weight:800;text-align:center;white-space:nowrap}th:first-child{border-radius:12px 0 0 12px;text-align:left;padding-left:28px}th:last-child{border-radius:0 12px 12px 0}td{height:29px;border-bottom:1px solid #e3ebf7;text-align:center;font-size:13px;white-space:nowrap}td:first-child{text-align:left;padding-left:28px}td.price{font-weight:400}td.address{text-align:left;max-width:260px;overflow:hidden;text-overflow:ellipsis}td.neighborhood{text-align:left}.sort{color:#075cf4;margin-left:8px}.discount{display:inline-block;background:transparent;padding:0;border-radius:0;font-weight:400;color:inherit}.yes,.no{display:inline;padding:0;border-radius:0;font-weight:400;background:transparent;color:inherit}.actions{font-size:23px;color:#0865f5;letter-spacing:8px}.table-footer{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px 0 0}.table-count{font-size:12px;font-weight:700;color:#52627e;white-space:nowrap}.pagination{display:flex;align-items:center;gap:7px;font-size:12px;color:#52627e}.pagination select{height:29px;border:1px solid #d3e3fa;border-radius:7px;padding:3px 7px;background:#fff;color:#10294b}.pagination button{height:29px;min-width:29px;border:1px solid #d3e3fa;border-radius:7px;background:#f5f9ff;color:#075cf4;font-size:19px;cursor:pointer}.pagination button:disabled{opacity:.35;cursor:default} .pagination #pagina-atual{min-width:42px;text-align:center;color:#10294b}.more{border:1px solid #9ec5ff;color:#075cf4;background:#f5f9ff;border-radius:14px;padding:9px 17px;font-size:16px;font-weight:700;white-space:nowrap}.pages{display:flex;align-items:center;gap:0;border:1px solid #d7e4f7;border-radius:14px;overflow:hidden;box-shadow:0 2px 5px #23466b16}.pages span{padding:8px 13px;font-weight:700;font-size:16px}.pages .current{background:#0872ff;color:white;border-radius:10px}.meta{font-size:13px;white-space:nowrap}.meta strong{font-size:16px}.analytics{display:grid;grid-template-columns:1.12fr 1fr 1fr .76fr;gap:12px}.panel{height:315px;padding:13px 13px 12px;overflow:hidden}.panel h2{font-size:17px;margin:0 0 11px;display:flex;align-items:center;gap:9px}.panel h2 i{font-style:normal;color:#0865f5;font-size:23px}.map{height:252px;border-radius:12px;position:relative;overflow:hidden;background-color:#e6edf5;background-image:linear-gradient(35deg,transparent 47%,#fff 48%,#fff 50%,transparent 51%),linear-gradient(120deg,transparent 45%,#fff 46%,#fff 48%,transparent 49%),linear-gradient(80deg,transparent 65%,#fff 66%,#fff 68%,transparent 69%);background-size:90px 80px,130px 100px,110px 90px}.districts{position:absolute;inset:12px 45px 10px 45px;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(4,1fr);gap:2px;transform:skew(-9deg) rotate(-8deg)}.districts span{background:#7eb8f8;border:1px solid #eaf4ff;opacity:.95}.districts span:nth-child(3n){background:#368cf0}.districts span:nth-child(4n){background:#a5cefa}.districts span:nth-child(7n){background:#1769d8}.districts span:nth-child(1),.districts span:nth-child(5),.districts span:nth-child(16),.districts span:nth-child(20){border-radius:9px}.mapname{position:absolute;left:42%;top:46%;font-size:19px;font-weight:800;color:#071a37;text-shadow:0 1px 3px white}.legend{position:absolute;bottom:8px;left:8px;background:#ffffffed;border-radius:8px;padding:7px 10px;font-size:11px;line-height:1.5}.legend b{display:block}.legend em{display:inline-block;width:10px;height:10px;border-radius:50%;background:#0865f5;margin-right:5px}.zoom{position:absolute;right:8px;bottom:8px;background:white;border:1px solid #ccd8e8;border-radius:8px;padding:5px 10px;font-size:20px;line-height:1.1}.dynamic-bars{height:250px;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:8px 5px;overflow:auto}.district-row{display:grid;grid-template-columns:minmax(70px,1fr) 2fr 28px;align-items:center;gap:8px;font-size:12px}.district-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.district-track{height:13px;border-radius:8px;background:#edf3fb;overflow:hidden}.district-fill{height:100%;border-radius:8px;background:linear-gradient(90deg,#1682f5,#78b6ff)}.district-count{text-align:right;font-weight:600}.chart-empty,.analytics-empty{height:100%;display:flex;align-items:center;justify-content:center;color:#78869a;font-size:13px}.donut{display:flex;align-items:center;justify-content:center}.donut:after{content:none}.donut-inner{width:116px;height:116px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font-size:16px;font-weight:700;line-height:1.25;color:#10294b}.legend-list{font-size:11px;line-height:2;white-space:nowrap}.barbox small{font-size:10px}.barbox b{font-size:12px}.chart{height:250px;display:flex;align-items:flex-end;justify-content:space-around;padding:15px 5px 5px;border-bottom:1px solid #e5edf8}.barbox{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;flex:1}.bar{width:65%;max-width:49px;background:linear-gradient(#2d8df8,#78b6ff);border-radius:5px 5px 0 0}.bar.dark{background:linear-gradient(#1478f8,#347df0)}.barbox b{font-size:14px}.barbox small{text-align:center;font-size:11px;line-height:1.25;height:30px}.donut-area{display:flex;align-items:center;justify-content:center;gap:18px;height:250px}.donut{width:170px;height:170px;border-radius:50%;background:conic-gradient(#064fc9 0 27.8%,#1682f5 27.8% 60.7%,#66a9f7 60.7% 82.2%,#b6d5fc 82.2% 100%);position:relative;flex-shrink:0}#donut-total{position:absolute;inset:27px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:18px;font-weight:800;line-height:1.3}.legend-list{font-size:12px;line-height:2.2;white-space:nowrap}.swatch{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:7px;vertical-align:-1px}.summary{display:flex;flex-direction:column;gap:0}.summary h2{margin-bottom:8px}.metric{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e2ebf7;padding:14px 2px;gap:8px}.metric:last-child{border:0}.metric .ico{font-size:23px;color:#0870f5;width:28px}.metric label{font-size:12px;flex:1}.metric strong{font-size:16px;white-space:nowrap}.notice{margin-top:14px;border:1px solid #8ebcff;border-radius:16px;background:#edf5ff;padding:10px 20px;font-size:13px;display:flex;align-items:center;gap:12px}.notice b{font-size:21px;color:#0865f5}
@@ -212,7 +212,7 @@ th{color:#12385f}
 .menu-overlay{background:#071b357a;backdrop-filter:none}
 @media(max-width:600px){.side-menu{top:0;bottom:0;left:0;width:min(286px,calc(100vw - 32px));max-width:none;border-radius:0 18px 18px 0}.side-menu-header{min-height:84px;padding:15px}.side-menu-label{margin:20px 18px 8px}.side-nav{padding:0 10px}.side-nav a{min-height:50px}.side-menu-footer{padding-bottom:18px}}
 
-/* Seleção de imóveis, detalhes e favoritos */
+/* Seleção de imóveis para a consulta em tempo real */
 .selecao-imovel-coluna{width:44px;min-width:44px;text-align:center!important;padding:0 6px!important}
 .selecao-imovel-coluna input,.selecao-imovel-celula input{width:18px;height:18px;accent-color:#0879df;cursor:pointer;vertical-align:middle}
 .selecao-imovel-celula{width:44px;text-align:center!important;padding:0!important}
@@ -227,10 +227,9 @@ tr.linha-selecionada td{background:#eaf4ff}
 .selecao-limpar{border:1px solid #6b9bc7;border-radius:20px;background:transparent;color:#fff;padding:9px 14px;font-size:13px;font-weight:700;cursor:pointer}
 .selecao-abrir{border:0;border-radius:20px;background:#3fdcef;color:#062b55;padding:9px 18px;font-size:13px;font-weight:800;cursor:pointer}
 .selecao-barra button:disabled,.selecao-so input:disabled{opacity:.45;cursor:not-allowed}
-.favorito-celula{width:52px;padding:0!important}
-.botao-favorito{width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:#d14d72;display:inline-grid;place-items:center;cursor:pointer;padding:0}
-.botao-favorito:hover{background:#fde8ee}.botao-favorito:disabled{opacity:.5;cursor:wait}
-.botao-favorito svg{width:20px;height:20px}
+thead th.col-numero{border-radius:12px 0 0 12px}
+.titulo-publicacao{margin:2px 0 10px;font-size:20px;font-weight:800;letter-spacing:-.3px;color:#10294b}
+.titulo-publicacao span{font-weight:500;color:#52627e}
 /* Tabela: cabeçalho fixo e barra de rolagem horizontal sempre visível */
 .table-wrap{overflow:scroll;max-height:max(420px,calc(100vh - 240px));scrollbar-width:auto;scrollbar-color:#8fb0d3 #eef4fb;border-radius:12px}
 .table-wrap::-webkit-scrollbar{height:14px;width:12px;background:#eef4fb}
@@ -240,6 +239,7 @@ tr.linha-selecionada td{background:#eaf4ff}
 @media(max-width:700px){.selecao-acoes{margin-left:0;width:100%}.selecao-acoes button{flex:1}}
 </style>
 <link rel="stylesheet" href="/menu-lateral.css">
+<link rel="stylesheet" href="/estrela-findup.css">
 </head>
 <body>
 <header class="topbar">
@@ -285,18 +285,31 @@ tr.linha-selecionada td{background:#eaf4ff}
     <div class="advanced-actions"><button class="clear-filters" id="limpar-filtros" type="button">↻ Limpar filtros</button></div>
   </section>
   <section class="table-card">
+    <h1 class="titulo-publicacao" id="titulo-publicacao">Publicação diária da Caixa</h1>
     <div class="selecao-barra" aria-label="Imóveis selecionados">
       <span class="selecao-contagem"><b id="selecao-total">0</b>/10 selecionados</span>
-      <label class="selecao-so"><input type="checkbox" id="mostrar-so-selecionados" disabled> Mostrar só os selecionados</label>
-      <span id="selecao-aviso" class="selecao-aviso" role="status" aria-live="polite">Marque até 10 imóveis para ver os detalhes do anúncio.</span>
+      <span id="selecao-aviso" class="selecao-aviso" role="status" aria-live="polite">Marque até 10 imóveis para consultar em tempo real.</span>
       <div class="selecao-acoes">
         <button type="button" id="limpar-selecao-imoveis" class="selecao-limpar" disabled>Limpar seleção</button>
-        <button type="button" id="abrir-detalhes" class="selecao-abrir" disabled>Abrir detalhes dos selecionados →</button>
+        <button type="button" id="consultar-tempo-real" class="selecao-abrir" disabled>Consultar em tempo real →</button>
       </div>
     </div>
     <div class="table-wrap"><table>
       <thead><tr>
-        <th class="selecao-imovel-coluna"><input type="checkbox" id="selecionar-todos-imoveis" aria-label="Selecionar os imóveis exibidos (até 10) ou nenhum" title="Selecionar os imóveis exibidos (até 10) / nenhum"></th>
+        <th class="col-numero" scope="col" title="Posição na tabela, com os filtros e a ordenação atuais">Nº</th>
+        <th class="col-selecao" scope="col"><div class="selecao-cabecalho">
+          <input type="checkbox" id="selecionar-todos-imoveis" aria-label="Selecionar os imóveis exibidos (até 10) ou nenhum" title="Selecionar os imóveis exibidos (até 10) / nenhum">
+          <button type="button" class="selecao-menu-botao" id="selecao-menu-botao" aria-haspopup="menu" aria-expanded="false" aria-controls="selecao-menu" title="Mais opções de seleção">▾</button>
+          <div class="selecao-menu" id="selecao-menu" role="menu" hidden>
+            <button type="button" role="menuitem" data-selecionar="todos">Todos (até 10)</button>
+            <button type="button" role="menuitem" data-selecionar="nenhum">Nenhum</button>
+            <button type="button" role="menuitem" data-selecionar="com-estrela">Com estrela</button>
+            <button type="button" role="menuitem" data-selecionar="sem-estrela">Sem estrela</button>
+            <hr>
+            <button type="button" role="menuitemcheckbox" aria-checked="false" data-selecionar="so-selecionados" id="menu-so-selecionados">Só os selecionados</button>
+          </div>
+        </div></th>
+        <th class="col-estrela" scope="col"><span class="icone-estrela-cabecalho" title="Com estrela"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></svg><span class="sr-only">Estrela</span></span></th>
         <th data-sort="bairro" aria-sort="none"><div class="th-controls"><button class="column-filter" type="button" data-filter="bairro" aria-label="Filtrar Bairro">Bairro</button><button class="sort-button" type="button" data-sort-button="bairro" aria-label="Ordenar por Bairro"><span class="sort">↕</span></button></div><span class="column-filter-current" data-filter-current="bairro">Todas</span></th>
         <th data-sort="endereco" aria-sort="none"><div class="th-controls"><button class="column-filter" type="button" data-filter="endereco" aria-label="Filtrar Endereço">Endereço</button><button class="sort-button" type="button" data-sort-button="endereco" aria-label="Ordenar por Endereço"><span class="sort">↕</span></button></div><span class="column-filter-current" data-filter-current="endereco">Todas</span></th>
         <th data-sort="valorAvaliacao" aria-sort="none"><div class="th-controls"><button class="column-filter" type="button" data-filter="valorAvaliacao" aria-label="Filtrar Avaliação">Avaliação</button><button class="sort-button" type="button" data-sort-button="valorAvaliacao" aria-label="Ordenar por Avaliação"><span class="sort">↕</span></button></div><span class="column-filter-current" data-filter-current="valorAvaliacao">Todas</span></th>
@@ -308,7 +321,7 @@ tr.linha-selecionada td{background:#eaf4ff}
         <th data-sort="areaPrivativa" aria-sort="none"><div class="th-controls"><button class="column-filter" type="button" data-filter="areaPrivativa" aria-label="Filtrar Área (m²)">Área (m²)</button><button class="sort-button" type="button" data-sort-button="areaPrivativa" aria-label="Ordenar por Área (m²)"><span class="sort">↕</span></button></div><span class="column-filter-current" data-filter-current="areaPrivativa">Todas</span></th>
         <th data-sort="quartos" aria-sort="none"><div class="th-controls"><button class="column-filter" type="button" data-filter="quartos" aria-label="Filtrar Quartos">Quartos</button><button class="sort-button" type="button" data-sort-button="quartos" aria-label="Ordenar por Quartos"><span class="sort">↕</span></button></div><span class="column-filter-current" data-filter-current="quartos">Todas</span></th>
         <th data-sort="vagas" aria-sort="none"><div class="th-controls"><button class="column-filter" type="button" data-filter="vagas" aria-label="Filtrar Garagem">Garagem</button><button class="sort-button" type="button" data-sort-button="vagas" aria-label="Ordenar por Garagem"><span class="sort">↕</span></button></div><span class="column-filter-current" data-filter-current="vagas">Todas</span></th>
-        <th>Anúncio</th><th>Acompanhar</th></tr></thead>
+        </tr></thead>
       <tbody id="imoveis-body">
         <tr><td colspan="14">Carregando imóveis da Caixa...</td></tr>
       </tbody>
@@ -337,6 +350,7 @@ tr.linha-selecionada td{background:#eaf4ff}
 <div class="map-modal" id="modal-mapa-bairros" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-mapa">
   <div class="map-modal-card"><div class="map-modal-head"><h2 id="titulo-modal-mapa">Imóveis da pesquisa</h2><button class="map-modal-close" id="fechar-modal-mapa" type="button" aria-label="Fechar mapa">×</button></div><div id="mapa-bairros-ampliado" aria-label="Mapa ampliado de imóveis por endereço"></div><div id="mapa-status-ampliado" class="map-modal-status" role="status">Aguardando localização dos endereços...</div></div>
 </div>
+<script src="/estrela-findup.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
 const parametrosPesquisa = new URLSearchParams(window.location.search);
@@ -359,7 +373,8 @@ const LIMITE_SELECAO = 10;
 const CHAVE_ESTADO_PESQUISA = "findup.pesquisa";
 let soSelecionados = false;
 let estadoRestaurado = false;
-const favoritos = new Set();
+const estrelas = new Set();
+let numerosLinha = new Map();
 const filtrosAvancados = document.getElementById("filtros-avancados");
 const bairroSelect = document.getElementById("filtro-bairro");
 const quartosSelect = document.getElementById("filtro-quartos");
@@ -421,19 +436,35 @@ function atualizarResumoGarimpo() {
   document.getElementById("selecao-total").textContent = String(total);
   document.getElementById("selecao-aviso").textContent = total >= LIMITE_SELECAO
     ? "Limite atingido: desmarque um imóvel para escolher outro."
-    : (total ? "" : "Marque até 10 imóveis para ver os detalhes do anúncio.");
-  const so = document.getElementById("mostrar-so-selecionados");
-  so.checked = soSelecionados;
-  so.disabled = total === 0;
+    : (total ? "" : "Marque até 10 imóveis para consultar em tempo real.");
+  const so = document.getElementById("menu-so-selecionados");
+  so.setAttribute("aria-checked", String(soSelecionados));
+  so.disabled = total === 0 && !soSelecionados;
   document.getElementById("limpar-selecao-imoveis").disabled = total === 0;
-  document.getElementById("abrir-detalhes").disabled = total === 0;
+  document.getElementById("consultar-tempo-real").disabled = total === 0;
+  // Caixa do cabeçalho no padrão Gmail: marcada (todos exibidos), parcial (alguns) ou vazia.
   const todos = document.getElementById("selecionar-todos-imoveis");
-  todos.checked = imoveisFiltrados.some(imovel => imoveisSelecionados.has(chaveImovel(imovel)));
-  todos.disabled = imoveisFiltrados.length === 0;
+  const exibidos = imoveisFiltrados.map(chaveImovel).filter(Boolean);
+  const marcadosExibidos = exibidos.filter(numero => imoveisSelecionados.has(numero)).length;
+  todos.checked = marcadosExibidos > 0 && marcadosExibidos === Math.min(exibidos.length, LIMITE_SELECAO);
+  todos.indeterminate = marcadosExibidos > 0 && !todos.checked;
+  todos.disabled = exibidos.length === 0;
   salvarEstadoPesquisa();
 }
+/** Selecionados na ordem da tabela (pelo Nº), com o Nº de cada um, para a consulta em tempo real. */
+function selecaoTempoReal() {
+  const ordem = numero => numerosLinha.get(numero) ?? Infinity;
+  const imoveis = [...imoveisSelecionados].sort((a, b) => ordem(a) - ordem(b));
+  return {
+    imoveis,
+    linhas: imoveis.map(numero => numerosLinha.get(numero) ?? ""),
+    origem: "pesquisa", estado: estadoSelect.value, cidade: cidadeSelect.value
+  };
+}
 function salvarEstadoPesquisa() {
-  if (!estadoSelect.value || !cidadeSelect.value || !estadoRestaurado) return;
+  if (!estadoRestaurado) return;
+  if (window.FindUpMenu) window.FindUpMenu.definirSelecaoTempoReal(selecaoTempoReal());
+  if (!estadoSelect.value || !cidadeSelect.value) return;
   try {
     localStorage.setItem(CHAVE_ESTADO_PESQUISA, JSON.stringify({
       estado: estadoSelect.value, cidade: cidadeSelect.value,
@@ -475,56 +506,22 @@ function pedirLogin(mensagem) {
     window.location.assign("/login");
   }
 }
-function abrirDetalhes() {
-  const numeros = [...imoveisSelecionados];
-  if (!numeros.length) return;
-  if (!usuarioAutenticado) { pedirLogin("Os detalhes do anúncio estão disponíveis para usuários conectados."); return; }
+function consultarTempoReal() {
+  if (!imoveisSelecionados.size) return;
+  if (!usuarioAutenticado) { pedirLogin("A consulta em tempo real está disponível para usuários conectados."); return; }
   salvarEstadoPesquisa();
-  const params = new URLSearchParams({imoveis: numeros.join(","), origem: "pesquisa", estado: estadoSelect.value, cidade: cidadeSelect.value});
-  window.location.assign("/tempo-real?" + params.toString());
+  window.location.assign(window.FindUpMenu.urlTempoReal(selecaoTempoReal()));
 }
-async function obterCsrf() {
-  const resposta = await fetch("/api/csrf", {credentials:"same-origin",cache:"no-store"});
-  if (!resposta.ok) throw new Error("Não foi possível validar a sessão.");
-  return (await resposta.json()).token;
-}
-async function carregarFavoritos() {
+async function carregarEstrelas() {
   if (!usuarioAutenticado) return;
   try {
-    const resposta = await fetch("/api/favoritos/numeros", {credentials:"same-origin",cache:"no-store"});
-    if (!resposta.ok || !(resposta.headers.get("content-type") || "").includes("json")) return;
-    favoritos.clear();
-    (await resposta.json()).forEach(numero => favoritos.add(String(numero)));
+    const marcadas = await window.FindUpEstrela.carregar();
+    estrelas.clear();
+    marcadas.forEach(numero => estrelas.add(numero));
     renderizarImoveis(imoveisFiltrados);
   } catch (erro) {
-    console.warn("Não foi possível carregar os favoritos:", erro);
+    console.warn("Não foi possível carregar as estrelas:", erro);
   }
-}
-async function alternarFavorito(numero, botao) {
-  if (!usuarioAutenticado) { pedirLogin("Acompanhar imóveis é um recurso para usuários conectados."); return; }
-  const ativo = favoritos.has(numero);
-  botao.disabled = true;
-  try {
-    const token = await obterCsrf();
-    const resposta = ativo
-      ? await fetch("/api/favoritos/" + encodeURIComponent(numero), {method:"DELETE",credentials:"same-origin",headers:{"X-XSRF-TOKEN":token}})
-      : await fetch("/api/favoritos", {method:"POST",credentials:"same-origin",
-          headers:{"Content-Type":"application/json","X-XSRF-TOKEN":token},body:JSON.stringify({numeroImovel:numero})});
-    if (!resposta.ok) {
-      const erro = await resposta.json().catch(() => ({}));
-      throw new Error(erro.message || "Não foi possível atualizar o favorito (HTTP " + resposta.status + ").");
-    }
-    if (ativo) favoritos.delete(numero); else favoritos.add(numero);
-  } catch (erro) {
-    alert(erro.message || "Não foi possível atualizar o favorito.");
-  } finally {
-    botao.disabled = false;
-    renderizarImoveis(imoveisFiltrados);
-  }
-}
-function iconeCoracao(preenchido) {
-  return '<svg viewBox="0 0 24 24" fill="' + (preenchido ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" aria-hidden="true">'
-    + '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
 }
 function renderizarImoveis(imoveis) {
   imoveisFiltrados = imoveis;
@@ -547,8 +544,13 @@ function renderizarImoveis(imoveis) {
       const selecionado = imoveisSelecionados.has(numeroChave);
       const linha = document.createElement("tr");
       if (selecionado) linha.className = "linha-selecionada";
+      const numeroTd = document.createElement("td");
+      numeroTd.className = "col-numero";
+      numeroTd.textContent = numerosLinha.has(numeroChave) ? String(numerosLinha.get(numeroChave)) : "—";
+      if (!numerosLinha.has(numeroChave)) numeroTd.title = "Fora dos filtros atuais";
+      linha.appendChild(numeroTd);
       const selecao = document.createElement("td");
-      selecao.className = "selecao-imovel-celula";
+      selecao.className = "col-selecao";
       const checkbox = document.createElement("input");
       checkbox.type = "checkbox";
       checkbox.dataset.numeroImovel = numeroChave;
@@ -558,7 +560,34 @@ function renderizarImoveis(imoveis) {
       if (checkbox.disabled && numeroChave) checkbox.title = "Limite de 10 imóveis selecionados";
       selecao.appendChild(checkbox);
       linha.appendChild(selecao);
-      adicionarCelula(linha, imovel.bairro || "—", "neighborhood");
+      const estrelaTd = document.createElement("td");
+      estrelaTd.className = "col-estrela";
+      if (numeroChave) {
+        estrelaTd.appendChild(window.FindUpEstrela.botao(numeroChave, estrelas.has(numeroChave), {
+          podeAlterar: () => {
+            if (usuarioAutenticado) return true;
+            pedirLogin("A estrela é um recurso para usuários conectados.");
+            return false;
+          },
+          aoAlterar: marcada => { if (marcada) estrelas.add(numeroChave); else estrelas.delete(numeroChave); }
+        }));
+      }
+      linha.appendChild(estrelaTd);
+      const bairroTd = document.createElement("td");
+      bairroTd.className = "neighborhood";
+      if (imovel.linkAcesso && /^https?:\/\//i.test(imovel.linkAcesso)) {
+        const link = document.createElement("a");
+        link.href = imovel.linkAcesso;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.className = "link-anuncio-caixa";
+        link.textContent = imovel.bairro || "Ver anúncio";
+        link.title = "Abrir o anúncio no site da Caixa";
+        bairroTd.appendChild(link);
+      } else {
+        bairroTd.textContent = imovel.bairro || "—";
+      }
+      linha.appendChild(bairroTd);
       adicionarCelula(linha, imovel.endereco || "—", "address");
       adicionarCelula(linha, moeda(imovel.valorAvaliacao));
       adicionarCelula(linha, imovel.desconto == null ? "—" : numero(imovel.desconto) + "%");
@@ -569,35 +598,6 @@ function renderizarImoveis(imoveis) {
       adicionarCelula(linha, imovel.areaPrivativa == null ? "—" : numero(imovel.areaPrivativa) + " m²");
       adicionarCelula(linha, imovel.quartos == null ? "—" : String(imovel.quartos));
       adicionarCelula(linha, imovel.vagas == null ? "—" : String(imovel.vagas));
-      const acoes = document.createElement("td");
-      acoes.className = "actions";
-      if (imovel.linkAcesso && /^https?:\/\//i.test(imovel.linkAcesso)) {
-        const link = document.createElement("a");
-        link.href = imovel.linkAcesso;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.textContent = "↗";
-        link.title = "Abrir o anúncio no site da Caixa";
-        acoes.appendChild(link);
-      } else {
-        acoes.textContent = "—";
-      }
-      linha.appendChild(acoes);
-      const favoritoCelula = document.createElement("td");
-      favoritoCelula.className = "favorito-celula";
-      if (numeroChave) {
-        const acompanhando = favoritos.has(numeroChave);
-        const botao = document.createElement("button");
-        botao.type = "button";
-        botao.className = "botao-favorito";
-        botao.dataset.favorito = numeroChave;
-        botao.setAttribute("aria-pressed", String(acompanhando));
-        botao.setAttribute("aria-label", (acompanhando ? "Deixar de acompanhar" : "Acompanhar") + " o imóvel " + (imovel.numeroImovel || ""));
-        botao.title = acompanhando ? "Acompanhando — clique para deixar de acompanhar" : "Acompanhar este imóvel";
-        botao.innerHTML = iconeCoracao(acompanhando);
-        favoritoCelula.appendChild(botao);
-      }
-      linha.appendChild(favoritoCelula);
       corpoImoveis.appendChild(linha);
     });
   }
@@ -610,6 +610,21 @@ function renderizarImoveis(imoveis) {
   document.getElementById("proxima-pagina").disabled = paginaAtual >= totalPaginas;
   document.getElementById("itens-por-pagina").value = String(itensPorPagina);
   atualizarResumoGarimpo();
+}
+let dataPublicacao = "";
+fetch("/api/caixa/indicadores", {credentials:"same-origin",cache:"no-store"})
+  .then(resposta => resposta.ok ? resposta.json() : {})
+  .then(dados => { dataPublicacao = dados.dataPublicacao || ""; atualizarTituloPublicacao(); })
+  .catch(() => {});
+/** "Publicação diária da Caixa de <data de geração> · N imóveis" (N = imóveis da cidade na publicação). */
+function atualizarTituloPublicacao() {
+  const titulo = document.getElementById("titulo-publicacao");
+  titulo.replaceChildren("Publicação diária da Caixa" + (dataPublicacao ? " de " + dataPublicacao : ""));
+  if (todosImoveis.length) {
+    const total = document.createElement("span");
+    total.textContent = " · " + todosImoveis.length.toLocaleString("pt-BR") + (todosImoveis.length === 1 ? " imóvel" : " imóveis");
+    titulo.appendChild(total);
+  }
 }
 function preencherOpcoes(select, valores, textoInicial, selecionado = "") {
   select.replaceChildren();
@@ -1105,7 +1120,7 @@ function aplicarFiltros() {
     if (semRestricao) return true;
     return valor != null && Number(valor) >= Number(controle.min.value) && Number(valor) <= Number(controle.max.value);
   };
-  const filtrados = soSelecionados ? todosImoveis.filter(imovel => imoveisSelecionados.has(chaveImovel(imovel))) : todosImoveis.filter(imovel => {
+  const filtradosPorCampos = todosImoveis.filter(imovel => {
     for (const [campo, filtro] of Object.entries(filtrosColunas)) {
       const valor = imovel[campo];
       if (filtro.valor != null && String(valor ?? "").trim() !== filtro.valor) return false;
@@ -1133,9 +1148,16 @@ function aplicarFiltros() {
     }
     return true;
   });
+  // Nº de cada imóvel: posição na tabela completa (filtros e ordenação atuais), contínua entre páginas.
+  // Com "só os selecionados", cada imóvel mantém esse número.
+  numerosLinha = new Map(ordenarImoveis(filtradosPorCampos).map((imovel, indice) => [chaveImovel(imovel), indice + 1]));
+  const filtrados = soSelecionados
+    ? todosImoveis.filter(imovel => imoveisSelecionados.has(chaveImovel(imovel)))
+    : filtradosPorCampos;
   atualizarGraficos(filtrados);
   paginaAtual = 1;
   const imoveisOrdenados = ordenarImoveis(filtrados);
+  atualizarTituloPublicacao();
   renderizarImoveis(imoveisOrdenados);
   atualizarMapaImoveisPesquisa(imoveisOrdenados);
   const params = new URLSearchParams({estado:estadoSelect.value,cidade:cidadeSelect.value});
@@ -1171,10 +1193,6 @@ corpoImoveis.addEventListener("change", evento => {
   if (!checkbox) return;
   alternarSelecao(String(checkbox.dataset.numeroImovel || ""), checkbox.checked);
 });
-corpoImoveis.addEventListener("click", evento => {
-  const botao = evento.target.closest("button[data-favorito]");
-  if (botao) alternarFavorito(botao.dataset.favorito, botao);
-});
 document.getElementById("selecionar-todos-imoveis").addEventListener("change", () => {
   const visiveis = imoveisFiltrados.map(chaveImovel).filter(Boolean);
   if (visiveis.some(numero => imoveisSelecionados.has(numero))) {
@@ -1188,16 +1206,69 @@ document.getElementById("selecionar-todos-imoveis").addEventListener("change", (
   if (!imoveisSelecionados.size && soSelecionados) { soSelecionados = false; aplicarFiltros(); return; }
   renderizarImoveis(imoveisFiltrados);
 });
-document.getElementById("mostrar-so-selecionados").addEventListener("change", evento => {
-  soSelecionados = evento.target.checked && imoveisSelecionados.size > 0;
-  aplicarFiltros();
+/* Menu da caixa do cabeçalho (padrão Gmail): Todos, Nenhum, Com estrela, Sem estrela, Só os selecionados */
+const botaoMenuSelecao = document.getElementById("selecao-menu-botao");
+const menuSelecao = document.getElementById("selecao-menu");
+function abrirMenuSelecao(aberto) {
+  // Posição fixa (fora da área com rolagem da tabela, para o menu não ser cortado).
+  if (aberto) {
+    const caixa = botaoMenuSelecao.closest(".selecao-cabecalho").getBoundingClientRect();
+    menuSelecao.style.top = caixa.bottom + "px";
+    menuSelecao.style.left = caixa.left + "px";
+  }
+  menuSelecao.hidden = !aberto;
+  botaoMenuSelecao.setAttribute("aria-expanded", String(aberto));
+  if (aberto) menuSelecao.querySelector("button:not(:disabled)")?.focus();
+}
+function selecionarExibidos(condicao) {
+  imoveisSelecionados.clear();
+  for (const imovel of imoveisFiltrados) {
+    if (imoveisSelecionados.size >= LIMITE_SELECAO) break;
+    const numero = chaveImovel(imovel);
+    if (numero && condicao(numero)) imoveisSelecionados.add(numero);
+  }
+}
+botaoMenuSelecao.addEventListener("click", evento => {
+  evento.stopPropagation();
+  abrirMenuSelecao(menuSelecao.hidden);
+});
+menuSelecao.addEventListener("click", evento => {
+  const item = evento.target.closest("button[data-selecionar]");
+  if (!item) return;
+  evento.stopPropagation();
+  abrirMenuSelecao(false);
+  botaoMenuSelecao.focus();
+  switch (item.dataset.selecionar) {
+    case "todos": selecionarExibidos(() => true); break;
+    case "nenhum": imoveisSelecionados.clear(); break;
+    case "com-estrela": selecionarExibidos(numero => estrelas.has(numero)); break;
+    case "sem-estrela": selecionarExibidos(numero => !estrelas.has(numero)); break;
+    case "so-selecionados":
+      soSelecionados = !soSelecionados && imoveisSelecionados.size > 0;
+      aplicarFiltros();
+      return;
+  }
+  if (!imoveisSelecionados.size && soSelecionados) { soSelecionados = false; aplicarFiltros(); return; }
+  renderizarImoveis(imoveisFiltrados);
+});
+document.addEventListener("click", evento => {
+  if (!menuSelecao.hidden && !evento.target.closest(".selecao-cabecalho")) abrirMenuSelecao(false);
+});
+window.addEventListener("resize", () => abrirMenuSelecao(false));
+document.querySelector(".table-wrap").addEventListener("scroll", () => { if (!menuSelecao.hidden) abrirMenuSelecao(false); });
+menuSelecao.addEventListener("keydown", evento => {
+  const itens = [...menuSelecao.querySelectorAll("button:not(:disabled)")];
+  const atual = itens.indexOf(document.activeElement);
+  if (evento.key === "Escape") { abrirMenuSelecao(false); botaoMenuSelecao.focus(); }
+  else if (evento.key === "ArrowDown") { evento.preventDefault(); itens[(atual + 1) % itens.length].focus(); }
+  else if (evento.key === "ArrowUp") { evento.preventDefault(); itens[(atual - 1 + itens.length) % itens.length].focus(); }
 });
 document.getElementById("limpar-selecao-imoveis").addEventListener("click", () => {
   imoveisSelecionados.clear();
   soSelecionados = false;
   aplicarFiltros();
 });
-document.getElementById("abrir-detalhes").addEventListener("click", abrirDetalhes);
+document.getElementById("consultar-tempo-real").addEventListener("click", consultarTempoReal);
 inicializarMapas();
 estadoSelect.addEventListener("change", async () => {
   todosImoveis = [];
@@ -1341,12 +1412,17 @@ async function carregarVersaoAplicacao(){
             const autenticado = Boolean(usuario.autenticado);
             if (autenticado !== usuarioAutenticado) {
                 usuarioAutenticado = autenticado;
-                if (autenticado) carregarFavoritos(); else favoritos.clear();
+                if (autenticado) carregarEstrelas(); else estrelas.clear();
                 renderizarImoveis(imoveisFiltrados);
             }
         } catch (erro) {
             console.warn("Não foi possível atualizar a sessão:", erro);
         }
+    });
+    // Voltar pelo botão do navegador restaura a página do cache (bfcache) sem recarregar:
+    // relê as estrelas, que podem ter mudado nas outras páginas.
+    window.addEventListener("pageshow", evento => {
+        if (evento.persisted && usuarioAutenticado) carregarEstrelas();
     });
 
     fetch("/api/usuario", {
@@ -1360,7 +1436,7 @@ async function carregarVersaoAplicacao(){
     .then(usuario => {
         if (!usuario.autenticado) return;
         usuarioAutenticado = true;
-        carregarFavoritos();
+        carregarEstrelas();
 
         links.forEach(link => {
             if (link.classList.contains("login-link")) {
