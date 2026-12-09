@@ -8,6 +8,10 @@
  * e controla a abertura da gaveta em telas estreitas.
  *
  * Para incluir uma página no menu, basta editar a lista ITENS abaixo.
+ *
+ * O item "Tempo real" mostra quantos imóveis estão selecionados para a consulta em tempo real.
+ * As páginas informam a seleção com window.FindUpMenu.definirSelecaoTempoReal({imoveis, linhas, origem, estado, cidade});
+ * ela fica guardada no navegador (localStorage) para o menu de qualquer página.
  */
 (function () {
   "use strict";
@@ -17,17 +21,41 @@
 
   var ICONES = {
     home: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/>',
-    cidade: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
+    calendario: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17"/><path d="M8 3v4"/><path d="M16 3v4"/><path d="M7.5 14h2"/><path d="M11 14h2"/><path d="M14.5 14h2"/>',
+    tempoReal: '<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.6 1.8"/><path d="M9.5 2.8h5"/><path d="M19 6l1.3-1.3"/>',
+    estrela: '<path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/>',
     grafico: '<path d="M4 20h17"/><path d="M6.5 20v-7"/><path d="M12 20V5"/><path d="M17.5 20v-10"/>',
     info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.6v.1"/>',
-    usuario: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.6 3.8-5.5 7-5.5s6.2 1.9 7 5.5"/>',
-    coracao: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'
+    usuario: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.6 3.8-5.5 7-5.5s6.2 1.9 7 5.5"/>'
   };
+
+  var CHAVE_TEMPO_REAL = "findup.tempo-real";
+
+  function lerSelecaoTempoReal() {
+    try {
+      var dados = JSON.parse(localStorage.getItem(CHAVE_TEMPO_REAL) || "null");
+      return dados && Array.isArray(dados.imoveis) ? dados : { imoveis: [] };
+    } catch (erro) {
+      return { imoveis: [] };
+    }
+  }
+
+  /** Endereço da consulta em tempo real: números na ordem da tabela, o Nº de cada um e a página de origem. */
+  function urlTempoReal(dados) {
+    var params = new URLSearchParams();
+    params.set("imoveis", (dados.imoveis || []).join(","));
+    if (dados.linhas && dados.linhas.length) params.set("linhas", dados.linhas.join(","));
+    if (dados.origem) params.set("origem", dados.origem);
+    if (dados.estado) params.set("estado", dados.estado);
+    if (dados.cidade) params.set("cidade", dados.cidade);
+    return "/tempo-real?" + params.toString();
+  }
 
   var ITENS = [
     { rotulo: "Home", href: "/inicio", icone: "home", caminhos: ["/inicio", "/index.html"] },
-    { rotulo: "Imóveis por Cidade", href: "/pesquisa", icone: "cidade", caminhos: ["/pesquisa", "/pesquisa.html", "/home", "/tempo-real", "/tempo-real.html"] },
-    { rotulo: "Favoritos", href: "/com-estrela", icone: "coracao", caminhos: ["/com-estrela", "/com-estrela.html"] },
+    { rotulo: "Publicação diária", href: "/pesquisa", icone: "calendario", caminhos: ["/pesquisa", "/pesquisa.html", "/home"] },
+    { rotulo: "Tempo real", tempoReal: true, icone: "tempoReal", caminhos: ["/tempo-real", "/tempo-real.html"] },
+    { rotulo: "Com estrela", href: "/com-estrela", icone: "estrela", caminhos: ["/com-estrela", "/com-estrela.html"] },
     { rotulo: "Cenário Nacional", href: "/cenario-nacional.html", icone: "grafico", caminhos: ["/cenario-nacional.html"] },
     { rotulo: "Sobre o FindUp", href: "/sobre.html", icone: "info", caminhos: ["/sobre.html"] }
   ];
@@ -42,8 +70,10 @@
 
   var itensHtml = ITENS.map(function (item) {
     var atual = item.caminhos.indexOf(caminhoAtual) !== -1;
-    return '<a href="' + item.href + '"' + (atual ? ' aria-current="page"' : "") + ">" +
-      svg(item.icone, 21) + "<span>" + item.rotulo + "</span></a>";
+    return '<a href="' + (item.href || "#") + '"' + (atual ? ' aria-current="page"' : "") +
+      (item.tempoReal ? ' id="mf-tempo-real"' : "") + ">" +
+      svg(item.icone, 21) + "<span>" + item.rotulo + "</span>" +
+      (item.tempoReal ? '<b class="mf-contagem" id="mf-tempo-real-contagem" hidden></b>' : "") + "</a>";
   }).join("");
 
   menu.innerHTML =
@@ -70,6 +100,40 @@
       "</div>" +
       '<a class="mf-entrar" href="/login" data-auth-action>Entrar</a>' +
     "</div>";
+
+  /** Atualiza o item "Tempo real": contagem e link; sem seleção fica desabilitado. */
+  function desenharTempoReal() {
+    var link = document.getElementById("mf-tempo-real");
+    var contagem = document.getElementById("mf-tempo-real-contagem");
+    if (!link) return;
+    var dados = lerSelecaoTempoReal();
+    var total = dados.imoveis.length;
+    contagem.textContent = String(total);
+    contagem.hidden = total === 0;
+    if (total) {
+      link.href = urlTempoReal(dados);
+      link.removeAttribute("aria-disabled");
+      link.removeAttribute("tabindex");
+      link.title = total + (total === 1 ? " imóvel selecionado" : " imóveis selecionados") + " para consultar em tempo real";
+    } else {
+      link.removeAttribute("href");
+      link.setAttribute("aria-disabled", "true");
+      link.setAttribute("tabindex", "-1");
+      link.title = "Selecione imóveis na Publicação diária para consultar em tempo real";
+    }
+  }
+
+  function definirSelecaoTempoReal(dados) {
+    try {
+      if (dados && dados.imoveis && dados.imoveis.length) localStorage.setItem(CHAVE_TEMPO_REAL, JSON.stringify(dados));
+      else localStorage.removeItem(CHAVE_TEMPO_REAL);
+    } catch (erro) { /* armazenamento indisponível */ }
+    desenharTempoReal();
+  }
+
+  desenharTempoReal();
+  window.addEventListener("storage", function (evento) { if (evento.key === CHAVE_TEMPO_REAL) desenharTempoReal(); });
+  window.FindUpMenu = { definirSelecaoTempoReal: definirSelecaoTempoReal, urlTempoReal: urlTempoReal };
 
   var botao = document.getElementById("botao-menu");
   var overlay = document.getElementById("menu-overlay");

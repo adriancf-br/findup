@@ -163,6 +163,33 @@
   flex: 0 0 21px;
 }
 
+/* Item "Tempo real": contagem de selecionados; desabilitado sem seleção */
+#menu-lateral .mf-nav .mf-contagem {
+  margin-left: auto;
+  min-width: 22px;
+  padding: 2px 7px;
+  border-radius: 11px;
+  background: #12d4e8;
+  color: #062b55;
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+}
+
+#menu-lateral .mf-nav .mf-contagem[hidden] {
+  display: none;
+}
+
+#menu-lateral .mf-nav a[aria-disabled="true"] {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+#menu-lateral .mf-nav a[aria-disabled="true"]:hover {
+  background: transparent;
+  color: #d6e9fb;
+}
+
 #menu-lateral .mf-conta {
   margin-top: auto;
   display: flex;
