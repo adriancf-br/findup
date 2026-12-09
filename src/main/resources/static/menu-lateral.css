@@ -176,6 +176,11 @@
   text-align: center;
 }
 
+#menu-lateral .mf-nav .mf-contagem-estrela {
+  background: #f4b400;
+  color: #3a2a00;
+}
+
 #menu-lateral .mf-nav .mf-contagem[hidden] {
   display: none;
 }

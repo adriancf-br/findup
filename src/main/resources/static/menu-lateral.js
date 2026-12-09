@@ -12,6 +12,9 @@
  * O item "Tempo real" mostra quantos imóveis estão selecionados para a consulta em tempo real.
  * As páginas informam a seleção com window.FindUpMenu.definirSelecaoTempoReal({imoveis, linhas, origem, estado, cidade});
  * ela fica guardada no navegador (localStorage) para o menu de qualquer página.
+ *
+ * O item "Com estrela" mostra quantos imóveis o usuário conectado marcou com estrela. A contagem vem de
+ * /api/favoritos/numeros e acompanha os cliques na estrela pelo evento "findup:estrela" (estrela-findup.js).
  */
 (function () {
   "use strict";
@@ -55,7 +58,7 @@
     { rotulo: "Home", href: "/inicio", icone: "home", caminhos: ["/inicio", "/index.html"] },
     { rotulo: "Publicação diária", href: "/pesquisa", icone: "calendario", caminhos: ["/pesquisa", "/pesquisa.html", "/home"] },
     { rotulo: "Tempo real", tempoReal: true, icone: "tempoReal", caminhos: ["/tempo-real", "/tempo-real.html"] },
-    { rotulo: "Com estrela", href: "/com-estrela", icone: "estrela", caminhos: ["/com-estrela", "/com-estrela.html"] },
+    { rotulo: "Com estrela", href: "/com-estrela", icone: "estrela", contagem: "mf-estrela-contagem", caminhos: ["/com-estrela", "/com-estrela.html"] },
     { rotulo: "Cenário Nacional", href: "/cenario-nacional.html", icone: "grafico", caminhos: ["/cenario-nacional.html"] },
     { rotulo: "Sobre o FindUp", href: "/sobre.html", icone: "info", caminhos: ["/sobre.html"] }
   ];
@@ -73,7 +76,8 @@
     return '<a href="' + (item.href || "#") + '"' + (atual ? ' aria-current="page"' : "") +
       (item.tempoReal ? ' id="mf-tempo-real"' : "") + ">" +
       svg(item.icone, 21) + "<span>" + item.rotulo + "</span>" +
-      (item.tempoReal ? '<b class="mf-contagem" id="mf-tempo-real-contagem" hidden></b>' : "") + "</a>";
+      (item.tempoReal ? '<b class="mf-contagem" id="mf-tempo-real-contagem" hidden></b>' : "") +
+      (item.contagem ? '<b class="mf-contagem mf-contagem-estrela" id="' + item.contagem + '" hidden></b>' : "") + "</a>";
   }).join("");
 
   menu.innerHTML =
@@ -132,6 +136,39 @@
   }
 
   desenharTempoReal();
+
+  /* Contagem do item "Com estrela" */
+  var estrelas = null;
+
+  function desenharEstrelas() {
+    var contagem = document.getElementById("mf-estrela-contagem");
+    if (!contagem) return;
+    var total = estrelas ? estrelas.size : 0;
+    contagem.textContent = String(total);
+    contagem.hidden = total === 0;
+    contagem.title = total + (total === 1 ? " imóvel com estrela" : " imóveis com estrela");
+  }
+
+  function carregarEstrelas() {
+    return fetch("/api/favoritos/numeros", { credentials: "same-origin", cache: "no-store" })
+      .then(function (resposta) {
+        var json = (resposta.headers.get("content-type") || "").indexOf("json") !== -1;
+        return resposta.ok && json ? resposta.json() : [];
+      })
+      .then(function (numeros) {
+        estrelas = new Set(numeros.map(function (n) { return String(n).replace(/[^0-9]/g, ""); }));
+        desenharEstrelas();
+      })
+      .catch(function () { /* sem contagem: segue sem o número */ });
+  }
+
+  document.addEventListener("findup:estrela", function (evento) {
+    if (!estrelas) return;
+    if (evento.detail.marcada) estrelas.add(evento.detail.numero); else estrelas.delete(evento.detail.numero);
+    desenharEstrelas();
+  });
+  // Voltar pelo botão do navegador (bfcache) não recarrega a página: relê a contagem.
+  window.addEventListener("pageshow", function (evento) { if (evento.persisted && estrelas) carregarEstrelas(); });
   window.addEventListener("storage", function (evento) { if (evento.key === CHAVE_TEMPO_REAL) desenharTempoReal(); });
   window.FindUpMenu = { definirSelecaoTempoReal: definirSelecaoTempoReal, urlTempoReal: urlTempoReal };
 
@@ -185,6 +222,7 @@
     .then(function (resposta) { return resposta.ok ? resposta.json() : null; })
     .then(function (usuario) {
       if (!usuario || !usuario.autenticado) return;
+      carregarEstrelas();
       var nome = document.getElementById("mf-nome-usuario");
       var sub = document.getElementById("mf-sub-usuario");
       var avatar = document.getElementById("mf-avatar");

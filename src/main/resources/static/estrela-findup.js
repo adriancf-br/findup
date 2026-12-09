@@ -9,6 +9,8 @@
  *          opcoes.podeAlterar(): false cancela o clique (ex.: usuário não conectado)
  *          opcoes.aoAlterar(marcada): chamado depois de salvar
  *   FindUpEstrela.icone(marcada)              -> SVG da estrela
+ *
+ * Cada clique salvo dispara o evento "findup:estrela" em document, com detail {numero, marcada}.
  */
 (function () {
   "use strict";
@@ -71,6 +73,8 @@
         await alternar(numero, atual);
         desenhar(b, !atual);
         if (o.aoAlterar) o.aoAlterar(!atual);
+        // Avisa o resto da página (ex.: contagem "Com estrela" no menu lateral).
+        document.dispatchEvent(new CustomEvent("findup:estrela", { detail: { numero: numero, marcada: !atual } }));
       } catch (erro) {
         alert(erro.message || "Não foi possível atualizar a estrela.");
       } finally {
