@@ -1,14 +1,19 @@
 package br.com.findup.findup.service;
 
+import br.com.findup.findup.dto.ResumoImovelCaixa;
+import br.com.findup.findup.service.AnuncioCaixaParser.DadosAnuncio;
+import br.com.findup.findup.service.AnuncioCaixaParser.Lances;
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import org.springframework.web.util.HtmlUtils;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.net.URI;
+import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -17,34 +22,27 @@ import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.text.Normalizer;
 import java.time.Duration;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
+/**
+ * Consulta a página de detalhe da Caixa dos imóveis selecionados (até 10 por vez)
+ * e guarda o resultado em um arquivo local por alguns minutos.
+ */
 @Service
 public class GarimpoService {
 
     private static final int LIMITE_IMOVEIS = 10;
+    private static final Duration VALIDADE_CACHE = Duration.ofMinutes(15);
     private static final ZoneId FUSO_BRASILIA = ZoneId.of("America/Sao_Paulo");
-    private static final Pattern DATA_EVENTO = Pattern.compile(
-            "(?i)(?:data da licitação(?: aberta)?|encerramento|data da disputa|data do leilão)[\\s\\S]{0,100}?(\\d{2}/\\d{2}/\\d{4})(?:\\s*[-–]\\s*(\\d{1,2}h\\d{2}|\\d{1,2}:\\d{2}))?"
-    );
-    private static final Pattern REGRA_CONDOMINIO = Pattern.compile(
-            "(?is)Condom[ií]nio\\s*:\\s*(.*?)(?=Tributos\\s*:|Im[oó]vel com|Regulariza|$)"
-    );
-    private static final Pattern REGRA_TRIBUTOS = Pattern.compile(
-            "(?is)Tributos\\s*:\\s*(.*?)(?=Im[oó]vel com|Regulariza|$)"
-    );
+    private static final String HOST_CAIXA = "venda-imoveis.caixa.gov.br";
+    private static final URI URI_LANCES = URI.create("https://" + HOST_CAIXA + "/sistema/venda-online/carregaLances.asp");
     private static final TypeReference<LinkedHashMap<String, ResultadoGarimpo>> TIPO_ARQUIVO =
             new TypeReference<>() {};
 
@@ -57,7 +55,9 @@ public class GarimpoService {
 
     public GarimpoService(CaixaCsvService caixaCsvService, ObjectMapper objectMapper) {
         this.caixaCsvService = caixaCsvService;
-        this.objectMapper = objectMapper.copy().enable(SerializationFeature.INDENT_OUTPUT);
+        this.objectMapper = objectMapper.copy()
+                .enable(SerializationFeature.INDENT_OUTPUT)
+                .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
         this.httpClient = HttpClient.newBuilder()
                 .followRedirects(HttpClient.Redirect.NEVER)
                 .connectTimeout(Duration.ofSeconds(10))
@@ -71,61 +71,63 @@ public class GarimpoService {
 
         Map<String, String> numerosUnicos = new LinkedHashMap<>();
         for (String numero : numerosImoveis) {
-            if (numero == null || numero.isBlank()) {
-                throw new IllegalArgumentException("A seleção contém um número de imóvel inválido.");
-            }
-            String numeroInformado = numero.trim();
-            String chave = normalizarNumero(numeroInformado);
+            String chave = normalizarNumero(numero);
             if (chave.isBlank()) {
                 throw new IllegalArgumentException("A seleção contém um número de imóvel inválido.");
             }
-            numerosUnicos.putIfAbsent(chave, numeroInformado);
+            numerosUnicos.putIfAbsent(chave, numero.trim());
         }
         if (numerosUnicos.size() > LIMITE_IMOVEIS) {
-            throw new IllegalArgumentException("O garimpo permite no máximo 10 imóveis por vez.");
+            throw new IllegalArgumentException("A consulta permite no máximo 10 imóveis por vez.");
+        }
+
+        Map<String, ResumoImovelCaixa> resumos;
+        try {
+            resumos = caixaCsvService.buscarResumos(numerosUnicos.keySet());
+        } catch (IOException erro) {
+            throw new IllegalStateException("Não foi possível ler a base de imóveis da Caixa.", erro);
         }
 
         Map<String, ResultadoGarimpo> registros = lerArquivo();
         List<ResultadoGarimpo> resultados = new ArrayList<>();
+        boolean alterado = false;
 
         for (Map.Entry<String, String> item : numerosUnicos.entrySet()) {
             String chave = item.getKey();
-            String numero = item.getValue();
             ResultadoGarimpo anterior = registros.get(chave);
             if (anterior != null && cacheValido(anterior)) {
                 resultados.add(anterior);
                 continue;
             }
-
-            ResultadoGarimpo resultado = consultarDetalhe(numero);
+            ResultadoGarimpo resultado = consultarDetalhe(item.getValue(), resumos.get(chave));
             registros.put(chave, resultado);
             resultados.add(resultado);
+            alterado = true;
+        }
+
+        if (alterado) {
             try {
                 salvarArquivo(registros);
             } catch (IOException erro) {
-                throw new IllegalStateException("Não foi possível guardar os resultados do garimpo.", erro);
+                throw new IllegalStateException("Não foi possível guardar os resultados da consulta.", erro);
             }
         }
         return resultados;
     }
 
-    private ResultadoGarimpo consultarDetalhe(String numero) {
-        String link;
-        try {
-            link = caixaCsvService.obterLinkAcesso(numero);
-        } catch (Exception erro) {
-            return resultadoIndisponivel(numero, "", "O imóvel não foi encontrado na base sincronizada.");
+    private ResultadoGarimpo consultarDetalhe(String numero, ResumoImovelCaixa resumo) {
+        if (resumo == null) {
+            return indisponivel(numero, null, "", "O imóvel não está na lista atual da Caixa.");
         }
-
+        String link = resumo.linkAcesso();
         URI uri;
         try {
             uri = URI.create(link);
         } catch (Exception erro) {
-            return resultadoIndisponivel(numero, "", "O link do anúncio está inválido.");
+            return indisponivel(numero, resumo, "", "O link do anúncio está inválido.");
         }
-        if (!"https".equalsIgnoreCase(uri.getScheme())
-                || !"venda-imoveis.caixa.gov.br".equalsIgnoreCase(uri.getHost())) {
-            return resultadoIndisponivel(numero, "", "O link não corresponde ao domínio oficial de imóveis da Caixa.");
+        if (!"https".equalsIgnoreCase(uri.getScheme()) || !HOST_CAIXA.equalsIgnoreCase(uri.getHost())) {
+            return indisponivel(numero, resumo, "", "O link não corresponde ao domínio oficial de imóveis da Caixa.");
         }
 
         try {
@@ -137,116 +139,87 @@ public class GarimpoService {
             HttpResponse<String> resposta = httpClient.send(request,
                     HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
             if (resposta.statusCode() != 200) {
-                return resultadoIndisponivel(numero, link, "A Caixa respondeu com HTTP " + resposta.statusCode() + ".");
+                return indisponivel(numero, resumo, link, "A Caixa respondeu com HTTP " + resposta.statusCode() + ".");
             }
 
-            String html = resposta.body();
-            String texto = extrairTexto(html);
-            String normalizado = normalizarTexto(texto);
-            if (normalizado.contains("captcha") || normalizado.contains("radware")
-                    || normalizado.contains("bot manager")) {
-                return resultadoIndisponivel(numero, link,
+            LocalDateTime agora = LocalDateTime.now(FUSO_BRASILIA);
+            DadosAnuncio dados = AnuncioCaixaParser.ler(resposta.body(), agora);
+            if (dados.bloqueada()) {
+                return indisponivel(numero, resumo, link,
                         "A Caixa bloqueou a consulta automática. Nenhuma tentativa de contornar a proteção foi feita.");
             }
-
-            if (!normalizado.contains("numero do imovel")) {
-                return resultadoIndisponivel(numero, link,
-                        "A resposta da Caixa não contém os dados esperados do imóvel.");
+            if (!dados.paginaValida()) {
+                return indisponivel(numero, resumo, link, "O anúncio não está mais disponível no site da Caixa.");
             }
 
-            String dataEvento = extrairDataEvento(texto);
-            boolean encerraHoje = dataEvento.startsWith(LocalDate.now(FUSO_BRASILIA)
-                    .format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")));
-            boolean emDisputa = normalizado.contains("em disputa");
-
-            String regraCondominio = extrairRegra(REGRA_CONDOMINIO, texto);
-            String regraTributos = extrairRegra(REGRA_TRIBUTOS, texto);
-            if (!normalizado.contains("regras para pagamento das despesas")) {
-                regraCondominio = "";
-                regraTributos = "";
+            Lances lances = Lances.DESCONHECIDO;
+            if (dados.vendaOnline() && !dados.encerrada()) {
+                lances = consultarLances(normalizarNumero(numero));
             }
 
             return new ResultadoGarimpo(
-                    numero, "INVESTIGADO", dataEvento, encerraHoje, emDisputa,
-                    regraCondominio, classificarRegra(regraCondominio),
-                    regraTributos, classificarRegra(regraTributos),
-                    OffsetDateTime.now(FUSO_BRASILIA).toString(), link, ""
-            );
+                    numero, "INVESTIGADO",
+                    resumo.uf(), resumo.cidade(), resumo.bairro(), link,
+                    dados.encerrada() ? "ENCERRADA" : "DISPONIVEL", dados.encerradaEm(),
+                    dados.modalidade() != null ? dados.modalidade() : resumo.modalidade(),
+                    dados.etapaLeilao(),
+                    dados.dataEncerramento() == null ? null : dados.dataEncerramento().toString(),
+                    lances.quantidade(), lances.ultimo(),
+                    dados.preco() != null ? dados.preco() : resumo.preco(),
+                    dados.averbacao(),
+                    dados.aceitaFgts(), dados.aceitaFinanciamento(),
+                    dados.despesas(), dados.regraCondominio(), dados.regraTributos(),
+                    OffsetDateTime.now(FUSO_BRASILIA).toString(), "",
+                    AnuncioCaixaParser.nomeDoImovel(dados.titulo(), resumo.cidade()), resumo.endereco());
         } catch (InterruptedException erro) {
             Thread.currentThread().interrupt();
-            return resultadoIndisponivel(numero, link, "Consulta interrompida.");
+            return indisponivel(numero, resumo, link, "Consulta interrompida.");
         } catch (Exception erro) {
-            return resultadoIndisponivel(numero, link,
-                    "Não foi possível acessar o detalhe da Caixa nesta tentativa.");
+            return indisponivel(numero, resumo, link, "Não foi possível acessar o anúncio da Caixa nesta tentativa.");
         }
     }
 
-    private static String extrairTexto(String html) {
-        String semScripts = html.replaceAll("(?is)<script\\b[^>]*>.*?</script>", " ")
-                .replaceAll("(?is)<style\\b[^>]*>.*?</style>", " ")
-                .replaceAll("(?i)<br\\s*/?>|</p>|</div>|</li>|</tr>", " ")
-                .replaceAll("(?s)<[^>]+>", " ");
-        return HtmlUtils.htmlUnescape(semScripts)
-                .replace('\u00a0', ' ')
-                .replaceAll("\\s+", " ")
-                .trim();
-    }
-
-    private static String extrairDataEvento(String texto) {
-        Matcher matcher = DATA_EVENTO.matcher(texto);
-        if (!matcher.find()) return "";
-        String hora = matcher.group(2) == null ? "" : " - " + matcher.group(2);
-        return matcher.group(1) + hora;
-    }
-
-    private static String extrairRegra(Pattern padrao, String texto) {
-        Matcher matcher = padrao.matcher(texto);
-        if (!matcher.find()) return "";
-        return matcher.group(1).replaceAll("\\s+", " ").trim();
-    }
-
-    private static String classificarRegra(String regra) {
-        if (regra == null || regra.isBlank()) return "NÃO IDENTIFICADA";
-        String normalizada = normalizarTexto(regra);
-        if (normalizada.contains("exceder o limite de 10%")
-                || normalizada.contains("valor que exceder")
-                || normalizada.contains("exceder 10%")) {
-            return "CEF paga o excedente acima de 10% da avaliação";
+    private Lances consultarLances(String numero) {
+        try {
+            String corpo = "p_hdnProposta=&p_hdnImovel=" + URLEncoder.encode(numero, StandardCharsets.UTF_8);
+            HttpRequest request = HttpRequest.newBuilder(URI_LANCES)
+                    .timeout(Duration.ofSeconds(10))
+                    .header("Content-Type", "application/x-www-form-urlencoded")
+                    .POST(HttpRequest.BodyPublishers.ofString(corpo))
+                    .build();
+            HttpResponse<String> resposta = httpClient.send(request,
+                    HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+            return resposta.statusCode() == 200 ? AnuncioCaixaParser.lerLances(resposta.body()) : Lances.DESCONHECIDO;
+        } catch (InterruptedException erro) {
+            Thread.currentThread().interrupt();
+            return Lances.DESCONHECIDO;
+        } catch (Exception erro) {
+            return Lances.DESCONHECIDO;
         }
-        if (normalizada.contains("paga integralmente")) {
-            return "CEF paga integralmente, conforme a condição do anúncio";
-        }
-        if (normalizada.contains("responsabilidade do comprador")
-                && !normalizada.contains("caixa realizara")
-                && !normalizada.contains("caixa paga")) {
-            return "Comprador responsável; CEF não informa pagamento";
-        }
-        return "Conferir regra no anúncio";
-    }
-
-    private static String normalizarTexto(String texto) {
-        return Normalizer.normalize(texto == null ? "" : texto, Normalizer.Form.NFD)
-                .replaceAll("\\p{M}+", "")
-                .toLowerCase(Locale.ROOT)
-                .replaceAll("\\s+", " ")
-                .trim();
     }
 
     private static String normalizarNumero(String numero) {
         return numero == null ? "" : numero.replaceAll("\\D", "");
     }
 
-    private ResultadoGarimpo resultadoIndisponivel(String numero, String link, String mensagem) {
-        return new ResultadoGarimpo(numero, "INDISPONÍVEL", "", false, false,
-                "", "NÃO IDENTIFICADA", "", "NÃO IDENTIFICADA",
-                OffsetDateTime.now(FUSO_BRASILIA).toString(), link, mensagem);
+    private ResultadoGarimpo indisponivel(String numero, ResumoImovelCaixa resumo, String link, String mensagem) {
+        return new ResultadoGarimpo(numero, "INDISPONIVEL",
+                resumo == null ? null : resumo.uf(), resumo == null ? null : resumo.cidade(),
+                resumo == null ? null : resumo.bairro(), link,
+                null, null, resumo == null ? null : resumo.modalidade(), null, null, null, null,
+                resumo == null ? null : resumo.preco(), null, false, false,
+                AnuncioCaixaParser.DESPESAS_NAO_IDENTIFICADA, "", "",
+                OffsetDateTime.now(FUSO_BRASILIA).toString(), mensagem,
+                null, resumo == null ? null : resumo.endereco());
     }
 
     private boolean cacheValido(ResultadoGarimpo resultado) {
-        if ("INVESTIGADO".equals(resultado.status())) return true;
+        if (resultado.endereco() == null) {
+            return false; // registro gravado antes de existirem nome e endereço
+        }
         try {
             return OffsetDateTime.parse(resultado.consultadoEm())
-                    .isAfter(OffsetDateTime.now(FUSO_BRASILIA).minusHours(12));
+                    .isAfter(OffsetDateTime.now(FUSO_BRASILIA).minus(VALIDADE_CACHE));
         } catch (Exception ignored) {
             return false;
         }
@@ -258,7 +231,8 @@ public class GarimpoService {
         try {
             return objectMapper.readValue(caminho.toFile(), TIPO_ARQUIVO);
         } catch (IOException erro) {
-            throw new IllegalStateException("O arquivo complementar do garimpo está inválido.", erro);
+            // Arquivo de cache corrompido ou de outro formato: recomeça sem ele.
+            return new LinkedHashMap<>();
         }
     }
 
@@ -280,18 +254,41 @@ public class GarimpoService {
         }
     }
 
+    /**
+     * Resultado da consulta ao anúncio.
+     *
+     * @param status           INVESTIGADO ou INDISPONIVEL
+     * @param situacao         DISPONIVEL ou ENCERRADA (nulo quando indisponível)
+     * @param modalidade       como aparece no anúncio: Compra Direta, Venda Online, Leilão SFI, Licitação Aberta
+     * @param etapaLeilao      1 ou 2 quando for leilão (próxima etapa)
+     * @param dataEncerramento data e hora locais (America/Sao_Paulo) do fim do relógio ou do próximo leilão
+     * @param lances           quantidade de lances (Venda Online); nulo quando não se aplica ou não foi possível ler
+     * @param despesas         CEF_QUITA, COMPRADOR_ATE_10, CEF_NAO_PAGA ou NAO_IDENTIFICADA (IPTU e condomínio)
+     */
     public record ResultadoGarimpo(
             String numeroImovel,
             String status,
-            String dataEvento,
-            boolean encerraHoje,
-            boolean emDisputa,
-            String regraCondominio,
-            String classificacaoCondominio,
-            String regraTributos,
-            String classificacaoTributos,
-            String consultadoEm,
+            String uf,
+            String cidade,
+            String bairro,
             String linkCaixa,
-            String mensagem
+            String situacao,
+            String encerradaEm,
+            String modalidade,
+            Integer etapaLeilao,
+            String dataEncerramento,
+            Integer lances,
+            BigDecimal ultimoLance,
+            BigDecimal preco,
+            String averbacao,
+            boolean aceitaFgts,
+            boolean aceitaFinanciamento,
+            String despesas,
+            String regraCondominio,
+            String regraTributos,
+            String consultadoEm,
+            String mensagem,
+            String nomeImovel,
+            String endereco
     ) {}
 }

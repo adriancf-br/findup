@@ -25,6 +25,8 @@ import java.util.regex.Pattern;
 import java.util.regex.Matcher;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import br.com.findup.findup.dto.ResumoImovelCaixa;
+import java.util.Collection;
 
 @Service
 public class CaixaCsvService {
@@ -389,6 +391,42 @@ public class CaixaCsvService {
             }
         }
         throw new IllegalArgumentException("Imóvel não encontrado na base atual da Caixa.");
+    }
+
+    /**
+     * Localiza imóveis pelo número, em qualquer cidade, no CSV mais recente.
+     * A chave do mapa é o número sem pontuação; números ausentes da base não aparecem no resultado.
+     */
+    public Map<String, ResumoImovelCaixa> buscarResumos(Collection<String> numerosImoveis) throws IOException {
+        Map<String, ResumoImovelCaixa> encontrados = new LinkedHashMap<>();
+        if (numerosImoveis == null || numerosImoveis.isEmpty()) return encontrados;
+        Set<String> procurados = new HashSet<>();
+        for (String numero : numerosImoveis) {
+            if (numero != null) procurados.add(numero.replaceAll("\\D", ""));
+        }
+        procurados.remove("");
+        if (procurados.isEmpty()) return encontrados;
+
+        DadosCsv dados = obterDadosCsv();
+        for (int i = dados.indiceCabecalho + 1; i < dados.registros.size() && encontrados.size() < procurados.size(); i++) {
+            List<String> colunas = dados.registros.get(i);
+            String numero = obterColuna(colunas, dados.colunaImovel).replaceAll("\\D", "");
+            if (!procurados.contains(numero) || encontrados.containsKey(numero)) continue;
+            String descricao = obterColuna(colunas, dados.colunaDescricao);
+            encontrados.put(numero, new ResumoImovelCaixa(
+                    obterColuna(colunas, dados.colunaImovel),
+                    obterColuna(colunas, dados.colunaUf).toUpperCase(Locale.ROOT),
+                    obterColuna(colunas, dados.colunaCidade),
+                    obterColuna(colunas, dados.colunaBairro),
+                    obterColuna(colunas, dados.colunaEndereco),
+                    parseValorBrasileiro(obterColuna(colunas, dados.colunaPreco)),
+                    parseValorBrasileiro(obterColuna(colunas, dados.colunaAvaliacao)),
+                    parseValorBrasileiro(obterColuna(colunas, dados.colunaDesconto)),
+                    obterColuna(colunas, dados.colunaModalidade),
+                    extrairTipoImovel(descricao),
+                    obterColuna(colunas, dados.colunaLink)));
+        }
+        return encontrados;
     }
 
     /**
