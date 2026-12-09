@@ -1,6 +1,7 @@
 
 package br.com.findup.findup.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
@@ -32,13 +33,31 @@ public class HomeController {
         return "forward:/pesquisa.html";
     }
 
-    @GetMapping("/detalhes")
-    public String detalhes() {
-        return "forward:/detalhes.html";
+    /** Consulta em tempo real: lê o anúncio de cada imóvel selecionado no site da Caixa. */
+    @GetMapping("/tempo-real")
+    public String tempoReal() {
+        return "forward:/tempo-real.html";
     }
 
-    @GetMapping("/favoritos")
-    public String favoritos() {
-        return "forward:/favoritos.html";
+    /** Imóveis marcados com estrela pelo usuário. */
+    @GetMapping("/com-estrela")
+    public String comEstrela() {
+        return "forward:/com-estrela.html";
+    }
+
+    /** Rotas antigas: redirecionam para as novas mantendo a query string (links e favoritos do navegador). */
+    @GetMapping({"/detalhes", "/detalhes.html"})
+    public String detalhes(HttpServletRequest requisicao) {
+        return redirecionar("/tempo-real", requisicao);
+    }
+
+    @GetMapping({"/favoritos", "/favoritos.html"})
+    public String favoritos(HttpServletRequest requisicao) {
+        return redirecionar("/com-estrela", requisicao);
+    }
+
+    private static String redirecionar(String destino, HttpServletRequest requisicao) {
+        String query = requisicao.getQueryString();
+        return "redirect:" + destino + (query == null || query.isBlank() ? "" : "?" + query);
     }
 }

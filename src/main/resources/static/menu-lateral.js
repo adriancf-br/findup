@@ -26,8 +26,8 @@
 
   var ITENS = [
     { rotulo: "Home", href: "/inicio", icone: "home", caminhos: ["/inicio", "/index.html"] },
-    { rotulo: "Imóveis por Cidade", href: "/pesquisa", icone: "cidade", caminhos: ["/pesquisa", "/pesquisa.html", "/home", "/detalhes", "/detalhes.html"] },
-    { rotulo: "Favoritos", href: "/favoritos", icone: "coracao", caminhos: ["/favoritos", "/favoritos.html"] },
+    { rotulo: "Imóveis por Cidade", href: "/pesquisa", icone: "cidade", caminhos: ["/pesquisa", "/pesquisa.html", "/home", "/tempo-real", "/tempo-real.html"] },
+    { rotulo: "Favoritos", href: "/com-estrela", icone: "coracao", caminhos: ["/com-estrela", "/com-estrela.html"] },
     { rotulo: "Cenário Nacional", href: "/cenario-nacional.html", icone: "grafico", caminhos: ["/cenario-nacional.html"] },
     { rotulo: "Sobre o FindUp", href: "/sobre.html", icone: "info", caminhos: ["/sobre.html"] }
   ];

@@ -481,7 +481,7 @@ function abrirDetalhes() {
   if (!usuarioAutenticado) { pedirLogin("Os detalhes do anúncio estão disponíveis para usuários conectados."); return; }
   salvarEstadoPesquisa();
   const params = new URLSearchParams({imoveis: numeros.join(","), origem: "pesquisa", estado: estadoSelect.value, cidade: cidadeSelect.value});
-  window.location.assign("/detalhes?" + params.toString());
+  window.location.assign("/tempo-real?" + params.toString());
 }
 async function obterCsrf() {
   const resposta = await fetch("/api/csrf", {credentials:"same-origin",cache:"no-store"});
