@@ -1,0 +1,282 @@
+/*
+ * Menu lateral do FindUp — estilo "escuro fixo".
+ * Telas largas (>= 1200px): o menu fica sempre visível e o conteúdo é deslocado.
+ * Telas estreitas: o menu vira uma gaveta aberta pelo botão ☰ do cabeçalho.
+ * A marcação é montada por /menu-lateral.js.
+ */
+
+#menu-lateral {
+  position: fixed;
+  z-index: 21;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  box-sizing: border-box;
+  width: min(300px, 86vw);
+  display: flex;
+  flex-direction: column;
+  padding: 24px 14px 18px;
+  overflow-y: auto;
+  background: linear-gradient(170deg, #062b55 0%, #073c72 72%, #07558c 100%);
+  color: #d6e9fb;
+  border-radius: 0 22px 22px 0;
+  box-shadow: 12px 0 40px #071b3555;
+  font-family: Inter, Arial, Helvetica, sans-serif;
+  line-height: 1.3;
+  transform: translateX(calc(-100% - 24px));
+  visibility: hidden;
+  transition: transform .22s ease, visibility 0s linear .22s;
+}
+
+#menu-lateral.open {
+  transform: translateX(0);
+  visibility: visible;
+  transition: transform .22s ease, visibility 0s;
+}
+
+#menu-lateral .mf-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 6px;
+}
+
+#menu-lateral .mf-marca {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  color: #fff;
+  text-decoration: none;
+  border-radius: 10px;
+}
+
+#menu-lateral .mf-marca svg {
+  flex: 0 0 42px;
+}
+
+#menu-lateral .mf-nome {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+#menu-lateral .mf-nome strong {
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  line-height: 1;
+  color: #fff;
+}
+
+#menu-lateral .mf-nome strong span {
+  color: #12d4e8;
+}
+
+#menu-lateral .mf-nome small {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: #9fc3e6;
+  white-space: nowrap;
+}
+
+#menu-lateral #fechar-menu {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #ffffff40;
+  border-radius: 50%;
+  background: #ffffff14;
+  color: #fff;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+#menu-lateral #fechar-menu:hover {
+  background: #ffffff26;
+}
+
+#menu-lateral .mf-rotulo {
+  margin: 32px 8px 10px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: #8fb2d6;
+}
+
+#menu-lateral .mf-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 24px;
+}
+
+#menu-lateral .mf-nav a {
+  position: relative;
+  box-sizing: border-box;
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 0 14px;
+  border-radius: 12px;
+  color: #d6e9fb;
+  font-size: 14.5px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background .16s, color .16s;
+}
+
+#menu-lateral .mf-nav a:hover {
+  background: #ffffff12;
+  color: #fff;
+}
+
+#menu-lateral .mf-nav a[aria-current="page"] {
+  background: #ffffff1c;
+  color: #fff;
+  font-weight: 800;
+}
+
+#menu-lateral .mf-nav a[aria-current="page"] svg {
+  color: #12d4e8;
+}
+
+#menu-lateral .mf-nav a[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  left: -14px;
+  top: 12px;
+  width: 4px;
+  height: 26px;
+  border-radius: 0 4px 4px 0;
+  background: #08d3e8;
+}
+
+#menu-lateral .mf-nav svg {
+  flex: 0 0 21px;
+}
+
+#menu-lateral .mf-conta {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid #ffffff26;
+  border-radius: 14px;
+  background: #ffffff12;
+}
+
+#menu-lateral .mf-usuario {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+#menu-lateral .mf-avatar {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #ffffff1f;
+  color: #d6e9fb;
+}
+
+#menu-lateral .mf-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+#menu-lateral .mf-textos {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+#menu-lateral .mf-nome-usuario,
+#menu-lateral .mf-sub-usuario {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#menu-lateral .mf-nome-usuario {
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+}
+
+#menu-lateral .mf-sub-usuario {
+  font-size: 11.5px;
+  color: #9fc3e6;
+}
+
+#menu-lateral .mf-entrar {
+  box-sizing: border-box;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #8cc9ee;
+  border-radius: 10px;
+  background: transparent;
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+#menu-lateral .mf-entrar:hover {
+  background: #ffffff1f;
+}
+
+#menu-lateral a:focus-visible,
+#menu-lateral button:focus-visible {
+  outline: 2px solid #12d4e8;
+  outline-offset: 2px;
+}
+
+@media (min-width: 1200px) {
+  #menu-lateral {
+    width: 272px;
+    border-radius: 0;
+    box-shadow: none;
+    transform: none;
+    visibility: visible;
+    transition: none;
+  }
+
+  body.com-menu-fixo {
+    padding-left: 272px;
+  }
+
+  /* O cabeçalho só repetiria o logo e o botão Entrar/Sair, que já estão no menu. */
+  body.com-menu-fixo .topbar {
+    display: none;
+  }
+
+  #menu-lateral #fechar-menu {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #menu-lateral,
+  #menu-lateral.open {
+    transition: none;
+  }
+}
