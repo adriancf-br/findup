@@ -170,7 +170,8 @@ public class GarimpoService {
                     dados.aceitaFgts(), dados.aceitaFinanciamento(),
                     dados.despesas(), dados.regraCondominio(), dados.regraTributos(),
                     OffsetDateTime.now(FUSO_BRASILIA).toString(), "",
-                    AnuncioCaixaParser.nomeDoImovel(dados.titulo(), resumo.cidade()), resumo.endereco());
+                    AnuncioCaixaParser.nomeDoImovel(dados.titulo(), resumo.cidade()), resumo.endereco(),
+                    dados.gravame(), dados.gravameTexto());
         } catch (InterruptedException erro) {
             Thread.currentThread().interrupt();
             return indisponivel(numero, resumo, link, "Consulta interrompida.");
@@ -210,7 +211,7 @@ public class GarimpoService {
                 resumo == null ? null : resumo.preco(), null, false, false,
                 AnuncioCaixaParser.DESPESAS_NAO_IDENTIFICADA, "", "",
                 OffsetDateTime.now(FUSO_BRASILIA).toString(), mensagem,
-                null, resumo == null ? null : resumo.endereco());
+                null, resumo == null ? null : resumo.endereco(), null, null);
     }
 
     private boolean cacheValido(ResultadoGarimpo resultado) {
@@ -264,6 +265,9 @@ public class GarimpoService {
      * @param dataEncerramento data e hora locais (America/Sao_Paulo) do fim do relógio ou do próximo leilão
      * @param lances           quantidade de lances (Venda Online); nulo quando não se aplica ou não foi possível ler
      * @param despesas         CEF_QUITA, COMPRADOR_ATE_10, CEF_NAO_PAGA ou NAO_IDENTIFICADA (IPTU e condomínio)
+     * @param gravame          true quando o anúncio informa gravame/penhora/indisponibilidade na matrícula;
+     *                         nulo quando não foi lido (indisponível ou consulta anterior a este campo)
+     * @param gravameTexto     texto completo da linha do anúncio
      */
     public record ResultadoGarimpo(
             String numeroImovel,
@@ -289,6 +293,8 @@ public class GarimpoService {
             String consultadoEm,
             String mensagem,
             String nomeImovel,
-            String endereco
+            String endereco,
+            Boolean gravame,
+            String gravameTexto
     ) {}
 }

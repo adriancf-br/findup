@@ -25,6 +25,7 @@ import java.util.regex.Pattern;
  *       e linhas "Data do 1º Leilão - dd/MM/yyyy - 10h00".</li>
  *   <li>Venda encerrada: mensagem "Venda online encerrada em dd/MM/yyyy HH:mm:ss".</li>
  *   <li>Lances: resposta de {@code venda-online/carregaLances.asp}; "Não há dados." quando não há lances.</li>
+ *   <li>Gravame: linha "Imóvel com gravame/penhora/indisponibilidade averbada na matrícula..." nas regras do anúncio.</li>
  * </ul>
  */
 public final class AnuncioCaixaParser {
@@ -61,6 +62,8 @@ public final class AnuncioCaixaParser {
     private static final Pattern REGRA_TRIBUTOS = Pattern.compile(
             "(?is)Tributos\\s*:\\s*(.*?)(?=Condom[ií]nio\\s*:|Im[óo]vel com|Regulariza|$)");
     private static final Pattern TITULO_IMOVEL = Pattern.compile("(?is)<h5[^>]*>\\s*([^<]+?)\\s*<input");
+    private static final Pattern GRAVAME = Pattern.compile(
+            "(?i)Im[óo]vel com (?:gravame|penhora|indisponibilidade)[^\n]*");
     private static final Pattern VALOR_REAL = Pattern.compile("R\\$\\s*([\\d.]+,\\d{2})");
 
     private AnuncioCaixaParser() {
@@ -82,7 +85,9 @@ public final class AnuncioCaixaParser {
             String despesas,
             String regraCondominio,
             String regraTributos,
-            String titulo
+            String titulo,
+            boolean gravame,
+            String gravameTexto
     ) {
         public boolean vendaOnline() {
             return "Venda Online".equalsIgnoreCase(modalidade);
@@ -204,8 +209,14 @@ public final class AnuncioCaixaParser {
         Matcher tituloMatcher = TITULO_IMOVEL.matcher(bruto);
         if (tituloMatcher.find()) tituloImovel = limparEspacos(desescapar(tituloMatcher.group(1)));
 
+        // Gravame, penhora ou indisponibilidade averbada na matrícula
+        String gravameTexto = null;
+        Matcher gravame = GRAVAME.matcher(texto);
+        if (gravame.find()) gravameTexto = limparEspacos(gravame.group());
+
         return new DadosAnuncio(valida, bloqueada, modalidade, etapa, fim, encerrada, encerradaEm,
-                preco, averbacao, fgts, financiamento, despesas, regraCondominio, regraTributos, tituloImovel);
+                preco, averbacao, fgts, financiamento, despesas, regraCondominio, regraTributos, tituloImovel,
+                gravameTexto != null, gravameTexto);
     }
 
     /** Interpreta a resposta de venda-online/carregaLances.asp. */

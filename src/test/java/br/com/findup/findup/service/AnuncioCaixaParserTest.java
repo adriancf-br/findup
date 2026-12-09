@@ -120,6 +120,27 @@ class AnuncioCaixaParserTest {
     }
 
     @Test
+    void gravameAverbadoNaMatricula() {
+        String despesas = "<i></i> Condomínio: Sob responsabilidade do comprador.<br>"
+                + "<i></i> Imóvel com gravame/penhora/indisponibilidade averbada na matrícula. "
+                + "A baixa é de responsabilidade da CAIXA.<br>";
+        var dados = AnuncioCaixaParser.ler(pagina("<div id='divContador'></div>",
+                "(\"1@@\" + \"\" + \"||\" + \"0,00\")", PAGAMENTO_COMPLETO, despesas), AGORA);
+        assertTrue(dados.gravame());
+        assertEquals("Imóvel com gravame/penhora/indisponibilidade averbada na matrícula. "
+                + "A baixa é de responsabilidade da CAIXA.", dados.gravameTexto());
+        assertFalse(dados.regraCondominio().contains("gravame"));
+    }
+
+    @Test
+    void semGravame() {
+        var dados = AnuncioCaixaParser.ler(pagina("<div id='divContador'></div>",
+                "(\"1@@\" + \"\" + \"||\" + \"0,00\")", PAGAMENTO_COMPLETO, DESPESAS_10), AGORA);
+        assertFalse(dados.gravame());
+        assertNull(dados.gravameTexto());
+    }
+
+    @Test
     void lances() {
         assertEquals(0, AnuncioCaixaParser.lerLances("Não há dados.").quantidade());
         assertNull(AnuncioCaixaParser.lerLances("Fechar a seção").quantidade());
