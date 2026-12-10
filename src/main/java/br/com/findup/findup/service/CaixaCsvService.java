@@ -393,6 +393,24 @@ public class CaixaCsvService {
         throw new IllegalArgumentException("Imóvel não encontrado na base atual da Caixa.");
     }
 
+    /** Data de geração e total de imóveis da publicação diária carregada (para validar a comparação dos alertas). */
+    public record PublicacaoAtual(LocalDate dataGeracao, int totalImoveis) {}
+
+    public PublicacaoAtual obterPublicacaoAtual() throws IOException {
+        DadosCsv dados = obterDadosCsv();
+        LocalDate dataGeracao = null;
+        try {
+            dataGeracao = LocalDate.parse(dados.dataPublicacao, FORMATO_DATA);
+        } catch (java.time.format.DateTimeParseException ignorada) {
+            // "Não informada": a publicação não serve para comparação.
+        }
+        int total = 0;
+        for (int i = dados.indiceCabecalho + 1; i < dados.registros.size(); i++) {
+            if (!obterColuna(dados.registros.get(i), dados.colunaImovel).replaceAll("\\D", "").isEmpty()) total++;
+        }
+        return new PublicacaoAtual(dataGeracao, total);
+    }
+
     /**
      * Localiza imóveis pelo número, em qualquer cidade, no CSV mais recente.
      * A chave do mapa é o número sem pontuação; números ausentes da base não aparecem no resultado.
@@ -424,7 +442,8 @@ public class CaixaCsvService {
                     parseValorBrasileiro(obterColuna(colunas, dados.colunaDesconto)),
                     obterColuna(colunas, dados.colunaModalidade),
                     extrairTipoImovel(descricao),
-                    obterColuna(colunas, dados.colunaLink)));
+                    obterColuna(colunas, dados.colunaLink),
+                    obterColuna(colunas, dados.colunaFinanciamento)));
         }
         return encontrados;
     }

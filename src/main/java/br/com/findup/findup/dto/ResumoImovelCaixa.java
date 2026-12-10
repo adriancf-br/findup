@@ -14,6 +14,7 @@ public record ResumoImovelCaixa(
         BigDecimal desconto,
         String modalidade,
         String tipoImovel,
-        String linkAcesso
+        String linkAcesso,
+        String financiamento
 ) {
 }

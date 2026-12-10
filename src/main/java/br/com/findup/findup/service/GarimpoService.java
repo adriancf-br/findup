@@ -119,15 +119,59 @@ public class GarimpoService {
         if (resumo == null) {
             return indisponivel(numero, null, "", "O imóvel não está na lista atual da Caixa.");
         }
+        LeituraAnuncio leitura = lerAnuncio(numero, resumo);
+        if (leitura.resultado() != LeituraAnuncio.Resultado.LIDO) {
+            return indisponivel(numero, resumo, leitura.link(), leitura.mensagem());
+        }
+        DadosAnuncio dados = leitura.dados();
+        Lances lances = leitura.lances();
+        return new ResultadoGarimpo(
+                numero, "INVESTIGADO",
+                resumo.uf(), resumo.cidade(), resumo.bairro(), leitura.link(),
+                dados.encerrada() ? "ENCERRADA" : "DISPONIVEL", dados.encerradaEm(),
+                dados.modalidade() != null ? dados.modalidade() : resumo.modalidade(),
+                dados.etapaLeilao(),
+                dados.dataEncerramento() == null ? null : dados.dataEncerramento().toString(),
+                lances.quantidade(), lances.ultimo(),
+                dados.preco() != null ? dados.preco() : resumo.preco(),
+                dados.averbacao(),
+                dados.aceitaFgts(), dados.aceitaFinanciamento(),
+                dados.despesas(), dados.regraCondominio(), dados.regraTributos(),
+                OffsetDateTime.now(FUSO_BRASILIA).toString(), "",
+                AnuncioCaixaParser.nomeDoImovel(dados.titulo(), resumo.cidade()), resumo.endereco(),
+                dados.gravame(), dados.gravameTexto());
+    }
+
+    /**
+     * Lê agora o anúncio de um imóvel, sem o cache de 15 minutos da consulta em tempo real.
+     * Usado pela consulta periódica dos alertas, que tem os próprios limites (pausa e máximo por ciclo).
+     */
+    public LeituraAnuncio lerAnuncioSemCache(String numeroImovel) {
+        String numero = normalizarNumero(numeroImovel);
+        ResumoImovelCaixa resumo;
+        try {
+            resumo = caixaCsvService.buscarResumos(List.of(numero)).get(numero);
+        } catch (IOException erro) {
+            return LeituraAnuncio.falha("", "Não foi possível ler a base de imóveis da Caixa.");
+        }
+        if (resumo == null) {
+            // Ausência na lista é tratada pela comparação do CSV, que confere se a publicação é válida.
+            return LeituraAnuncio.falha("", "O imóvel não está na lista atual da Caixa.");
+        }
+        return lerAnuncio(numero, resumo);
+    }
+
+    /** Uma leitura do anúncio: a mesma extração para a consulta em tempo real e para os alertas. */
+    private LeituraAnuncio lerAnuncio(String numero, ResumoImovelCaixa resumo) {
         String link = resumo.linkAcesso();
         URI uri;
         try {
             uri = URI.create(link);
         } catch (Exception erro) {
-            return indisponivel(numero, resumo, "", "O link do anúncio está inválido.");
+            return LeituraAnuncio.falha("", "O link do anúncio está inválido.");
         }
         if (!"https".equalsIgnoreCase(uri.getScheme()) || !HOST_CAIXA.equalsIgnoreCase(uri.getHost())) {
-            return indisponivel(numero, resumo, "", "O link não corresponde ao domínio oficial de imóveis da Caixa.");
+            return LeituraAnuncio.falha("", "O link não corresponde ao domínio oficial de imóveis da Caixa.");
         }
 
         try {
@@ -139,44 +183,34 @@ public class GarimpoService {
             HttpResponse<String> resposta = httpClient.send(request,
                     HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
             if (resposta.statusCode() != 200) {
-                return indisponivel(numero, resumo, link, "A Caixa respondeu com HTTP " + resposta.statusCode() + ".");
+                return LeituraAnuncio.falha(link, "A Caixa respondeu com HTTP " + resposta.statusCode() + ".");
             }
 
             LocalDateTime agora = LocalDateTime.now(FUSO_BRASILIA);
             DadosAnuncio dados = AnuncioCaixaParser.ler(resposta.body(), agora);
             if (dados.bloqueada()) {
-                return indisponivel(numero, resumo, link,
+                return LeituraAnuncio.falha(link,
                         "A Caixa bloqueou a consulta automática. Nenhuma tentativa de contornar a proteção foi feita.");
             }
+            if (dados.retirado()) {
+                return new LeituraAnuncio(LeituraAnuncio.Resultado.RETIRADO, link, dados, Lances.DESCONHECIDO,
+                        "O anúncio não está mais disponível no site da Caixa.");
+            }
             if (!dados.paginaValida()) {
-                return indisponivel(numero, resumo, link, "O anúncio não está mais disponível no site da Caixa.");
+                // Página em formato inesperado: falha de leitura, não "imóvel retirado".
+                return LeituraAnuncio.falha(link, "O anúncio não está mais disponível no site da Caixa.");
             }
 
             Lances lances = Lances.DESCONHECIDO;
             if (dados.vendaOnline() && !dados.encerrada()) {
                 lances = consultarLances(normalizarNumero(numero));
             }
-
-            return new ResultadoGarimpo(
-                    numero, "INVESTIGADO",
-                    resumo.uf(), resumo.cidade(), resumo.bairro(), link,
-                    dados.encerrada() ? "ENCERRADA" : "DISPONIVEL", dados.encerradaEm(),
-                    dados.modalidade() != null ? dados.modalidade() : resumo.modalidade(),
-                    dados.etapaLeilao(),
-                    dados.dataEncerramento() == null ? null : dados.dataEncerramento().toString(),
-                    lances.quantidade(), lances.ultimo(),
-                    dados.preco() != null ? dados.preco() : resumo.preco(),
-                    dados.averbacao(),
-                    dados.aceitaFgts(), dados.aceitaFinanciamento(),
-                    dados.despesas(), dados.regraCondominio(), dados.regraTributos(),
-                    OffsetDateTime.now(FUSO_BRASILIA).toString(), "",
-                    AnuncioCaixaParser.nomeDoImovel(dados.titulo(), resumo.cidade()), resumo.endereco(),
-                    dados.gravame(), dados.gravameTexto());
+            return new LeituraAnuncio(LeituraAnuncio.Resultado.LIDO, link, dados, lances, "");
         } catch (InterruptedException erro) {
             Thread.currentThread().interrupt();
-            return indisponivel(numero, resumo, link, "Consulta interrompida.");
+            return LeituraAnuncio.falha(link, "Consulta interrompida.");
         } catch (Exception erro) {
-            return indisponivel(numero, resumo, link, "Não foi possível acessar o anúncio da Caixa nesta tentativa.");
+            return LeituraAnuncio.falha(link, "Não foi possível acessar o anúncio da Caixa nesta tentativa.");
         }
     }
 
@@ -199,7 +233,7 @@ public class GarimpoService {
         }
     }
 
-    private static String normalizarNumero(String numero) {
+    public static String normalizarNumero(String numero) {
         return numero == null ? "" : numero.replaceAll("\\D", "");
     }
 
@@ -252,6 +286,19 @@ public class GarimpoService {
             }
         } finally {
             Files.deleteIfExists(temporario);
+        }
+    }
+
+    /**
+     * Resultado de uma leitura do anúncio.
+     * LIDO: página lida (dados e lances preenchidos); RETIRADO: a Caixa informa que o imóvel não está mais
+     * disponível para venda; FALHA: 403, bloqueio, timeout ou HTML diferente (nunca vira alerta).
+     */
+    public record LeituraAnuncio(Resultado resultado, String link, DadosAnuncio dados, Lances lances, String mensagem) {
+        public enum Resultado { LIDO, RETIRADO, FALHA }
+
+        static LeituraAnuncio falha(String link, String mensagem) {
+            return new LeituraAnuncio(Resultado.FALHA, link, null, Lances.DESCONHECIDO, mensagem);
         }
     }
 
