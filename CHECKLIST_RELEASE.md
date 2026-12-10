@@ -16,6 +16,18 @@
 - [ ] Conferir se os popups deixam explícito quando a posição é apenas aproximada e não representa o endereço real.
 - [ ] Comparar os próximos CSVs com a linha de base da geocodificação (47 exatos, 0 aproximados persistidos e 23 sem referência na conferência anterior); decidir se é necessário corrigir o processo.
 
+## Estrela com alertas (v1, 0.6.0): validação manual antes do PR
+
+- [ ] `mvnw.cmd clean verify` passa (migração V3 aplicada e validada no PostgreSQL local).
+- [ ] Logado, marcar 3 imóveis com estrela na Publicação diária e conferir que aparecem em "Com estrela" com "Só urgentes (padrão)".
+- [ ] Passar o mouse na estrela: textos "Marcar com estrela: guarda o imóvel..." e "Com estrela: você é avisado...".
+- [ ] Trocar um imóvel para "Todas as mudanças" (aparece "N de 5 imóveis no plano grátis") e tentar passar do limite de 5 (mensagem do 409).
+- [ ] Simular uma mudança: editar `imovel_snapshot` (ex.: `UPDATE imovel_snapshot SET preco = preco + 1000, origem_csv_data = origem_csv_data - 1` e apagar a linha da publicação atual em `publicacao_csv`; ou `SET lances = 0` para disputa) e reiniciar/aguardar o ciclo.
+- [ ] Conferir o evento em "Ver histórico" e a notificação no sino, respeitando o nível (preço só aparece para "Todas as mudanças").
+- [ ] Clicar numa notificação: marca como lida e abre "Com estrela" com o histórico do imóvel aberto; "Marcar todas como lidas" zera o badge.
+- [ ] Deslogado: a estrela pede login, o sino não aparece e a API responde 401.
+- [ ] Conferir no log que a leitura dos anúncios respeita a pausa e o máximo por ciclo, e que um 403 não gera alerta.
+
 ## Obrigatório antes do PR do FindUp para `main`
 
 **Não integrar o FindUp à `main` enquanto esta seção não estiver concluída.**

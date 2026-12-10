@@ -61,6 +61,38 @@ Pesquisa de imóveis:
 - Gráficos dinâmicos atualizados conforme os filtros aplicados.
 - Indicadores resumidos da pesquisa.
 
+Estrela com alertas (v1, versão 0.6.0):
+- Usuários conectados marcam imóveis com estrela (até 10). Cada estrela tem um
+  nível de alerta, o "sino": Só urgentes (padrão), Todas as mudanças (até 5
+  imóveis no plano grátis) ou Nenhum (só guardar).
+- Urgente: novo lance/entrou em disputa, prazo acabando (48h, 24h e 2h antes do
+  encerramento), venda encerrada ou anúncio retirado. Importante: preço (com o
+  desconto recalculado), modalidade, financiamento e regras de IPTU/condomínio.
+  Informativo: avaliação, endereço e outros campos do CSV.
+- Duas fontes: a publicação diária (CSV), comparada só quando é válida (data de
+  geração nova e pelo menos 90% do total da anterior), e o anúncio de cada
+  imóvel, lido periodicamente com limites (máximo por ciclo, pausa entre
+  requisições e recuo depois de erros seguidos). Falha de leitura nunca gera
+  alerta, e nunca se tenta contornar bloqueio ou captcha da Caixa.
+- O histórico de cada imóvel é compartilhado entre os usuários; cada usuário
+  recebe no sino do topo só o que o nível dele permite.
+- API (exige login; visitante recebe 401): /api/favoritos (GET, POST, PUT,
+  PATCH e DELETE /{numero}, GET /{numero}/historico, GET /limites) e
+  /api/notificacoes (GET, GET /nao-lidas/total, POST /lidas). Erros no formato
+  ProblemDetail (RFC 9457).
+
+Propriedades (application.properties, com os valores padrão):
+
+    findup.estrela.limite=10                       imóveis com estrela por usuário
+    findup.alertas.limite-todas=5                  imóveis em "Todas as mudanças"
+    findup.alertas.intervalo-pagina-ms=1800000     intervalo da leitura dos anúncios (30 min)
+    findup.alertas.atraso-inicial-pagina-ms=120000 espera antes do primeiro ciclo
+    findup.alertas.max-por-ciclo=40                anúncios lidos por ciclo
+    findup.alertas.pausa-entre-requisicoes-ms=3000 pausa entre anúncios
+    findup.alertas.max-erros-seguidos=3            erros que interrompem o ciclo
+    findup.alertas.teto-intervalo-ms=14400000      teto do intervalo depois de dobrar (4 h)
+    findup.alertas.fracao-minima-publicacao=0.9    publicação válida para comparação
+
 A interface e as funcionalidades devem continuar sendo validadas a cada
 etapa de desenvolvimento. Dados ausentes devem ser tratados como nulos,
 sem serem confundidos com valores iguais a zero.

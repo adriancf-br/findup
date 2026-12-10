@@ -52,6 +52,11 @@ mas ficou cerca de 15 anos afastado da área. Por isso:
   (`?imoveis=...&linhas=...&origem=pesquisa|com-estrela`).
 - **Com estrela** (`/com-estrela`): imóveis marcados com estrela (na API e no banco o nome continua
   "favorito": `/api/favoritos`, tabela `favoritos`). Ícone de estrela no menu.
+- **Alertas da estrela** ("sino"): cada estrela tem `nivel_alerta` `URGENTES` (padrão, "Só urgentes"), `TODAS`
+  ("Todas as mudanças", até `findup.alertas.limite-todas`) ou `NENHUM` ("Nenhum: só guardar"). Urgente = lance,
+  prazo (48h/24h/2h), venda encerrada ou anúncio retirado. Detecção em classes puras (`ComparadorCsv`,
+  `ComparadorPagina`); histórico compartilhado em `imovel_evento`; notificações em `notificacao` (sino do topo,
+  `alertas-findup.js/.css`). Falha de leitura nunca gera evento; CSV só é comparado se a publicação for válida.
 - Rotas antigas `/detalhes` e `/favoritos` redirecionam para as novas, mantendo a query string.
 - Início de linha no padrão Gmail nas três tabelas: **Nº** (cinza; na Publicação diária é a posição com os
   filtros e a ordenação atuais, contínua entre páginas, e a mesma aparece no Tempo real), caixa de seleção
@@ -77,7 +82,8 @@ mas ficou cerca de 15 anos afastado da área. Por isso:
 1. [x] Commits organizados e branches por funcionalidade.
 2. [x] Flyway para o esquema do banco.
 3. [ ] Testes de verdade: MockMvc nos controllers, Mockito nos serviços, Testcontainers com PostgreSQL;
-       tirar o `-DskipTests` do CI.
+       tirar o `-DskipTests` do CI. (Iniciado nos alertas: Mockito, MockMvc com `spring-security-test`.)
 4. [ ] API mais profissional: Bean Validation, erros padronizados (`ProblemDetail`), OpenAPI/Swagger.
+       (`spring.mvc.problemdetails.enabled=true` já ligado; o front lê `detail`.)
 5. [ ] Frontend: começar uma página nova em React + TypeScript + Vite, mantendo as atuais.
 6. [ ] Cache do garimpo no banco (ou Caffeine) em vez do arquivo `garimpo.json`.

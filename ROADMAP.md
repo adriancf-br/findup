@@ -14,22 +14,35 @@ Este documento reúne funcionalidades planejadas, decisões de produto e melhori
 - [ ] Não interpretar ausência em uma publicação como remoção definitiva sem validar se a publicação está completa e válida.
 
 ### 1.2 Histórico completo por imóvel
+> **v1 (0.6.0, estrela com alertas):** histórico de eventos por N° do imóvel para os imóveis **com estrela**
+> (tabelas `imovel_snapshot`, `imovel_evento` e `publicacao_csv`), compartilhado entre usuários e consultado em
+> "Com estrela" → "Ver histórico". Compara só com a última publicação válida (data nova e ≥ 90% do total anterior).
+> Ainda falta estender a todos os imóveis da lista.
+
+- [x] Histórico de eventos (mudanças) por N° do imóvel, para os imóveis com estrela.
 - [ ] Avaliar a manutenção de um histórico de eventos por **N° do imóvel**, preservando cada versão observada ao longo das publicações.
 - [ ] Permitir reconstruir a evolução dos campos de um imóvel ao longo do tempo.
-- [ ] Registrar a data/hora da publicação ou coleta que originou cada versão.
-- [ ] Definir o formato de armazenamento (histórico de versões, eventos de alteração ou combinação dos dois).
-- [ ] Definir como tratar campos vazios, mudanças de formatação e correções da própria Caixa.
-- [ ] Disponibilizar o histórico para consulta futura no FindUp.
+- [x] Registrar a data/hora da publicação ou coleta que originou cada versão (`origem_csv_data`, `detectado_em`).
+- [x] Definir o formato de armazenamento: último estado (snapshot) + eventos de alteração.
+- [x] Campos vazios não contam como mudança; diferenças só de espaços, maiúsculas ou acentos são ignoradas.
+- [x] Disponibilizar o histórico no FindUp (página Com estrela).
 
 **Diretriz:** comparar sempre com a última publicação válida, e não simplesmente com a última execução do monitor. Preservar os CSVs originais da Caixa sem modificá-los.
 
 ### 1.3 Alertas de mudanças
+> **v1 (0.6.0):** alertas no app (sino do topo) para imóveis com estrela, por nível: Só urgentes (padrão),
+> Todas as mudanças (até 5 por usuário no plano grátis) ou Nenhum. Urgente = lance/disputa, prazo (48h, 24h, 2h)
+> e venda encerrada/anúncio retirado; importante = preço, modalidade, pagamento e despesas.
+
 - [ ] Identificar novos imóveis.
-- [ ] Identificar mudanças de modalidade, incluindo entrada em Venda Direta.
-- [ ] Identificar alterações de preço.
-- [ ] Identificar alterações de situação e demais campos relevantes.
-- [ ] Identificar imóveis que deixaram de aparecer, somente após validação de que a publicação atual é completa.
-- [ ] Enviar relatórios/alertas de mudanças relevantes.
+- [x] Identificar mudanças de modalidade, incluindo entrada em Venda Direta (imóveis com estrela).
+- [x] Identificar alterações de preço, com o desconto recalculado (imóveis com estrela).
+- [x] Identificar alterações de situação (disputa, prazo, encerrada) e demais campos relevantes, lendo o anúncio.
+- [x] Identificar imóveis que deixaram de aparecer, somente após validação de que a publicação atual é completa.
+- [x] Alertas no app (sino com notificações não lidas).
+- [ ] **Próximo (v2):** e-mail imediato e resumo diário, push no celular e página "Configurar alertas" por canal
+      (o código já tem a interface `CanalNotificacao` e os campos `enviada_email` / `enviada_email_em`).
+- [ ] Enviar relatórios/alertas de mudanças relevantes para imóveis sem estrela.
 
 ## 2. Geolocalização e mapa
 
