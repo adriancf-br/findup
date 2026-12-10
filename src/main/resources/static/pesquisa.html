@@ -290,7 +290,6 @@ thead th.col-numero{border-radius:12px 0 0 12px}
       <span class="selecao-contagem"><b id="selecao-total">0</b>/10 selecionados</span>
       <span id="selecao-aviso" class="selecao-aviso" role="status" aria-live="polite">Marque até 10 imóveis para consultar em tempo real.</span>
       <div class="selecao-acoes">
-        <button type="button" id="limpar-selecao-imoveis" class="selecao-limpar" disabled>Limpar seleção</button>
         <button type="button" id="consultar-tempo-real" class="selecao-abrir" disabled>Consultar em tempo real →</button>
       </div>
     </div>
@@ -441,7 +440,6 @@ function atualizarResumoGarimpo() {
   const so = document.getElementById("menu-so-selecionados");
   so.setAttribute("aria-checked", String(soSelecionados));
   so.disabled = total === 0 && !soSelecionados;
-  document.getElementById("limpar-selecao-imoveis").disabled = total === 0;
   document.getElementById("consultar-tempo-real").disabled = total === 0;
   // Caixa do cabeçalho no padrão Gmail: marcada (todos exibidos), parcial (alguns) ou vazia.
   const todos = document.getElementById("selecionar-todos-imoveis");
@@ -1280,11 +1278,6 @@ menuSelecao.addEventListener("keydown", evento => {
   if (evento.key === "Escape") { abrirMenuSelecao(false); botaoMenuSelecao.focus(); }
   else if (evento.key === "ArrowDown") { evento.preventDefault(); itens[(atual + 1) % itens.length].focus(); }
   else if (evento.key === "ArrowUp") { evento.preventDefault(); itens[(atual - 1 + itens.length) % itens.length].focus(); }
-});
-document.getElementById("limpar-selecao-imoveis").addEventListener("click", () => {
-  imoveisSelecionados.clear();
-  soSelecionados = false;
-  aplicarFiltros();
 });
 document.getElementById("consultar-tempo-real").addEventListener("click", consultarTempoReal);
 inicializarMapas();

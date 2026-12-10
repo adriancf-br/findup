@@ -41,7 +41,6 @@
       <span class="selecao-contagem"><b id="selecao-total">0</b>/10 selecionados</span>
       <span id="selecao-aviso" class="selecao-aviso" role="status" aria-live="polite">Marque até 10 imóveis para consultar em tempo real.</span>
       <div class="selecao-acoes">
-        <button type="button" id="limpar-selecao" class="selecao-limpar" disabled>Limpar seleção</button>
         <button type="button" id="consultar-tempo-real" class="selecao-abrir" disabled>Consultar em tempo real →</button>
       </div>
     </div>
@@ -227,7 +226,6 @@
     document.getElementById("selecao-total").textContent = String(total);
     document.getElementById("selecao-aviso").textContent = total >= LIMITE_SELECAO
       ? "Limite atingido: desmarque um imóvel para escolher outro." : (total ? "" : "Marque até 10 imóveis para consultar em tempo real.");
-    document.getElementById("limpar-selecao").disabled = total === 0;
     document.getElementById("consultar-tempo-real").disabled = total === 0;
   }
 
@@ -365,7 +363,6 @@
     if (falhou) mostrarStatus("Não foi possível ler o anúncio de alguns imóveis agora. Tente novamente em alguns minutos.");
   }
 
-  document.getElementById("limpar-selecao").addEventListener("click", () => { selecionados.clear(); selecaoMudou(); });
   document.getElementById("consultar-tempo-real").addEventListener("click", () => {
     if (!selecionados.size) return;
     window.location.assign(window.FindUpMenu.urlTempoReal(selecaoTempoReal()));
