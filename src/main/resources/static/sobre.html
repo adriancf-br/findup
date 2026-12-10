@@ -173,6 +173,7 @@ main{padding:52px 0 66px}.section-heading{max-width:760px;margin-bottom:25px}.se
 @media(max-width:600px){.side-menu{top:0;bottom:0;left:0;width:min(286px,calc(100vw - 32px));max-width:none;border-radius:0 18px 18px 0}.side-menu-header{min-height:84px;padding:15px}.side-menu-label{margin:20px 18px 8px}.side-nav{padding:0 10px}.side-nav a{min-height:50px}.side-menu-footer{padding-bottom:18px}}
 </style>
 <link rel="stylesheet" href="/menu-lateral.css">
+<link rel="stylesheet" href="/alertas-findup.css">
 </head>
 <body>
 <header class="topbar">
@@ -193,6 +194,7 @@ main{padding:52px 0 66px}.section-heading{max-width:760px;margin-bottom:25px}.se
 <div class="menu-overlay" id="menu-overlay" hidden></div>
 <aside class="menu-fixo" id="menu-lateral" aria-label="Menu principal" aria-hidden="true"></aside>
 <script src="/menu-lateral.js"></script>
+<script src="/alertas-findup.js" defer></script>
 <section class="hero">
   <div class="container">
     <span class="eyebrow">Sobre a plataforma</span>
@@ -211,7 +213,7 @@ main{padding:52px 0 66px}.section-heading{max-width:760px;margin-bottom:25px}.se
 
       <article>
         <h3>Versão 0.6.0-SNAPSHOT <span class="release-version">Em andamento</span></h3>
-        <p><strong>Notificações (em planejamento):</strong> avisar o usuário sobre mudanças nos imóveis que ele marcou com estrela.</p>
+        <p><strong>Estrela com alertas (implementado, em validação):</strong> cada imóvel com estrela tem um sino com o nível de alerta (só urgentes, todas as mudanças ou nenhum). O FindUp compara cada publicação diária válida e lê periodicamente os anúncios dos imóveis com estrela, guarda o histórico de mudanças (lance, prazo, venda encerrada, preço, modalidade, pagamento e despesas) e avisa no sino do topo. E-mail e push ficam para a próxima etapa.</p>
       </article>
       <article>
         <h3>Versão 0.5.0-SNAPSHOT <span class="release-version">Concluída</span></h3>

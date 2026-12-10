@@ -30,6 +30,9 @@
 
   const cheio = () => total != null && total >= LIMITE;
 
+  const TITULO_MARCADA = "Com estrela: você é avisado se for vendido, encerrar ou receber lance. Clique para remover.";
+  const TITULO_DESMARCADA = "Marcar com estrela: guarda o imóvel e avisa sobre o que for urgente";
+
   const CAMINHO = "M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z";
 
   function icone(marcada) {
@@ -63,7 +66,7 @@
       if (b.getAttribute("aria-pressed") === "true") return;
       b.disabled = cheio();
       b.classList.toggle("no-limite", cheio());
-      b.title = cheio() ? "Limite de " + LIMITE + " imóveis com estrela" : "Sem estrela";
+      b.title = cheio() ? "Limite de " + LIMITE + " imóveis com estrela" : TITULO_DESMARCADA;
     });
   }
 
@@ -78,7 +81,7 @@
           body: JSON.stringify({ numeroImovel: numero }) });
     if (!resposta.ok) {
       const erro = await resposta.json().catch(() => ({}));
-      throw new Error(erro.message || "Não foi possível atualizar a estrela (HTTP " + resposta.status + ").");
+      throw new Error(erro.detail || erro.message || "Não foi possível atualizar a estrela (HTTP " + resposta.status + ").");
     }
   }
 
@@ -86,7 +89,7 @@
     botao.classList.toggle("marcada", marcada);
     botao.setAttribute("aria-pressed", String(marcada));
     botao.setAttribute("aria-label", (marcada ? "Tirar a estrela do imóvel " : "Marcar com estrela o imóvel ") + botao.dataset.estrela);
-    botao.title = marcada ? "Com estrela" : "Sem estrela";
+    botao.title = marcada ? TITULO_MARCADA : TITULO_DESMARCADA;
     botao.innerHTML = icone(marcada);
   }
 

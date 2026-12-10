@@ -8,6 +8,22 @@
 <link rel="stylesheet" href="/paginas-findup.css">
 <link rel="stylesheet" href="/menu-lateral.css">
 <link rel="stylesheet" href="/estrela-findup.css">
+<link rel="stylesheet" href="/alertas-findup.css">
+<style>
+.preco-era{display:block;font-size:12px;color:#5b718a;font-weight:400}
+.novidade{display:flex;flex-direction:column;gap:4px;align-items:flex-start;min-width:220px}
+.novidade-titulo{font-weight:600}
+.novidade-detalhe{font-size:12px;color:#4a607b}
+.ver-historico{min-height:32px;padding:0;border:0;background:transparent;color:#0767c4;font-size:12px;font-weight:700;cursor:pointer}
+.linha-do-tempo{margin:2px 0 0;padding:0 0 0 14px;border-left:2px solid #d9e7f6;list-style:none;display:flex;flex-direction:column;gap:10px}
+.linha-do-tempo li{font-size:12px;line-height:1.45}
+.linha-quando{color:#5b718a}
+.linha-detalhe{color:#334b69}
+.alertas-imovel{display:flex;align-items:center;gap:4px}
+.seletor-alerta{height:36px;border:1px solid #c3d6ea;border-radius:8px;padding:0 8px;font:inherit;font-size:12px;font-weight:600;color:#10294b;background:#fff}
+.limite-todas{display:block;margin-top:4px;font-size:11px;color:#5b718a}
+.linha-destaque > *{background:#f1f7ff}
+</style>
 </head>
 <body>
 <header class="topbar">
@@ -28,6 +44,7 @@
 <div class="menu-overlay" id="menu-overlay" hidden></div>
 <aside class="menu-fixo" id="menu-lateral" aria-label="Menu principal" aria-hidden="true"></aside>
 <script src="/menu-lateral.js"></script>
+<script src="/alertas-findup.js" defer></script>
 <main class="main">
   <div class="cabecalho-pagina">
     <div>
@@ -50,7 +67,8 @@
         <tbody id="corpo-favoritos"></tbody>
       </table>
     </div>
-    <p class="nota" id="nota-favoritos">Situação, encerramento e despesas vêm do anúncio de cada imóvel no site da Caixa e são atualizados a cada visita (consultas guardadas por 15 minutos). Ao tirar a estrela, o imóvel continua na lista até você sair da página.</p>
+    <p class="nota" id="nota-favoritos">Situação, encerramento e despesas vêm do anúncio de cada imóvel no site da Caixa e são atualizados a cada visita (consultas guardadas por 15 minutos). Ao tirar a estrela, o imóvel continua na lista até você sair da página.<br>
+    Urgente = novo lance, prazo acabando, venda encerrada ou imóvel retirado. "Todas as mudanças" soma preço, modalidade, pagamento, despesas e o resto.</p>
   </section>
 </main>
 
@@ -87,6 +105,12 @@
   const selecionados = new Set();
   let consultando = false;
   let ordenacao = {coluna: null, direcao: 1};
+  const AL = window.FindUpAlertas;
+  // Histórico aberto (um imóvel por vez, como no protótipo) e eventos já carregados de cada imóvel.
+  let historicoAberto = null;
+  const historicos = new Map();
+  let limiteTodas = 5;
+  const destaque = new URLSearchParams(window.location.search).get("imovel");
 
   const numero = (v, casas = 2) => v == null ? "—" : Number(v).toLocaleString("pt-BR", {minimumFractionDigits: casas, maximumFractionDigits: casas});
   const data = iso => iso ? new Date(iso).toLocaleDateString("pt-BR") : "";
@@ -146,7 +170,8 @@
       const id = A.identificacao({nomeImovel: r.nomeImovel, bairro: f.bairro, endereco: f.endereco, linkAcesso: f.linkAcesso, numeroImovel: f.numeroImovel});
       return {txt: id.nome, ordem: id.ordem, id};
     }},
-    {titulo: "Preço", valor: f => ({txt: A.moeda(f.precoAtual), ordem: f.precoAtual == null ? Infinity : Number(f.precoAtual), nw: true})},
+    {titulo: "Preço", valor: f => ({txt: A.moeda(f.precoAtual), ordem: f.precoAtual == null ? Infinity : Number(f.precoAtual), nw: true}),
+      render: preencherPreco},
     {titulo: "Desconto", valor: f => ({txt: f.desconto == null ? "—" : numero(f.desconto) + "%", ordem: f.desconto == null ? -1 : Number(f.desconto), nw: true})},
     {titulo: "Modalidade", valor: f => {
       const r = anuncio(f);
@@ -155,8 +180,159 @@
     {titulo: "Situação", valor: deAnuncio(A.situacao)},
     {titulo: "Encerramento", valor: deAnuncio(A.encerramento)},
     {titulo: "IPTU e condomínio", valor: deAnuncio(A.despesas)},
-    {titulo: "Novidades", valor: novidades}
+    {titulo: "Última novidade", valor: f => f.ultimoEvento
+      ? {txt: f.ultimoEvento.titulo, ordem: -new Date(f.ultimoEvento.detectadoEm).getTime()}
+      : Object.assign(novidades(f), {ordem: Infinity}),
+      render: preencherNovidade},
+    {titulo: "Alertas", semOrdem: true, render: preencherAlertas}
   ];
+
+  const quantasTodas = () => favoritos.filter(f => f.nivelAlerta === "TODAS" && !semEstrela.has(f.numeroImovel)).length;
+
+  /** Preço atual e, quando mudou desde a estrela, "era R$ …". */
+  function preencherPreco(f, td) {
+    td.classList.add("nw");
+    const atual = document.createElement("b");
+    atual.textContent = A.moeda(f.precoAtual);
+    td.appendChild(atual);
+    if (f.precoAtual != null && f.precoAoFavoritar != null && Math.abs(Number(f.precoAtual) - Number(f.precoAoFavoritar)) >= 1) {
+      const era = document.createElement("span");
+      era.className = "preco-era";
+      era.textContent = "era " + A.moeda(f.precoAoFavoritar);
+      td.appendChild(era);
+    }
+  }
+
+  /** Última mudança do histórico (etiqueta, título, detalhe) e "Ver histórico (n)", que abre a linha do tempo. */
+  function preencherNovidade(f, td) {
+    const caixa = document.createElement("div");
+    caixa.className = "novidade";
+    const ev = f.ultimoEvento;
+    if (ev) {
+      const titulo = document.createElement("span");
+      titulo.className = "novidade-titulo";
+      titulo.append(AL.etiqueta(ev.tipo), " ", ev.titulo);
+      const det = document.createElement("span");
+      det.className = "novidade-detalhe";
+      det.textContent = [AL.detalhe(ev), AL.quando(ev.detectadoEm)].filter(Boolean).join(" · ");
+      caixa.append(titulo, det);
+    } else {
+      // Sem eventos ainda: mantém a comparação com o dia em que a estrela foi marcada.
+      const n = novidades(f);
+      const selo = document.createElement("span");
+      selo.className = "selo " + (n.cls || "neutro");
+      selo.textContent = n.txt;
+      if (n.titulo) selo.title = n.titulo;
+      caixa.appendChild(selo);
+    }
+    if (f.totalEventos > 0) {
+      const aberto = historicoAberto === f.numeroImovel;
+      const botao = document.createElement("button");
+      botao.type = "button";
+      botao.className = "ver-historico";
+      botao.setAttribute("aria-expanded", String(aberto));
+      botao.textContent = aberto ? "Esconder histórico ▴" : "Ver histórico (" + f.totalEventos + ") ▾";
+      botao.addEventListener("click", () => alternarHistorico(f.numeroImovel));
+      caixa.appendChild(botao);
+      if (aberto) caixa.appendChild(linhaDoTempo(f.numeroImovel));
+    }
+    td.appendChild(caixa);
+  }
+
+  function linhaDoTempo(numeroImovel) {
+    const ol = document.createElement("ol");
+    ol.className = "linha-do-tempo";
+    const eventos = historicos.get(numeroImovel);
+    if (!eventos) {
+      const li = document.createElement("li");
+      li.textContent = "Carregando…";
+      ol.appendChild(li);
+      return ol;
+    }
+    eventos.forEach(ev => {
+      const li = document.createElement("li");
+      const topo = document.createElement("div");
+      const hora = document.createElement("span");
+      hora.className = "linha-quando";
+      hora.textContent = AL.quando(ev.detectadoEm) + " · ";
+      const titulo = document.createElement("b");
+      titulo.textContent = ev.titulo;
+      topo.append(AL.etiqueta(ev.tipo), " ", hora, titulo);
+      const det = document.createElement("div");
+      det.className = "linha-detalhe";
+      det.textContent = AL.detalhe(ev);
+      li.append(topo, det);
+      ol.appendChild(li);
+    });
+    return ol;
+  }
+
+  async function alternarHistorico(numeroImovel) {
+    historicoAberto = historicoAberto === numeroImovel ? null : numeroImovel;
+    renderizar();
+    if (!historicoAberto || historicos.has(numeroImovel)) return;
+    try {
+      const resposta = await fetch("/api/favoritos/" + encodeURIComponent(numeroImovel) + "/historico", {credentials: "same-origin", cache: "no-store"});
+      if (!resposta.ok) throw new Error("HTTP " + resposta.status);
+      historicos.set(numeroImovel, await resposta.json());
+    } catch (erro) {
+      historicos.set(numeroImovel, []);
+      mostrarStatus("Não foi possível carregar o histórico deste imóvel agora.");
+    }
+    renderizar();
+  }
+
+  /** Sino do imóvel: ícone do nível e o seletor "Só urgentes", "Todas as mudanças" ou "Nenhum". */
+  function preencherAlertas(f, td) {
+    const caixa = document.createElement("div");
+    caixa.className = "alertas-imovel";
+    const icone = document.createElement("span");
+    icone.className = "icone-sino nivel-" + f.nivelAlerta;
+    icone.innerHTML = AL.iconeSino(f.nivelAlerta);
+    icone.title = AL.textoNivel(f.nivelAlerta);
+    const seletor = document.createElement("select");
+    seletor.className = "seletor-alerta";
+    seletor.setAttribute("aria-label", "Alertas do imóvel " + f.numeroImovel);
+    ["URGENTES", "TODAS", "NENHUM"].forEach(nivel => {
+      const opcao = document.createElement("option");
+      opcao.value = nivel;
+      opcao.textContent = AL.textoNivel(nivel);
+      seletor.appendChild(opcao);
+    });
+    seletor.value = f.nivelAlerta;
+    seletor.disabled = semEstrela.has(f.numeroImovel);
+    seletor.addEventListener("change", () => alterarNivel(f, seletor));
+    caixa.append(icone, seletor);
+    td.appendChild(caixa);
+    if (f.nivelAlerta === "TODAS") {
+      const limite = document.createElement("span");
+      limite.className = "limite-todas";
+      limite.textContent = quantasTodas() + " de " + limiteTodas + " imóveis no plano grátis";
+      td.appendChild(limite);
+    }
+  }
+
+  async function alterarNivel(f, seletor) {
+    const anterior = f.nivelAlerta;
+    seletor.disabled = true;
+    try {
+      const token = await window.FindUpCsrf();
+      const resposta = await fetch("/api/favoritos/" + encodeURIComponent(f.numeroImovel), {
+        method: "PATCH", credentials: "same-origin",
+        headers: {"Content-Type": "application/json", "X-XSRF-TOKEN": token},
+        body: JSON.stringify({nivelAlerta: seletor.value})
+      });
+      if (!resposta.ok) {
+        const erro = await resposta.json().catch(() => ({}));
+        throw new Error(erro.detail || "Não foi possível mudar os alertas (HTTP " + resposta.status + ").");
+      }
+      f.nivelAlerta = (await resposta.json()).nivelAlerta;
+    } catch (erro) {
+      f.nivelAlerta = anterior;
+      alert(erro.message);
+    }
+    renderizar();
+  }
 
   function montarCabecalho() {
     cabecalho.replaceChildren();
@@ -235,6 +411,8 @@
     const cheio = selecionados.size >= LIMITE_SELECAO;
     linhasOrdenadas().forEach((f, indice) => {
       const tr = document.createElement("tr");
+      tr.dataset.numero = f.numeroImovel;
+      if (destaque && f.numeroImovel === destaque) tr.classList.add("linha-destaque");
       const marcado = selecionados.has(f.numeroImovel);
       COLUNAS.forEach(coluna => {
         if (coluna.numero) {
@@ -266,6 +444,12 @@
             selecaoMudou();
           });
           td.appendChild(caixa);
+          tr.appendChild(td);
+          return;
+        }
+        if (coluna.render) {
+          const td = document.createElement("td");
+          coluna.render(f, td);
           tr.appendChild(td);
           return;
         }
@@ -334,7 +518,7 @@
       ? total + (total === 1 ? " imóvel com estrela." : " imóveis com estrela.")
       : "Você ainda não marcou nenhum imóvel com estrela.";
     cartao.hidden = !favoritos.length;
-    if (!favoritos.length) mostrarStatus('Na <a href="/pesquisa">Publicação diária</a>, toque na estrela de um imóvel para guardá-lo aqui.');
+    if (!favoritos.length) mostrarStatus('Nenhum imóvel com estrela ainda. Na <a href="/pesquisa">tabela de pesquisa</a>, clique na estrela ao lado de um imóvel.');
   }
 
   async function consultarAnuncios() {
@@ -380,8 +564,17 @@
       if (!resposta.ok) throw new Error("HTTP " + resposta.status);
       favoritos = await resposta.json();
       window.FindUpEstrela.definirTotal(favoritos.length);
+      fetch("/api/favoritos/limites", {credentials: "same-origin", cache: "no-store"})
+        .then(r => r.ok ? r.json() : null)
+        .then(l => { if (l) { limiteTodas = l.todas; renderizar(); } })
+        .catch(() => {});
       atualizarResumo();
+      if (destaque && favoritos.some(f => f.numeroImovel === destaque && f.totalEventos > 0)) {
+        alternarHistorico(destaque); // vindo de uma notificação: abre o histórico do imóvel
+      }
       renderizar();
+      const linha = destaque && corpo.querySelector('tr[data-numero="' + CSS.escape(destaque) + '"]');
+      if (linha) linha.scrollIntoView({block: "center"});
       consultarAnuncios();
     } catch (erro) {
       mostrarStatus("Não foi possível carregar os imóveis com estrela. Atualize a página e tente novamente.");

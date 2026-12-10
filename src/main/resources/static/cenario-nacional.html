@@ -181,6 +181,7 @@ body{margin:0;background:linear-gradient(145deg,#eaf4ff,#f7faff 58%,#e8f2ff);fon
 
 .home-dashboard{max-width:760px}.home-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:25px 0}.home-summary article{padding:15px;border:1px solid #e1ebf5;border-radius:12px;background:#f7faff}.home-summary span{display:block;color:#60758f;font-size:12px;font-weight:650}.home-summary strong{display:block;color:#092d59;font-size:25px;font-weight:900;margin-top:5px}.home-shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}.home-shortcut{display:flex;align-items:center;gap:12px;padding:16px;border:1px solid #dbe8f6;border-radius:13px;background:#fff;color:#18365c;text-decoration:none}.home-shortcut:hover{transform:translateY(-2px);box-shadow:0 8px 20px #1c5c9418}.home-shortcut.primary{border-color:#b9d9f5;background:#f3f9ff}.shortcut-icon{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border-radius:12px;background:#e5f2ff;color:#0879df;font-size:22px}.home-shortcut strong,.home-shortcut small{display:block}.home-shortcut strong{font-size:13px}.home-shortcut small{margin-top:5px;color:#60758f;font-size:11px;line-height:1.4}.home-shortcut>b{margin-left:auto;color:#0879df;font-size:20px}@media(max-width:600px){.home-summary{grid-template-columns:1fr 1fr}.home-summary article:first-child{grid-column:1/-1}.home-shortcuts{grid-template-columns:1fr}.home-dashboard{padding:28px 22px}}</style>
 <link rel="stylesheet" href="/menu-lateral.css">
+<link rel="stylesheet" href="/alertas-findup.css">
 </head>
 <body>
 <header class="topbar">
@@ -201,6 +202,7 @@ body{margin:0;background:linear-gradient(145deg,#eaf4ff,#f7faff 58%,#e8f2ff);fon
 <div class="menu-overlay" id="menu-overlay" hidden></div>
 <aside class="menu-fixo" id="menu-lateral" aria-label="Menu principal" aria-hidden="true"></aside>
 <script src="/menu-lateral.js"></script>
+<script src="/alertas-findup.js" defer></script>
 <main class="wrap"><div class="section-heading" style="margin:0 0 16px"><span class="kicker">VISÃO GERAL</span><h2>Cenário Nacional</h2><p>Indicadores e distribuição dos imóveis disponíveis na base nacional da Caixa.</p></div>
   <section class="kpis">
     <article class="card kpi"><div class="ico">⌂</div><div><div class="klabel">Imóveis disponíveis</div><div class="big" id="total-imoveis">—</div></div><div class="split">em <b id="total-estados">—</b> estados<br>e <b id="total-cidades">—</b> cidades</div></article>

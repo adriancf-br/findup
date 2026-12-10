@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="/paginas-findup.css">
 <link rel="stylesheet" href="/menu-lateral.css">
 <link rel="stylesheet" href="/estrela-findup.css">
+<link rel="stylesheet" href="/alertas-findup.css">
 </head>
 <body>
 <header class="topbar">
@@ -28,6 +29,7 @@
 <div class="menu-overlay" id="menu-overlay" hidden></div>
 <aside class="menu-fixo" id="menu-lateral" aria-label="Menu principal" aria-hidden="true"></aside>
 <script src="/menu-lateral.js"></script>
+<script src="/alertas-findup.js" defer></script>
 <main class="main">
   <div class="cabecalho-pagina">
     <a class="back-link" id="voltar" href="/pesquisa">← Voltar à tabela</a>
@@ -256,7 +258,7 @@
       });
       if (!resposta.ok) {
         const erro = await resposta.json().catch(() => ({}));
-        throw new Error(erro.message || "Falha ao consultar os anúncios (HTTP " + resposta.status + ").");
+        throw new Error(erro.detail || erro.message || "Falha ao consultar os anúncios (HTTP " + resposta.status + ").");
       }
       [linhas, estrelas] = await Promise.all([
         resposta.json(),
