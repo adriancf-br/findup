@@ -10,6 +10,8 @@ import br.com.findup.findup.entity.NivelAlerta;
 import br.com.findup.findup.repository.FavoritoRepository;
 import br.com.findup.findup.repository.ImovelEventoRepository;
 import br.com.findup.findup.repository.ImovelSnapshotRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -28,6 +30,8 @@ import java.util.stream.Collectors;
 /** Imóveis com estrela (na API e no banco, "favoritos") e o nível de alerta de cada um. */
 @Service
 public class FavoritoService {
+
+    private static final Logger log = LoggerFactory.getLogger(FavoritoService.class);
 
     private static final ZoneId FUSO_BRASILIA = ZoneId.of("America/Sao_Paulo");
 
@@ -81,11 +85,17 @@ public class FavoritoService {
                 .toList();
     }
 
-    /** Imóveis com estrela do usuário com os dados atuais da lista da Caixa, situação, nível e última novidade. */
-    public List<FavoritoDTO> listar(String email) throws IOException {
+    /**
+     * Imóveis com estrela do usuário, montados só com o banco e a publicação diária (CSV): nunca consulta o site
+     * da Caixa na hora. Situação, prazo, lances e despesas vêm do último snapshot salvo pelo job em segundo plano
+     * ({@link AlertaPaginaService}); sem snapshot da página, os campos ficam nulos ("Não consultado ainda").
+     * Se o CSV estiver indisponível, a lista sai com os dados guardados na estrela; se um imóvel falhar, só ele
+     * sai reduzido.
+     */
+    public List<FavoritoDTO> listar(String email) {
         List<Favorito> favoritos = repository.findByEmailUsuarioOrderByCriadoEmDesc(email);
         List<String> numeros = favoritos.stream().map(Favorito::getNumeroImovel).toList();
-        Map<String, ResumoImovelCaixa> atuais = caixaCsvService.buscarResumos(numeros);
+        Map<String, ResumoImovelCaixa> atuais = resumosDoCsv(numeros);
         Map<String, ImovelSnapshot> snapshots = numeros.isEmpty() ? Map.of()
                 : snapshotRepository.findAllById(numeros).stream()
                 .collect(Collectors.toMap(ImovelSnapshot::getNumeroImovel, Function.identity()));
@@ -94,33 +104,57 @@ public class FavoritoService {
                 .collect(Collectors.groupingBy(ImovelEvento::getNumeroImovel, LinkedHashMap::new, Collectors.toList()));
 
         return favoritos.stream().map(f -> {
-            ResumoImovelCaixa atual = atuais.get(f.getNumeroImovel());
-            ImovelSnapshot snapshot = snapshots.get(f.getNumeroImovel());
-            List<ImovelEvento> doImovel = eventos.getOrDefault(f.getNumeroImovel(), List.of());
-            return new FavoritoDTO(
-                    f.getNumeroImovel(),
-                    atual != null ? atual.uf() : f.getUf(),
-                    atual != null ? atual.cidade() : f.getCidade(),
-                    atual != null ? atual.bairro() : f.getBairro(),
-                    atual != null ? atual.endereco() : null,
-                    atual != null ? atual.tipoImovel() : null,
-                    atual != null ? atual.linkAcesso() : null,
-                    atual != null ? atual.preco() : null,
-                    atual != null ? atual.valorAvaliacao() : null,
-                    atual != null ? atual.desconto() : null,
-                    atual != null ? atual.modalidade() : null,
-                    f.getPrecoAoFavoritar(),
-                    f.getModalidadeAoFavoritar(),
-                    atual != null,
-                    f.getCriadoEm() == null ? null : f.getCriadoEm().toString(),
-                    f.getNivelAlerta().name(),
-                    snapshot == null ? null : snapshot.getSituacaoPagina(),
-                    snapshot == null || snapshot.getDataEvento() == null ? null : snapshot.getDataEvento().toString(),
-                    snapshot == null || snapshot.getPaginaConsultadaEm() == null ? null
-                            : snapshot.getPaginaConsultadaEm().toString(),
-                    doImovel.isEmpty() ? null : EventoImovelDTO.de(doImovel.getFirst()),
-                    doImovel.size());
+            try {
+                return montar(f, atuais, snapshots.get(f.getNumeroImovel()),
+                        eventos.getOrDefault(f.getNumeroImovel(), List.of()));
+            } catch (RuntimeException e) {
+                log.warn("Imóvel {} com estrela listado sem detalhes: {}", f.getNumeroImovel(), e.toString());
+                return montar(f, null, null, List.of());
+            }
         }).toList();
+    }
+
+    /** Resumos da publicação diária; nulo quando o CSV não pôde ser lido (a lista continua com o que está no banco). */
+    private Map<String, ResumoImovelCaixa> resumosDoCsv(List<String> numeros) {
+        if (numeros.isEmpty()) return Map.of();
+        try {
+            return caixaCsvService.buscarResumos(numeros);
+        } catch (IOException | RuntimeException e) {
+            log.warn("Publicação diária indisponível ao listar imóveis com estrela: {}", e.toString());
+            return null;
+        }
+    }
+
+    /** Uma linha da lista. {@code atuais} nulo = CSV indisponível: "na lista atual" fica desconhecido (nulo). */
+    private FavoritoDTO montar(Favorito f, Map<String, ResumoImovelCaixa> atuais, ImovelSnapshot snapshot,
+                               List<ImovelEvento> doImovel) {
+        ResumoImovelCaixa atual = atuais == null ? null : atuais.get(f.getNumeroImovel());
+        return new FavoritoDTO(
+                f.getNumeroImovel(),
+                atual != null ? atual.uf() : f.getUf(),
+                atual != null ? atual.cidade() : f.getCidade(),
+                atual != null ? atual.bairro() : f.getBairro(),
+                atual != null ? atual.endereco() : null,
+                atual != null ? atual.tipoImovel() : null,
+                atual != null ? atual.linkAcesso() : null,
+                atual != null ? atual.preco() : null,
+                atual != null ? atual.valorAvaliacao() : null,
+                atual != null ? atual.desconto() : null,
+                atual != null ? atual.modalidade() : null,
+                f.getPrecoAoFavoritar(),
+                f.getModalidadeAoFavoritar(),
+                atuais == null ? null : atual != null,
+                f.getCriadoEm() == null ? null : f.getCriadoEm().toString(),
+                f.getNivelAlerta().name(),
+                snapshot == null ? null : snapshot.getSituacaoPagina(),
+                snapshot == null || snapshot.getDataEvento() == null ? null : snapshot.getDataEvento().toString(),
+                snapshot == null ? null : snapshot.getLances(),
+                snapshot == null ? null : snapshot.getUltimoLance(),
+                snapshot == null ? null : snapshot.getDespesas(),
+                snapshot == null || snapshot.getPaginaConsultadaEm() == null ? null
+                        : snapshot.getPaginaConsultadaEm().toString(),
+                doImovel.isEmpty() ? null : EventoImovelDTO.de(doImovel.getFirst()),
+                doImovel.size());
     }
 
     /** Marca a estrela. Se já existe e um nível foi informado, só ajusta o nível. */
@@ -215,11 +249,16 @@ public class FavoritoService {
             String modalidadeAtual,
             BigDecimal precoAoFavoritar,
             String modalidadeAoFavoritar,
-            boolean naListaAtual,
+            /** Nulo quando a publicação diária não pôde ser lida agora. */
+            Boolean naListaAtual,
             String criadoEm,
             String nivelAlerta,
             String situacao,
             String dataEvento,
+            Integer lances,
+            BigDecimal ultimoLance,
+            String despesas,
+            /** Última leitura do anúncio pelo job; nulo = "Não consultado ainda". */
             String paginaConsultadaEm,
             EventoImovelDTO ultimoEvento,
             int totalEventos

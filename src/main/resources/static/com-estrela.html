@@ -44,7 +44,7 @@
 <div class="menu-overlay" id="menu-overlay" hidden></div>
 <aside class="menu-fixo" id="menu-lateral" aria-label="Menu principal" aria-hidden="true"></aside>
 <script src="/menu-lateral.js"></script>
-<script src="/alertas-findup.js" defer></script>
+<script src="/alertas-findup.js"></script>
 <main class="main">
   <div class="cabecalho-pagina">
     <div>
@@ -67,7 +67,7 @@
         <tbody id="corpo-favoritos"></tbody>
       </table>
     </div>
-    <p class="nota" id="nota-favoritos">Situação, encerramento e despesas vêm do anúncio de cada imóvel no site da Caixa e são atualizados a cada visita (consultas guardadas por 15 minutos). Ao tirar a estrela, o imóvel continua na lista até você sair da página.<br>
+    <p class="nota" id="nota-favoritos">Situação, encerramento e despesas vêm da última leitura do anúncio de cada imóvel no site da Caixa, feita pelo FindUp em segundo plano (a cada 30 minutos); "Não consultado ainda" aparece até a primeira leitura. Ao tirar a estrela, o imóvel continua na lista até você sair da página.<br>
     Urgente = novo lance, prazo acabando, venda encerrada ou imóvel retirado. "Todas as mudanças" soma preço, modalidade, pagamento, despesas e o resto.</p>
   </section>
 </main>
@@ -101,9 +101,7 @@
   let favoritos = [];
   // Estrelas tiradas nesta visita: a linha continua visível, com a estrela apagada (como no Gmail).
   const semEstrela = new Set();
-  const anuncios = new Map();
   const selecionados = new Set();
-  let consultando = false;
   let ordenacao = {coluna: null, direcao: 1};
   const AL = window.FindUpAlertas;
   // Histórico aberto (um imóvel por vez, como no protótipo) e eventos já carregados de cada imóvel.
@@ -120,20 +118,25 @@
     status.hidden = !html;
   }
 
+  /**
+   * Dados do anúncio a partir do último snapshot salvo pelo job em segundo plano: esta página nunca consulta
+   * o site da Caixa. Nulo quando o anúncio ainda não foi lido.
+   */
   function anuncio(f) {
-    return anuncios.get(f.numeroImovel) || {status: consultando ? "CONSULTANDO" : "SEM_CONSULTA", modalidade: f.modalidadeAtual};
+    if (!f.paginaConsultadaEm) return null;
+    return {status: "INVESTIGADO", situacao: f.situacao, dataEncerramento: f.dataEvento, lances: f.lances,
+      ultimoLance: f.ultimoLance, despesas: f.despesas, modalidade: f.modalidadeAtual, lidoEm: f.paginaConsultadaEm};
   }
 
-  function aguardando(f) {
-    const r = anuncio(f);
-    return r.status === "CONSULTANDO" || r.status === "SEM_CONSULTA";
-  }
+  const NAO_CONSULTADO = {txt: "Não consultado ainda", cls: "neutro", ordem: Infinity,
+    titulo: "O FindUp ainda não leu o anúncio deste imóvel. A leitura roda em segundo plano, a cada 30 minutos."};
 
   function novidades(f) {
-    const r = anuncios.get(f.numeroImovel);
+    const r = anuncio(f);
     const itens = [];
     let cls = "";
-    if (!f.naListaAtual) { itens.push("Saiu da lista da Caixa"); cls = "ruim"; }
+    if (f.naListaAtual === false) { itens.push("Saiu da lista da Caixa"); cls = "ruim"; }
+    if (r && r.situacao === "RETIRADO") { itens.push("Anúncio retirado"); cls = "ruim"; }
     if (r && r.status === "INVESTIGADO" && r.situacao === "ENCERRADA") { itens.push("Venda encerrada"); cls = "ruim"; }
     if (f.precoAtual != null && f.precoAoFavoritar != null) {
       const diferenca = Number(f.precoAtual) - Number(f.precoAoFavoritar);
@@ -154,10 +157,18 @@
     return {txt: itens.join("\n"), cls, ordem: itens.length, titulo: "Comparado com o dia em que você marcou a estrela (" + data(f.criadoEm) + ")"};
   }
 
-  function deAnuncio(funcao) {
+  /** Coluna lida do snapshot do anúncio; a de Situação mostra "Não consultado ainda" e quando foi a leitura. */
+  function deAnuncio(funcao, situacao = false) {
     return f => {
-      if (aguardando(f)) return {txt: consultando ? "Consultando…" : "—", cls: "neutro", ordem: Infinity};
-      return funcao(anuncio(f));
+      const r = anuncio(f);
+      if (!r) return situacao ? NAO_CONSULTADO : {txt: "—", ordem: Infinity};
+      if (r.situacao === "RETIRADO") {
+        return situacao ? {txt: "Retirado", cls: "ruim", ordem: 1,
+          titulo: "A Caixa informa que o imóvel não está mais disponível para venda. Lido em " + A.dataHora(r.lidoEm)} : {txt: "—", ordem: Infinity};
+      }
+      const celula = funcao(r);
+      if (!situacao) return celula;
+      return Object.assign({}, celula, {titulo: (celula.titulo ? celula.titulo + ". " : "") + "Lido em " + A.dataHora(r.lidoEm)});
     };
   }
 
@@ -166,8 +177,7 @@
     {titulo: "", selecao: true},
     {titulo: "", estrela: true},
     {titulo: "Imóvel", valor: f => {
-      const r = anuncios.get(f.numeroImovel) || {};
-      const id = A.identificacao({nomeImovel: r.nomeImovel, bairro: f.bairro, endereco: f.endereco, linkAcesso: f.linkAcesso, numeroImovel: f.numeroImovel});
+      const id = A.identificacao({nomeImovel: null, bairro: f.bairro, endereco: f.endereco, linkAcesso: f.linkAcesso, numeroImovel: f.numeroImovel});
       return {txt: id.nome, ordem: id.ordem, id};
     }},
     {titulo: "Preço", valor: f => ({txt: A.moeda(f.precoAtual), ordem: f.precoAtual == null ? Infinity : Number(f.precoAtual), nw: true}),
@@ -175,9 +185,9 @@
     {titulo: "Desconto", valor: f => ({txt: f.desconto == null ? "—" : numero(f.desconto) + "%", ordem: f.desconto == null ? -1 : Number(f.desconto), nw: true})},
     {titulo: "Modalidade", valor: f => {
       const r = anuncio(f);
-      return r.status === "INVESTIGADO" ? A.modalidade(r) : {txt: f.modalidadeAtual || "—", ordem: f.modalidadeAtual || ""};
+      return r ? A.modalidade(r) : {txt: f.modalidadeAtual || "—", ordem: f.modalidadeAtual || ""};
     }},
-    {titulo: "Situação", valor: deAnuncio(A.situacao)},
+    {titulo: "Situação", valor: deAnuncio(A.situacao, true)},
     {titulo: "Encerramento", valor: deAnuncio(A.encerramento)},
     {titulo: "IPTU e condomínio", valor: deAnuncio(A.despesas)},
     {titulo: "Última novidade", valor: f => f.ultimoEvento
@@ -415,6 +425,19 @@
       if (destaque && f.numeroImovel === destaque) tr.classList.add("linha-destaque");
       const marcado = selecionados.has(f.numeroImovel);
       COLUNAS.forEach(coluna => {
+        try {
+          montarCelula(coluna);
+        } catch (erro) {
+          // Um dado inesperado num imóvel só apaga aquela célula; o resto da lista continua.
+          console.error("Imóvel " + f.numeroImovel + ", coluna " + (coluna.titulo || "?") + ":", erro);
+          const td = document.createElement("td");
+          td.textContent = "—";
+          tr.appendChild(td);
+        }
+      });
+      corpo.appendChild(tr);
+
+      function montarCelula(coluna) {
         if (coluna.numero) {
           const td = document.createElement("td");
           td.className = "col-numero";
@@ -483,8 +506,7 @@
         if (celula.nw) td.classList.add("nw");
         if (celula.titulo) td.title = celula.titulo;
         tr.appendChild(td);
-      });
-      corpo.appendChild(tr);
+      }
     });
     atualizarBarra();
     atualizarEstrelaCabecalho();
@@ -521,32 +543,6 @@
     if (!favoritos.length) mostrarStatus('Nenhum imóvel com estrela ainda. Na <a href="/pesquisa">tabela de pesquisa</a>, clique na estrela ao lado de um imóvel.');
   }
 
-  async function consultarAnuncios() {
-    const numeros = favoritos.filter(f => f.naListaAtual).map(f => f.numeroImovel);
-    if (!numeros.length) return;
-    consultando = true;
-    renderizar();
-    let falhou = false;
-    for (let i = 0; i < numeros.length; i += LIMITE_SELECAO) {
-      try {
-        const token = await window.FindUpCsrf();
-        const resposta = await fetch("/api/garimpo/investigar", {
-          method: "POST", credentials: "same-origin",
-          headers: {"Content-Type": "application/json", "X-XSRF-TOKEN": token},
-          body: JSON.stringify({numerosImoveis: numeros.slice(i, i + LIMITE_SELECAO)})
-        });
-        if (!resposta.ok) throw new Error("HTTP " + resposta.status);
-        (await resposta.json()).forEach(r => anuncios.set(String(r.numeroImovel).replace(/\D/g, ""), r));
-      } catch (erro) {
-        falhou = true;
-      }
-      renderizar();
-    }
-    consultando = false;
-    renderizar();
-    if (falhou) mostrarStatus("Não foi possível ler o anúncio de alguns imóveis agora. Tente novamente em alguns minutos.");
-  }
-
   document.getElementById("consultar-tempo-real").addEventListener("click", () => {
     if (!selecionados.size) return;
     window.location.assign(window.FindUpMenu.urlTempoReal(selecaoTempoReal()));
@@ -575,7 +571,6 @@
       renderizar();
       const linha = destaque && corpo.querySelector('tr[data-numero="' + CSS.escape(destaque) + '"]');
       if (linha) linha.scrollIntoView({block: "center"});
-      consultarAnuncios();
     } catch (erro) {
       mostrarStatus("Não foi possível carregar os imóveis com estrela. Atualize a página e tente novamente.");
     }

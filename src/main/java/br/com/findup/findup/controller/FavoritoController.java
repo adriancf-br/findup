@@ -31,7 +31,7 @@ public class FavoritoController {
     }
 
     @GetMapping
-    public List<FavoritoDTO> listar() throws IOException {
+    public List<FavoritoDTO> listar() {
         return favoritoService.listar(UsuarioAtual.exigirEmail());
     }
 
