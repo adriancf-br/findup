@@ -3,6 +3,7 @@ package br.com.findup.findup.service;
 import br.com.findup.findup.dto.ResumoImovelCaixa;
 import br.com.findup.findup.entity.Favorito;
 import br.com.findup.findup.repository.FavoritoRepository;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
@@ -16,15 +17,18 @@ import java.util.Map;
 @Service
 public class FavoritoService {
 
-    private static final int LIMITE_POR_USUARIO = 300;
     private static final ZoneId FUSO_BRASILIA = ZoneId.of("America/Sao_Paulo");
 
     private final FavoritoRepository repository;
     private final CaixaCsvService caixaCsvService;
+    /** Quantos imóveis cada usuário pode marcar com estrela (findup.estrela.limite). */
+    private final int limitePorUsuario;
 
-    public FavoritoService(FavoritoRepository repository, CaixaCsvService caixaCsvService) {
+    public FavoritoService(FavoritoRepository repository, CaixaCsvService caixaCsvService,
+                           @Value("${findup.estrela.limite:10}") int limitePorUsuario) {
         this.repository = repository;
         this.caixaCsvService = caixaCsvService;
+        this.limitePorUsuario = limitePorUsuario;
     }
 
     public List<String> listarNumeros(String email) {
@@ -63,9 +67,9 @@ public class FavoritoService {
         String numero = normalizar(numeroImovel);
         if (numero.isBlank()) throw new IllegalArgumentException("Número do imóvel inválido.");
         if (repository.findByEmailUsuarioAndNumeroImovel(email, numero).isPresent()) return;
-        if (repository.countByEmailUsuario(email) >= LIMITE_POR_USUARIO) {
-            throw new IllegalArgumentException("Você já acompanha " + LIMITE_POR_USUARIO
-                    + " imóveis. Remova algum para incluir outro.");
+        if (repository.countByEmailUsuario(email) >= limitePorUsuario) {
+            throw new IllegalArgumentException("Você já tem " + limitePorUsuario
+                    + " imóveis com estrela. Tire a estrela de algum para marcar outro.");
         }
         ResumoImovelCaixa resumo = caixaCsvService.buscarResumos(List.of(numero)).get(numero);
         if (resumo == null) throw new IllegalArgumentException("Imóvel não encontrado na lista atual da Caixa.");

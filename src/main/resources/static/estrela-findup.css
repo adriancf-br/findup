@@ -10,6 +10,8 @@ thead .col-numero{color:#12385f}
 .botao-estrela.marcada{color:#f4b400}
 .botao-estrela.marcada:hover{color:#e09e00}
 .botao-estrela:disabled{opacity:.5;cursor:wait}
+.botao-estrela.no-limite:disabled{opacity:.35;cursor:not-allowed}
+.botao-estrela.no-limite:hover{background:transparent;color:#a4adb8}
 .botao-estrela:focus-visible{outline:2px solid #0879df;outline-offset:1px}
 .botao-estrela svg{width:20px;height:20px}
 .botao-estrela-cabecalho{width:28px;height:28px}

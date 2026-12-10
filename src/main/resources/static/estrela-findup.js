@@ -16,9 +16,19 @@
  *       Depois de redesenhar a tabela, a página chama FindUpEstrela.atualizarCabecalho(botao, linhas).
  *
  * Cada clique salvo dispara o evento "findup:estrela" em document, com detail {numero, marcada}.
+ *
+ * Limite: até 10 imóveis com estrela por usuário. Quem garante é o servidor (findup.estrela.limite);
+ * aqui o limite só evita o clique inútil: ao chegar a 10, as estrelas vazias ficam desabilitadas.
+ * A página Com estrela, que não usa carregar(), informa o total com FindUpEstrela.definirTotal(n).
  */
 (function () {
   "use strict";
+
+  const LIMITE = 10;
+  const MENSAGEM_LIMITE = "Você já tem " + LIMITE + " imóveis com estrela. Tire a estrela de algum para marcar outro.";
+  let total = null; // quantos imóveis o usuário tem com estrela; null enquanto não se sabe
+
+  const cheio = () => total != null && total >= LIMITE;
 
   const CAMINHO = "M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z";
 
@@ -37,7 +47,24 @@
   async function carregar() {
     const resposta = await fetch("/api/favoritos/numeros", { credentials: "same-origin", cache: "no-store" });
     if (!resposta.ok || !(resposta.headers.get("content-type") || "").includes("json")) return new Set();
-    return new Set((await resposta.json()).map(n => String(n).replace(/\D/g, "")));
+    const marcadas = new Set((await resposta.json()).map(n => String(n).replace(/\D/g, "")));
+    definirTotal(marcadas.size);
+    return marcadas;
+  }
+
+  function definirTotal(n) {
+    total = n;
+    aplicarLimite();
+  }
+
+  /** Desabilita (ou volta a habilitar) as estrelas vazias da página conforme o limite. */
+  function aplicarLimite() {
+    document.querySelectorAll(".botao-estrela[data-estrela]").forEach(b => {
+      if (b.getAttribute("aria-pressed") === "true") return;
+      b.disabled = cheio();
+      b.classList.toggle("no-limite", cheio());
+      b.title = cheio() ? "Limite de " + LIMITE + " imóveis com estrela" : "Sem estrela";
+    });
   }
 
   async function alternar(numero, marcada) {
@@ -70,6 +97,11 @@
     b.className = "botao-estrela";
     b.dataset.estrela = numero;
     desenhar(b, marcada);
+    if (!marcada && cheio()) {
+      b.disabled = true;
+      b.classList.add("no-limite");
+      b.title = "Limite de " + LIMITE + " imóveis com estrela";
+    }
     b.addEventListener("click", async () => {
       if (o.podeAlterar && o.podeAlterar() === false) return;
       const atual = b.getAttribute("aria-pressed") === "true";
@@ -84,12 +116,14 @@
         alert(erro.message || "Não foi possível atualizar a estrela.");
       } finally {
         b.disabled = false;
+        aplicarLimite();
       }
     });
     return b;
   }
 
   function avisar(numero, marcada) {
+    if (total != null) definirTotal(Math.max(0, total + (marcada ? 1 : -1)));
     document.dispatchEvent(new CustomEvent("findup:estrela", { detail: { numero: numero, marcada: marcada } }));
   }
 
@@ -116,7 +150,15 @@
       const linhas = o.linhas();
       if (!linhas.length) return;
       const marcar = !linhas.every(l => l.marcada);
-      const alvo = linhas.filter(l => l.marcada !== marcar).map(l => l.numero);
+      let alvo = linhas.filter(l => l.marcada !== marcar).map(l => l.numero);
+      let foraDoLimite = 0;
+      if (marcar && total != null) {
+        // Marca na ordem da tabela até completar o limite, como "Todos (até 10)" na seleção.
+        const vagas = Math.max(0, LIMITE - total);
+        if (!vagas) { alert(MENSAGEM_LIMITE); return; }
+        foraDoLimite = Math.max(0, alvo.length - vagas);
+        alvo = alvo.slice(0, vagas);
+      }
       if (!marcar && !window.confirm("Tirar a estrela de " + alvo.length + (alvo.length === 1 ? " imóvel" : " imóveis")
           + "? Cada um perde a data e o preço de referência usados para mostrar as novidades.")) return;
       b.disabled = true;
@@ -133,9 +175,13 @@
         if (o.aoTerminar) o.aoTerminar();
         atualizarCabecalho(b, o.linhas());
       }
+      if (foraDoLimite) {
+        alert("Marquei " + alvo.length + (alvo.length === 1 ? " imóvel" : " imóveis") + "; " + foraDoLimite
+          + (foraDoLimite === 1 ? " ficou" : " ficaram") + " sem estrela porque o limite é de " + LIMITE + " imóveis com estrela.");
+      }
     });
     return b;
   }
 
-  window.FindUpEstrela = { carregar, alternar, botao, icone, cabecalho, atualizarCabecalho };
+  window.FindUpEstrela = { carregar, definirTotal, alternar, botao, icone, cabecalho, atualizarCabecalho, LIMITE };
 })();

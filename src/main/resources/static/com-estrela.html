@@ -379,6 +379,7 @@
       const resposta = await fetch("/api/favoritos", {credentials: "same-origin", cache: "no-store"});
       if (!resposta.ok) throw new Error("HTTP " + resposta.status);
       favoritos = await resposta.json();
+      window.FindUpEstrela.definirTotal(favoritos.length);
       atualizarResumo();
       renderizar();
       consultarAnuncios();
