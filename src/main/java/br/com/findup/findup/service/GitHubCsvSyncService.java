@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
@@ -33,6 +34,7 @@ public class GitHubCsvSyncService {
 
     private final ObjectMapper objectMapper;
     private final CaixaCsvService caixaCsvService;
+    private final ApplicationEventPublisher eventos;
 
     private final HttpClient httpClient = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(20))
@@ -58,9 +60,11 @@ public class GitHubCsvSyncService {
 
     public GitHubCsvSyncService(
             ObjectMapper objectMapper,
-            CaixaCsvService caixaCsvService) {
+            CaixaCsvService caixaCsvService,
+            ApplicationEventPublisher eventos) {
         this.objectMapper = objectMapper;
         this.caixaCsvService = caixaCsvService;
+        this.eventos = eventos;
     }
 
     @Scheduled(
@@ -131,6 +135,8 @@ public class GitHubCsvSyncService {
                 log.info(
                         "Dados do CaixaCsvService atualizados com o CSV mais recente."
                 );
+                // Os alertas comparam os imóveis com estrela com a publicação recarregada.
+                eventos.publishEvent(new PublicacaoCsvCarregada());
             } catch (IOException e) {
                 log.error(
                         "Falha ao atualizar os dados em memória. Dados anteriores preservados.",

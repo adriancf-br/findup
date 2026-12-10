@@ -41,6 +41,11 @@ public class Favorito {
     @Column(name = "criado_em", nullable = false)
     private OffsetDateTime criadoEm;
 
+    /** Nível do "sino": o que gera notificação para este usuário. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "nivel_alerta", nullable = false, length = 10)
+    private NivelAlerta nivelAlerta = NivelAlerta.URGENTES;
+
     public Favorito() {
     }
 
@@ -69,4 +74,7 @@ public class Favorito {
 
     public OffsetDateTime getCriadoEm() { return criadoEm; }
     public void setCriadoEm(OffsetDateTime criadoEm) { this.criadoEm = criadoEm; }
+
+    public NivelAlerta getNivelAlerta() { return nivelAlerta; }
+    public void setNivelAlerta(NivelAlerta nivelAlerta) { this.nivelAlerta = nivelAlerta; }
 }
