@@ -1,18 +1,25 @@
 package br.com.findup.findup.controller;
 
+import br.com.findup.findup.config.UsuarioAtual;
+import br.com.findup.findup.dto.EventoImovelDTO;
+import br.com.findup.findup.entity.NivelAlerta;
 import br.com.findup.findup.service.FavoritoService;
+import br.com.findup.findup.service.FavoritoService.EstrelaNaoEncontradaException;
 import br.com.findup.findup.service.FavoritoService.FavoritoDTO;
+import br.com.findup.findup.service.FavoritoService.LimiteExcedidoException;
+import br.com.findup.findup.service.FavoritoService.Limites;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
 import java.util.List;
-import java.util.Locale;
+import java.util.Map;
 
-/** Favoritos ("Acompanhar") do usuário conectado. */
+/**
+ * Imóveis com estrela do usuário conectado e o nível de alerta ("sino") de cada um.
+ * Na API e no banco o nome continua "favorito".
+ */
 @RestController
 @RequestMapping("/api/favoritos")
 public class FavoritoController {
@@ -24,42 +31,82 @@ public class FavoritoController {
     }
 
     @GetMapping
-    public List<FavoritoDTO> listar(Authentication autenticacao) throws IOException {
-        return favoritoService.listar(email(autenticacao));
+    public List<FavoritoDTO> listar() throws IOException {
+        return favoritoService.listar(UsuarioAtual.exigirEmail());
     }
 
     @GetMapping("/numeros")
-    public List<String> numeros(Authentication autenticacao) {
-        return favoritoService.listarNumeros(email(autenticacao));
+    public List<String> numeros() {
+        return favoritoService.listarNumeros(UsuarioAtual.exigirEmail());
     }
 
+    /** Limites do plano grátis: estrelas e imóveis em "Todas as mudanças" (com quantos já estão em uso). */
+    @GetMapping("/limites")
+    public Limites limites() {
+        return favoritoService.limites(UsuarioAtual.exigirEmail());
+    }
+
+    /** Marca a estrela. Corpo: {"numeroImovel": "...", "nivelAlerta": "TODAS"}; sem nível, "Só urgentes". */
     @PostMapping
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void adicionar(Authentication autenticacao, @RequestBody RequisicaoFavorito requisicao) throws IOException {
+    public void adicionar(@RequestBody RequisicaoFavorito requisicao) throws IOException {
+        String email = UsuarioAtual.exigirEmail();
+        executar(() -> favoritoService.adicionar(email, requisicao == null ? null : requisicao.numeroImovel(),
+                requisicao == null ? null : requisicao.nivelAlerta()));
+    }
+
+    /** Mesmo efeito do POST, com o número na URL e corpo opcional {"nivelAlerta": ...}. */
+    @PutMapping("/{numeroImovel}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void marcar(@PathVariable String numeroImovel,
+                       @RequestBody(required = false) RequisicaoNivel requisicao) throws IOException {
+        String email = UsuarioAtual.exigirEmail();
+        executar(() -> favoritoService.adicionar(email, numeroImovel, requisicao == null ? null : requisicao.nivelAlerta()));
+    }
+
+    @PatchMapping("/{numeroImovel}")
+    public Map<String, String> alterarNivel(@PathVariable String numeroImovel,
+                                            @RequestBody RequisicaoNivel requisicao) throws IOException {
+        String email = UsuarioAtual.exigirEmail();
+        NivelAlerta[] nivel = new NivelAlerta[1];
+        executar(() -> nivel[0] = favoritoService.alterarNivel(email, numeroImovel,
+                requisicao == null ? null : requisicao.nivelAlerta()));
+        return Map.of("nivelAlerta", nivel[0].name());
+    }
+
+    @DeleteMapping("/{numeroImovel}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void remover(@PathVariable String numeroImovel) {
+        favoritoService.remover(UsuarioAtual.exigirEmail(), numeroImovel);
+    }
+
+    @GetMapping("/{numeroImovel}/historico")
+    public List<EventoImovelDTO> historico(@PathVariable String numeroImovel) throws IOException {
+        String email = UsuarioAtual.exigirEmail();
+        List<EventoImovelDTO>[] eventos = new List[1];
+        executar(() -> eventos[0] = favoritoService.historico(email, numeroImovel));
+        return eventos[0];
+    }
+
+    /** Traduz as regras do serviço em respostas HTTP (corpo no formato ProblemDetail). */
+    private static void executar(Acao acao) throws IOException {
         try {
-            favoritoService.adicionar(email(autenticacao), requisicao == null ? null : requisicao.numeroImovel());
+            acao.executar();
+        } catch (LimiteExcedidoException erro) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, erro.getMessage());
+        } catch (EstrelaNaoEncontradaException erro) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, erro.getMessage());
         } catch (IllegalArgumentException erro) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, erro.getMessage());
         }
     }
 
-    @DeleteMapping("/{numeroImovel}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void remover(Authentication autenticacao, @PathVariable String numeroImovel) {
-        favoritoService.remover(email(autenticacao), numeroImovel);
+    @FunctionalInterface
+    private interface Acao {
+        void executar() throws IOException;
     }
 
-    /** Identifica o usuário pelo e-mail (login com Google ou com e-mail e senha). */
-    private static String email(Authentication autenticacao) {
-        if (autenticacao == null || !autenticacao.isAuthenticated()
-                || "anonymousUser".equals(autenticacao.getPrincipal())) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Entre para usar os favoritos.");
-        }
-        String email = autenticacao.getPrincipal() instanceof OidcUser usuario && usuario.getEmail() != null
-                ? usuario.getEmail()
-                : autenticacao.getName();
-        return email.trim().toLowerCase(Locale.ROOT);
-    }
+    public record RequisicaoFavorito(String numeroImovel, NivelAlerta nivelAlerta) {}
 
-    public record RequisicaoFavorito(String numeroImovel) {}
+    public record RequisicaoNivel(NivelAlerta nivelAlerta) {}
 }

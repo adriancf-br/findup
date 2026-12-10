@@ -1,5 +1,6 @@
 package br.com.findup.findup.controller;
 
+import br.com.findup.findup.config.UsuarioAtual;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
@@ -23,10 +24,7 @@ public class UsuarioAutenticadoController {
         Authentication autenticacao =
                 SecurityContextHolder.getContext().getAuthentication();
 
-        if (autenticacao == null
-                || !autenticacao.isAuthenticated()
-                || autenticacao.getPrincipal().equals("anonymousUser")) {
-
+        if (UsuarioAtual.email(autenticacao).isEmpty()) {
             return Map.of("autenticado", false);
         }
 

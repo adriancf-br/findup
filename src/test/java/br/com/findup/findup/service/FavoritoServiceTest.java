@@ -1,7 +1,11 @@
 package br.com.findup.findup.service;
 
+import br.com.findup.findup.config.AlertasProperties;
 import br.com.findup.findup.entity.Favorito;
+import br.com.findup.findup.entity.NivelAlerta;
 import br.com.findup.findup.repository.FavoritoRepository;
+import br.com.findup.findup.repository.ImovelEventoRepository;
+import br.com.findup.findup.repository.ImovelSnapshotRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -29,8 +33,58 @@ class FavoritoServiceTest {
     @Mock
     private CaixaCsvService caixaCsvService;
 
+    @Mock
+    private ImovelSnapshotRepository snapshotRepository;
+
+    @Mock
+    private ImovelEventoRepository eventoRepository;
+
+    @Mock
+    private AlertaCsvService alertaCsvService;
+
     private FavoritoService servico() {
-        return new FavoritoService(repository, caixaCsvService, LIMITE);
+        AlertasProperties alertas = new AlertasProperties(1_800_000, 0, 40, 0, 3, 14_400_000, 5, 0.9);
+        return new FavoritoService(repository, caixaCsvService, snapshotRepository, eventoRepository,
+                alertaCsvService, alertas, LIMITE);
+    }
+
+    private static Favorito estrela(NivelAlerta nivel) {
+        Favorito f = new Favorito();
+        f.setEmailUsuario(EMAIL);
+        f.setNumeroImovel("8787710707197");
+        f.setNivelAlerta(nivel);
+        return f;
+    }
+
+    @Test
+    void recusaSextoImovelEmTodasAsMudancas() {
+        when(repository.findByEmailUsuarioAndNumeroImovel(EMAIL, "8787710707197"))
+                .thenReturn(Optional.of(estrela(NivelAlerta.URGENTES)));
+        when(repository.countByEmailUsuarioAndNivelAlerta(EMAIL, NivelAlerta.TODAS)).thenReturn(5L);
+
+        assertThatThrownBy(() -> servico().alterarNivel(EMAIL, "8787710707197", NivelAlerta.TODAS))
+                .isInstanceOf(FavoritoService.LimiteExcedidoException.class)
+                .hasMessageContaining("até 5 imóveis");
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    void baixarONivelNaoConsultaOLimite() {
+        Favorito favorito = estrela(NivelAlerta.TODAS);
+        when(repository.findByEmailUsuarioAndNumeroImovel(EMAIL, "8787710707197")).thenReturn(Optional.of(favorito));
+
+        servico().alterarNivel(EMAIL, "8787710707197", NivelAlerta.NENHUM);
+
+        verify(repository, never()).countByEmailUsuarioAndNivelAlerta(any(), any());
+        verify(repository).save(favorito);
+    }
+
+    @Test
+    void nivelDeImovelSemEstrelaDa404() {
+        when(repository.findByEmailUsuarioAndNumeroImovel(EMAIL, "123")).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> servico().alterarNivel(EMAIL, "123", NivelAlerta.TODAS))
+                .isInstanceOf(FavoritoService.EstrelaNaoEncontradaException.class);
     }
 
     @Test
