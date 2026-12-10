@@ -155,4 +155,14 @@ class AnuncioCaixaParserTest {
         assertTrue(dados.bloqueada());
         assertFalse(dados.paginaValida());
     }
+
+    @Test
+    void imovelRetiradoNaoEConfundidoComPaginaDiferente() {
+        var retirado = AnuncioCaixaParser.ler("<html><body><p>O imóvel que você procura não está mais disponível para venda.</p></body></html>", null);
+        var outroFormato = AnuncioCaixaParser.ler("<html><body><p>Página em manutenção</p></body></html>", null);
+
+        assertTrue(retirado.retirado());
+        assertFalse(outroFormato.retirado());
+        assertFalse(outroFormato.paginaValida());
+    }
 }

@@ -87,7 +87,8 @@ public final class AnuncioCaixaParser {
             String regraTributos,
             String titulo,
             boolean gravame,
-            String gravameTexto
+            String gravameTexto,
+            boolean retirado
     ) {
         public boolean vendaOnline() {
             return "Venda Online".equalsIgnoreCase(modalidade);
@@ -107,6 +108,9 @@ public final class AnuncioCaixaParser {
         boolean bloqueada = normalizado.contains("captcha") || normalizado.contains("radware")
                 || normalizado.contains("bot manager");
         boolean valida = !bloqueada && normalizado.contains("numero do imovel");
+        // Mensagem da Caixa para imóvel vendido ou retirado. Distinta de "página em outro formato",
+        // que é falha de leitura e nunca pode virar alerta de venda encerrada.
+        boolean retirado = !bloqueada && normalizado.contains("nao esta mais disponivel para venda");
 
         // Modalidade e prazo
         String modalidade = null;
@@ -216,7 +220,7 @@ public final class AnuncioCaixaParser {
 
         return new DadosAnuncio(valida, bloqueada, modalidade, etapa, fim, encerrada, encerradaEm,
                 preco, averbacao, fgts, financiamento, despesas, regraCondominio, regraTributos, tituloImovel,
-                gravameTexto != null, gravameTexto);
+                gravameTexto != null, gravameTexto, retirado);
     }
 
     /** Interpreta a resposta de venda-online/carregaLances.asp. */
