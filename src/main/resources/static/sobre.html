@@ -210,8 +210,12 @@ main{padding:52px 0 66px}.section-heading{max-width:760px;margin-bottom:25px}.se
 
 
       <article>
-        <h3>Versão 0.5.0-SNAPSHOT <span class="release-version">Em andamento</span></h3>
-        <p><strong>Garimpo de imóveis (em implementação):</strong> usuários conectados poderão selecionar até 10 imóveis por vez para verificar prazos, disputas e regras de pagamento das dívidas. Os resultados ficam guardados em arquivo complementar associado ao número do imóvel.</p>
+        <h3>Versão 0.5.0-SNAPSHOT <span class="release-version">Concluída</span></h3>
+        <p><strong>Consulta em tempo real (implementado):</strong> usuários conectados selecionam até 10 imóveis e o FindUp lê agora, um a um, o anúncio de cada um no site da Caixa: situação, prazo de encerramento (relógio da venda online ou próximo leilão), lances em disputa, modalidade, averbação dos leilões negativos, gravame/penhora averbada na matrícula, preço, regras de IPTU e condomínio e formas de pagamento. Cada leitura fica guardada por 15 minutos, respeitando a proteção do site da Caixa.</p>
+        <p><strong>Com estrela (implementado):</strong> usuários conectados marcam até 10 imóveis com estrela. A página Com estrela mostra o que mudou desde a marcação: queda ou alta de preço, mudança de modalidade, saída da lista da Caixa, venda encerrada e lances em disputa.</p>
+        <p><strong>Publicação diária (implementado):</strong> a antiga pesquisa Imóveis por Cidade passou a se chamar Publicação diária, com o título "Publicação diária da Caixa de &lt;data&gt; · N imóveis". As linhas seguem o padrão do Gmail: Nº da linha (o mesmo aparece na consulta em tempo real), caixa de seleção com menu (Todos, Nenhum, Com estrela, Sem estrela, Só os selecionados) e estrela; a estrela do cabeçalho marca ou tira a estrela de todas as linhas exibidas. O bairro virou o link para o anúncio.</p>
+        <p><strong>Menu lateral (implementado):</strong> novos itens Publicação diária, Tempo real (com a contagem de selecionados) e Com estrela (com a contagem de imóveis marcados). As rotas passaram a ser /tempo-real e /com-estrela; os endereços antigos redirecionam.</p>
+        <p><strong>Engenharia (implementado):</strong> esquema do banco versionado com Flyway; testes automatizados da leitura do anúncio da Caixa e da regra de limite de estrelas.</p>
       </article>
       <article>
         <h3>Versão 0.4.0-SNAPSHOT <span class="release-version">Concluída</span></h3>
