@@ -170,7 +170,7 @@
         th.title = "Posição nesta tabela, com a ordenação atual";
       } else if (coluna.estrela) {
         th.className = "col-estrela";
-        th.innerHTML = '<span class="icone-estrela-cabecalho" title="Com estrela">' + window.FindUpEstrela.icone(false) + '<span class="sr-only">Estrela</span></span>';
+        th.appendChild(estrelaCabecalho);
       } else if (coluna.selecao) {
         th.className = "col-selecao";
         const todos = document.createElement("input");
@@ -305,7 +305,18 @@
       corpo.appendChild(tr);
     });
     atualizarBarra();
+    atualizarEstrelaCabecalho();
   }
+
+  /* Estrela do cabeçalho: tira a estrela de todos (as linhas ficam, apagadas) ou devolve a de todos. */
+  const linhasComEstrela = () => favoritos.map(f => ({numero: f.numeroImovel, marcada: !semEstrela.has(f.numeroImovel)}));
+  const estrelaCabecalho = window.FindUpEstrela.cabecalho({
+    linhas: linhasComEstrela,
+    aoAlterar: (numero, marcada) => { if (marcada) semEstrela.delete(numero); else semEstrela.add(numero); },
+    aoTerminar: () => { atualizarResumo(); renderizar(); }
+  });
+  const atualizarEstrelaCabecalho = () => window.FindUpEstrela.atualizarCabecalho(estrelaCabecalho, linhasComEstrela());
+  document.addEventListener("findup:estrela", atualizarEstrelaCabecalho);
 
   /** Selecionados na ordem desta tabela, com o Nº de cada um, para a consulta em tempo real. */
   function selecaoTempoReal() {

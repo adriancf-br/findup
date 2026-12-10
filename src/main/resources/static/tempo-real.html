@@ -119,6 +119,16 @@
   let estrelas = new Set();
   let ordenacao = {coluna: 0, direcao: 1};
 
+  /* Estrela do cabeçalho: marca (ou tira) a estrela de todos os imóveis consultados. */
+  const linhasComEstrela = () => linhas.map(chave).filter(Boolean).map(numero => ({numero, marcada: estrelas.has(numero)}));
+  const estrelaCabecalho = window.FindUpEstrela.cabecalho({
+    linhas: linhasComEstrela,
+    aoAlterar: (numero, marcada) => { if (marcada) estrelas.add(numero); else estrelas.delete(numero); },
+    aoTerminar: () => renderizar()
+  });
+  const atualizarEstrelaCabecalho = () => window.FindUpEstrela.atualizarCabecalho(estrelaCabecalho, linhasComEstrela());
+  document.addEventListener("findup:estrela", atualizarEstrelaCabecalho);
+
   function montarCabecalho() {
     cabecalho.replaceChildren();
     COLUNAS.forEach((coluna, indice) => {
@@ -126,7 +136,7 @@
       th.scope = "col";
       if (coluna.estrela) {
         th.className = "col-estrela";
-        th.innerHTML = '<span class="icone-estrela-cabecalho" title="Com estrela">' + window.FindUpEstrela.icone(false) + '<span class="sr-only">Estrela</span></span>';
+        th.appendChild(estrelaCabecalho);
         cabecalho.appendChild(th);
         return;
       }
@@ -214,6 +224,7 @@
       });
       corpo.appendChild(tr);
     });
+    atualizarEstrelaCabecalho();
   }
 
   /** Hora da leitura mais antiga (os anúncios lidos ficam guardados por até 15 minutos). */

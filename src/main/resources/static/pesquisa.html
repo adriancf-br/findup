@@ -309,7 +309,7 @@ thead th.col-numero{border-radius:12px 0 0 12px}
             <button type="button" role="menuitemcheckbox" aria-checked="false" data-selecionar="so-selecionados" id="menu-so-selecionados">Só os selecionados</button>
           </div>
         </div></th>
-        <th class="col-estrela" scope="col"><span class="icone-estrela-cabecalho" title="Com estrela"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></svg><span class="sr-only">Estrela</span></span></th>
+        <th class="col-estrela" scope="col" id="cabecalho-estrela"></th>
         <th data-sort="bairro" aria-sort="none"><div class="th-controls"><button class="column-filter" type="button" data-filter="bairro" aria-label="Filtrar Bairro">Bairro</button><button class="sort-button" type="button" data-sort-button="bairro" aria-label="Ordenar por Bairro"><span class="sort">↕</span></button></div><span class="column-filter-current" data-filter-current="bairro">Todas</span></th>
         <th data-sort="endereco" aria-sort="none"><div class="th-controls"><button class="column-filter" type="button" data-filter="endereco" aria-label="Filtrar Endereço">Endereço</button><button class="sort-button" type="button" data-sort-button="endereco" aria-label="Ordenar por Endereço"><span class="sort">↕</span></button></div><span class="column-filter-current" data-filter-current="endereco">Todas</span></th>
         <th data-sort="valorAvaliacao" aria-sort="none"><div class="th-controls"><button class="column-filter" type="button" data-filter="valorAvaliacao" aria-label="Filtrar Avaliação">Avaliação</button><button class="sort-button" type="button" data-sort-button="valorAvaliacao" aria-label="Ordenar por Avaliação"><span class="sort">↕</span></button></div><span class="column-filter-current" data-filter-current="valorAvaliacao">Todas</span></th>
@@ -375,6 +375,7 @@ let soSelecionados = false;
 let estadoRestaurado = false;
 const estrelas = new Set();
 let numerosLinha = new Map();
+let paginaExibida = [];
 const filtrosAvancados = document.getElementById("filtros-avancados");
 const bairroSelect = document.getElementById("filtro-bairro");
 const quartosSelect = document.getElementById("filtro-quartos");
@@ -529,6 +530,7 @@ function renderizarImoveis(imoveis) {
   paginaAtual = Math.min(paginaAtual, totalPaginas);
   const inicio = (paginaAtual - 1) * itensPorPagina;
   const pagina = imoveis.slice(inicio, inicio + itensPorPagina);
+  paginaExibida = pagina;
   corpoImoveis.replaceChildren();
   if (!imoveis.length) {
     const linha = document.createElement("tr");
@@ -610,7 +612,23 @@ function renderizarImoveis(imoveis) {
   document.getElementById("proxima-pagina").disabled = paginaAtual >= totalPaginas;
   document.getElementById("itens-por-pagina").value = String(itensPorPagina);
   atualizarResumoGarimpo();
+  atualizarEstrelaCabecalho();
 }
+/* Estrela do cabeçalho: marca (ou tira) a estrela de todos os imóveis da página exibida. */
+const linhasComEstrela = () => paginaExibida.map(chaveImovel).filter(Boolean).map(numero => ({numero, marcada: estrelas.has(numero)}));
+const estrelaCabecalho = window.FindUpEstrela.cabecalho({
+  linhas: linhasComEstrela,
+  podeAlterar: () => {
+    if (usuarioAutenticado) return true;
+    pedirLogin("A estrela é um recurso para usuários conectados.");
+    return false;
+  },
+  aoAlterar: (numero, marcada) => { if (marcada) estrelas.add(numero); else estrelas.delete(numero); },
+  aoTerminar: () => renderizarImoveis(imoveisFiltrados)
+});
+document.getElementById("cabecalho-estrela").appendChild(estrelaCabecalho);
+function atualizarEstrelaCabecalho() { window.FindUpEstrela.atualizarCabecalho(estrelaCabecalho, linhasComEstrela()); }
+document.addEventListener("findup:estrela", atualizarEstrelaCabecalho);
 let dataPublicacao = "";
 fetch("/api/caixa/indicadores", {credentials:"same-origin",cache:"no-store"})
   .then(resposta => resposta.ok ? resposta.json() : {})

@@ -9,6 +9,11 @@
  *          opcoes.podeAlterar(): false cancela o clique (ex.: usuário não conectado)
  *          opcoes.aoAlterar(marcada): chamado depois de salvar
  *   FindUpEstrela.icone(marcada)              -> SVG da estrela
+ *   FindUpEstrela.cabecalho(opcoes)           -> <button> do cabeçalho: marca todas as linhas exibidas ou,
+ *       se todas já têm estrela, tira de todas (com confirmação).
+ *          opcoes.linhas(): [{numero, marcada}] das linhas exibidas
+ *          opcoes.podeAlterar(), opcoes.aoAlterar(numero, marcada) e opcoes.aoTerminar()
+ *       Depois de redesenhar a tabela, a página chama FindUpEstrela.atualizarCabecalho(botao, linhas).
  *
  * Cada clique salvo dispara o evento "findup:estrela" em document, com detail {numero, marcada}.
  */
@@ -73,8 +78,8 @@
         await alternar(numero, atual);
         desenhar(b, !atual);
         if (o.aoAlterar) o.aoAlterar(!atual);
-        // Avisa o resto da página (ex.: contagem "Com estrela" no menu lateral).
-        document.dispatchEvent(new CustomEvent("findup:estrela", { detail: { numero: numero, marcada: !atual } }));
+        // Avisa o resto da página (ex.: contagem "Com estrela" no menu lateral e estrela do cabeçalho).
+        avisar(numero, !atual);
       } catch (erro) {
         alert(erro.message || "Não foi possível atualizar a estrela.");
       } finally {
@@ -84,5 +89,53 @@
     return b;
   }
 
-  window.FindUpEstrela = { carregar, alternar, botao, icone };
+  function avisar(numero, marcada) {
+    document.dispatchEvent(new CustomEvent("findup:estrela", { detail: { numero: numero, marcada: marcada } }));
+  }
+
+  /** Estado do botão do cabeçalho: preenchido quando todas as linhas exibidas têm estrela. */
+  function atualizarCabecalho(b, linhas) {
+    const todas = linhas.length > 0 && linhas.every(l => l.marcada);
+    b.classList.toggle("marcada", todas);
+    b.disabled = linhas.length === 0;
+    b.setAttribute("aria-pressed", String(todas));
+    const acao = todas ? "Tirar a estrela de todos os imóveis exibidos" : "Marcar com estrela todos os imóveis exibidos";
+    b.setAttribute("aria-label", acao);
+    b.title = acao;
+    b.innerHTML = icone(todas);
+  }
+
+  function cabecalho(opcoes) {
+    const o = opcoes || {};
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "botao-estrela botao-estrela-cabecalho";
+    atualizarCabecalho(b, []);
+    b.addEventListener("click", async () => {
+      if (o.podeAlterar && o.podeAlterar() === false) return;
+      const linhas = o.linhas();
+      if (!linhas.length) return;
+      const marcar = !linhas.every(l => l.marcada);
+      const alvo = linhas.filter(l => l.marcada !== marcar).map(l => l.numero);
+      if (!marcar && !window.confirm("Tirar a estrela de " + alvo.length + (alvo.length === 1 ? " imóvel" : " imóveis")
+          + "? Cada um perde a data e o preço de referência usados para mostrar as novidades.")) return;
+      b.disabled = true;
+      // Um pedido por vez: a ordem fica previsível e o servidor não recebe uma rajada.
+      try {
+        for (const numero of alvo) {
+          await alternar(numero, !marcar);
+          if (o.aoAlterar) o.aoAlterar(numero, marcar);
+          avisar(numero, marcar);
+        }
+      } catch (erro) {
+        alert(erro.message || "Não foi possível atualizar todas as estrelas.");
+      } finally {
+        if (o.aoTerminar) o.aoTerminar();
+        atualizarCabecalho(b, o.linhas());
+      }
+    });
+    return b;
+  }
+
+  window.FindUpEstrela = { carregar, alternar, botao, icone, cabecalho, atualizarCabecalho };
 })();
